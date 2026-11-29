@@ -7,7 +7,7 @@ import { DEFAULT_HUB_DISTRIBUTION, DEFAULT_VEHICLE_STOCK, isHubInAffiliateFallba
 import { Locale, getTranslation } from "@/lib/i18n";
 import { seasonFor, longStayDiscount, getSeasonLabel, ACOMPTE_RATE } from "@/lib/booking-engine";
 import type { ReviewSummary } from "@/lib/booking-engine";
-import { trackViewItem, trackWhatsAppClick, trackLead } from "@/lib/gtm";
+import { trackViewItem, trackWhatsAppClick, trackLead, trackFunnelStep } from "@/lib/gtm";
 import UpsellSelector from "@/components/UpsellSelector";
 import { BookingCheckoutModal } from "@/components/BookingCheckoutModal";
 import { AffiliateExitDrawer } from "@/components/AffiliateExitDrawer";
@@ -579,7 +579,16 @@ return (
                 {isAffiliate ? (
                     <button
                         type="button"
-                        onClick={() => setIsAffiliateDrawerOpen(true)}
+                        onClick={() => {
+                            trackFunnelStep("open_affiliate_drawer", {
+                                hub: currentHub.slug,
+                                vehicleId: vehicle.id,
+                                vehicleName: vehicle.name,
+                                valueEur: vehicle.dailyPriceEur,
+                                locale: activeLocale,
+                            });
+                            setIsAffiliateDrawerOpen(true);
+                        }}
                         className="w-full h-12 rounded-2xl bg-slate-900 hover:bg-[#C9572C] text-white font-bold text-sm tracking-wide shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]"
                     >
                         <ExternalLink size={16} />
@@ -588,7 +597,16 @@ return (
                 ) : (
                     <button
                         type="button"
-                        onClick={() => setShowSuccessModal(true)}
+                        onClick={() => {
+                            trackFunnelStep("open_booking_modal", {
+                                hub: currentHub.slug,
+                                vehicleId: vehicle.id,
+                                vehicleName: vehicle.name,
+                                valueEur: depositAcompteEur,
+                                locale: activeLocale,
+                            });
+                            setShowSuccessModal(true);
+                        }}
                         className="w-full h-12 rounded-2xl bg-[#C9572C] hover:bg-[#B24922] text-white font-black text-sm tracking-wide shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]"
                     >
                         <Lock size={15} />
@@ -614,7 +632,16 @@ return (
                 {!isAffiliate && (
                     <button
                         type="button"
-                        onClick={() => setIsAffiliateDrawerOpen(true)}
+                        onClick={() => {
+                            trackFunnelStep("open_affiliate_drawer", {
+                                hub: currentHub.slug,
+                                vehicleId: vehicle.id,
+                                vehicleName: vehicle.name,
+                                valueEur: vehicle.dailyPriceEur,
+                                locale: activeLocale,
+                            });
+                            setIsAffiliateDrawerOpen(true);
+                        }}
                         className="w-full py-1 text-[11px] font-semibold text-slate-400 hover:text-[#C9572C] transition flex items-center justify-center gap-1 cursor-pointer"
                     >
                         <span>

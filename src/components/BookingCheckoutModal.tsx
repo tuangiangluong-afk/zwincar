@@ -22,7 +22,7 @@ import {
 } from "lucide-react";
 import { VehicleModel, CityHub, MOROCCAN_HUBS, getLocalizedAirportName } from "@/lib/morocco-data";
 import { Locale, getTranslation } from "@/lib/i18n";
-import { trackBeginCheckout, trackLead } from "@/lib/gtm";
+import { trackBeginCheckout, trackFunnelStep, trackLead } from "@/lib/gtm";
 import { buildAffiliateRentalUrl } from "@/lib/affiliate";
 
 interface BookingCheckoutModalProps {
@@ -219,6 +219,13 @@ export function BookingCheckoutModal({
                 setIsSubmitting(false);
 
                 if (pay?.url && typeof pay.url === "string" && pay.url.startsWith("http")) {
+                    trackFunnelStep("redirect_stripe_checkout", {
+                        hub: currentHub.slug,
+                        vehicleId: vehicle.id,
+                        vehicleName: vehicle.name,
+                        valueEur: depositAcompteEur,
+                        locale: locale || "fr",
+                    });
                     onClose();
                     window.location.href = pay.url;
                 } else {

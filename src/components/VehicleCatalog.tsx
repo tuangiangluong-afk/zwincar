@@ -25,6 +25,7 @@ import { AffiliateExitDrawer } from "@/components/AffiliateExitDrawer";
 
 import { Locale, getTranslation } from "@/lib/i18n";
 import { usePathname } from "next/navigation";
+import { trackFunnelStep } from "@/lib/gtm";
 
 interface VehicleCatalogProps {
     days?: number;
@@ -93,6 +94,13 @@ export default function VehicleCatalog({
 
     const handleSelectVehicle = (v: VehicleModel) => {
         const isAff = hubMode === "affiliate" || DEFAULT_VEHICLE_STOCK[v.id] === false;
+        trackFunnelStep(isAff ? "open_affiliate_drawer" : "open_booking_modal", {
+            hub: currentHub.slug,
+            vehicleId: v.id,
+            vehicleName: v.name,
+            valueEur: v.dailyPriceEur,
+            locale: activeLocale,
+        });
         setSelectedVehicle(v);
         if (isAff) {
             setIsAffiliateDrawerOpen(true);

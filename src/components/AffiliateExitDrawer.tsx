@@ -17,6 +17,7 @@ import { VehicleModel, CityHub, getLocalizedAirportName } from "@/lib/morocco-da
 import { buildAffiliateRentalUrl, buildAffiliateEsimUrl } from "@/lib/affiliate";
 import { Locale, getTranslation } from "@/lib/i18n";
 import { usePathname } from "next/navigation";
+import { trackAffiliateClick } from "@/lib/gtm";
 
 interface AffiliateExitDrawerProps {
     isOpen: boolean;
@@ -88,10 +89,27 @@ export function AffiliateExitDrawer({
         locale: activeLocale,
     });
 
-    const handleProceed = (targetUrl: string) => {
+    const handleProceed = (provider: "localrent" | "discovercars", targetUrl: string) => {
         setIsRedirecting(true);
 
+        trackAffiliateClick({
+            provider,
+            hub: hub.slug,
+            vehicleId: vehicle.id,
+            vehicleName: vehicle.name,
+            includeEsim,
+            locale: activeLocale,
+        });
+
         if (includeEsim) {
+            trackAffiliateClick({
+                provider: "airalo",
+                hub: hub.slug,
+                vehicleId: vehicle.id,
+                vehicleName: vehicle.name,
+                includeEsim: true,
+                locale: activeLocale,
+            });
             try {
                 if (typeof window !== "undefined") {
                     localStorage.setItem(
@@ -220,7 +238,7 @@ export function AffiliateExitDrawer({
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                             <button
                                 type="button"
-                                onClick={() => handleProceed(localrentUrl)}
+                                onClick={() => handleProceed("localrent", localrentUrl)}
                                 disabled={isRedirecting}
                                 className="min-h-[52px] py-2 px-3 rounded-2xl bg-[#C9572C] hover:bg-[#B24922] text-white transition-all flex items-center justify-center shadow-md cursor-pointer disabled:opacity-50 active:scale-95 text-center"
                             >
@@ -234,7 +252,7 @@ export function AffiliateExitDrawer({
                             </button>
                             <button
                                 type="button"
-                                onClick={() => handleProceed(discoverCarsUrl)}
+                                onClick={() => handleProceed("discovercars", discoverCarsUrl)}
                                 disabled={isRedirecting}
                                 className="min-h-[52px] py-2 px-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white transition-all flex items-center justify-center shadow-md cursor-pointer disabled:opacity-50 active:scale-95 text-center"
                             >

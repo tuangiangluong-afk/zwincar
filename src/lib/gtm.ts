@@ -155,3 +155,56 @@ export function trackVoucherLookup(ref?: string): void {
         transaction_id: ref || "unknown",
     });
 }
+
+/**
+ * Clic sortant vers un partenaire d'affiliation (Localrent, DiscoverCars, Airalo)
+ * Envoie à la fois dans dataLayer (GTM) et gtag (GA4 direct) pour visibilité immédiate.
+ */
+export function trackAffiliateClick(params: {
+    provider: "localrent" | "discovercars" | "airalo";
+    hub: string;
+    vehicleId?: string;
+    vehicleName?: string;
+    includeEsim?: boolean;
+    locale?: string;
+}): void {
+    const payload = {
+        provider: params.provider,
+        pickup_hub: params.hub,
+        item_id: params.vehicleId || "unknown",
+        item_name: params.vehicleName || "unknown",
+        include_esim: Boolean(params.includeEsim),
+        locale: params.locale || "fr",
+    };
+    pushDataLayer("affiliate_click", payload);
+    if (typeof window !== "undefined" && typeof window.gtag === "function") {
+        window.gtag("event", "affiliate_click", payload);
+    }
+}
+
+/**
+ * Étape clé du tunnel (ouverture modale directe/affi, redirection Stripe)
+ */
+export function trackFunnelStep(
+    step: "open_booking_modal" | "open_affiliate_drawer" | "redirect_stripe_checkout",
+    params: {
+        hub: string;
+        vehicleId?: string;
+        vehicleName?: string;
+        valueEur?: number;
+        locale?: string;
+    }
+): void {
+    const payload = {
+        pickup_hub: params.hub,
+        item_id: params.vehicleId || "unknown",
+        item_name: params.vehicleName || "unknown",
+        value: params.valueEur ?? 0,
+        currency: "EUR",
+        locale: params.locale || "fr",
+    };
+    pushDataLayer(step, payload);
+    if (typeof window !== "undefined" && typeof window.gtag === "function") {
+        window.gtag("event", step, payload);
+    }
+}
