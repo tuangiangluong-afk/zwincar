@@ -277,6 +277,7 @@ export async function POST(request: NextRequest) {
                     from: fromEmail,
                     reply_to: "hello@zwincar.com",
                     to: [clientEmail],
+                    bcc: [process.env.ADMIN_ALERT_EMAIL || "hello@zwincar.com"],
                     subject: t.subject(bookingRef, localizedCar, hubName || "Maroc"),
                     html: emailHtml,
                 }),

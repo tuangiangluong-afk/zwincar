@@ -111,6 +111,47 @@ export async function POST(request: NextRequest) {
                             console.error("Webhook email error:", err);
                         }
 
+                        // Alerte email immédiate à l'administrateur ZwinCar
+                        const resendKey = process.env.RESEND_API_KEY;
+                        const adminEmail = process.env.ADMIN_ALERT_EMAIL || process.env.CONTACT_DESTINATION_EMAIL || "hello@zwincar.com";
+                        if (resendKey) {
+                            const fromEmail = process.env.RESEND_FROM_EMAIL || "ZwinCar <hello@zwincar.com>";
+                            try {
+                                await fetch("https://api.resend.com/emails", {
+                                    method: "POST",
+                                    headers: {
+                                        "Content-Type": "application/json",
+                                        Authorization: `Bearer ${resendKey}`,
+                                    },
+                                    body: JSON.stringify({
+                                        from: fromEmail,
+                                        reply_to: updated.client.email,
+                                        to: [adminEmail],
+                                        subject: `💰 [ZwinCar] Paiement Stripe reçu : ${updated.paidEur} € • ${updated.ref} (${updated.rental.hubName})`,
+                                        text: [
+                                            `Nouveau paiement Stripe confirmé sur ZwinCar.com :`,
+                                            ``,
+                                            `• Référence : ${updated.ref}`,
+                                            `• Client : ${updated.client.fullName}`,
+                                            `• Email : ${updated.client.email}`,
+                                            `• Téléphone : ${updated.client.phone || "Non renseigné"}`,
+                                            `• N° de vol : ${updated.client.flightNumber || "À confirmer"}`,
+                                            `• Véhicule : ${updated.rental.vehicleName}`,
+                                            `• Hub : ${updated.rental.hubName} (${updated.rental.airportCode})`,
+                                            `• Dates : Du ${updated.rental.pickupDate} (${updated.rental.pickupTime}) au ${updated.rental.returnDate} (${updated.rental.returnTime}) — ${updated.rental.days} j`,
+                                            `• Acompte payé (Stripe) : ${updated.paidEur} €`,
+                                            `• Solde sur place : ${updated.quote.balanceMad} MAD (~${updated.quote.balanceEur} €)`,
+                                            `• Caution : ${updated.quote.hasZeroDeposit ? "0 € (Franchise Zéro)" : "300 € (Standard)"}`,
+                                            ``,
+                                            `Ouvrir le Back-Office pour envoyer au loueur : ${siteOrigin}/admin`,
+                                        ].join("\n"),
+                                    }),
+                                });
+                            } catch (err) {
+                                console.error("Webhook admin email error:", err);
+                            }
+                        }
+
                         // Alerte instantanée WhatsApp au loueur du hub (ou au numéro officiel ZwinCar)
                         const vendorPhone = getVendorPhoneForHub(updated.rental.pickupHub) || "212720794046";
                         notifyVendorNewBooking({

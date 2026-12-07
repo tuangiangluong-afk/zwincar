@@ -117,6 +117,45 @@ export async function POST(request: Request) {
 
     const origin = request.headers.get("origin") || process.env.NEXT_PUBLIC_SITE_URL || "https://zwincar.com";
 
+    // Alerte email immédiate à l'administrateur dès création du dossier (avant même Stripe)
+    const resendKey = process.env.RESEND_API_KEY;
+    if (resendKey) {
+        const adminEmail = process.env.ADMIN_ALERT_EMAIL || process.env.CONTACT_DESTINATION_EMAIL || "hello@zwincar.com";
+        const fromEmail = process.env.RESEND_FROM_EMAIL || "ZwinCar <hello@zwincar.com>";
+        try {
+            await fetch("https://api.resend.com/emails", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${resendKey}`,
+                },
+                body: JSON.stringify({
+                    from: fromEmail,
+                    reply_to: record.client.email,
+                    to: [adminEmail],
+                    subject: `📝 [ZwinCar] Nouvelle demande ${record.ref} • ${record.rental.vehicleName} (${record.rental.hubName})`,
+                    text: [
+                        `Un client vient de valider le formulaire de réservation (en attente de paiement Stripe : ${quote.acompteEur} €) :`,
+                        ``,
+                        `• Référence : ${record.ref}`,
+                        `• Client : ${record.client.fullName}`,
+                        `• Email : ${record.client.email}`,
+                        `• Téléphone : ${record.client.phone || "Non renseigné"}`,
+                        `• Véhicule : ${record.rental.vehicleName}`,
+                        `• Hub : ${record.rental.hubName} (${record.rental.airportCode})`,
+                        `• Dates : Du ${record.rental.pickupDate} (${record.rental.pickupTime}) au ${record.rental.returnDate} (${record.rental.returnTime}) — ${record.rental.days} j`,
+                        `• Total : ${quote.totalEur} € (Acompte ${quote.acompteEur} € / Solde ${quote.balanceMad} MAD)`,
+                        `• Option : ${quote.hasZeroDeposit ? "Franchise Zéro (0 € caution)" : "Standard (300 € caution)"}`,
+                        ``,
+                        `Dossier : ${origin}/admin`,
+                    ].join("\n"),
+                }),
+            });
+        } catch (err) {
+            console.error("Admin lead alert email error:", err);
+        }
+    }
+
     return NextResponse.json(
         {
             booking: toPublicBooking(record),
