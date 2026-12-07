@@ -99,8 +99,8 @@ export async function POST(
             {
                 at: now,
                 type: "vendor_notified",
-                actor: "admin" as const,
-                note: `Envoyé à ${vendorEmails.join(", ")}`,
+                actor: "system" as const,
+                note: `[Admin] Envoyé à ${vendorEmails.join(", ")}`,
             },
         ],
     };
