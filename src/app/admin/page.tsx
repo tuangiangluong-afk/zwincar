@@ -19,6 +19,7 @@ import {
     Check,
     X,
     Filter,
+    Send,
 } from "lucide-react";
 
 export default function AdminDashboardPage() {
@@ -28,6 +29,7 @@ export default function AdminDashboardPage() {
     const [statusFilter, setStatusFilter] = useState<string>("all");
     const [hubFilter, setHubFilter] = useState<string>("all");
     const [actionMsg, setActionMsg] = useState<string | null>(null);
+    const [notifyingRef, setNotifyingRef] = useState<string | null>(null);
 
     const fetchData = async () => {
         setLoading(true);
@@ -63,6 +65,30 @@ export default function AdminDashboardPage() {
             }
         } catch {
             // ignore
+        }
+    };
+
+    const notifyVendor = async (ref: string) => {
+        setNotifyingRef(ref);
+        try {
+            const res = await fetch(`/api/admin/bookings/${encodeURIComponent(ref)}/notify-vendor`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({}),
+            });
+            const json = await res.json();
+            if (res.ok) {
+                setActionMsg(`Dossier ${ref} envoyé au loueur (${(json.sentTo || []).join(", ")})`);
+                setTimeout(() => setActionMsg(null), 5000);
+            } else {
+                setActionMsg(`Erreur envoi loueur (${ref}) : ${json.error || "Échec"}`);
+                setTimeout(() => setActionMsg(null), 5000);
+            }
+        } catch {
+            setActionMsg(`Erreur réseau lors de l'envoi au loueur (${ref})`);
+            setTimeout(() => setActionMsg(null), 5000);
+        } finally {
+            setNotifyingRef(null);
         }
     };
 
@@ -329,13 +355,25 @@ export default function AdminDashboardPage() {
                                             </span>
                                         </td>
                                         <td className="py-3.5 px-4">
-                                            <a
-                                                href={`/booking/${b.ref}?t=${b.accessToken}`}
-                                                target="_blank"
-                                                className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-[11px] transition inline-flex items-center gap-1"
-                                            >
-                                                <span>Voir Bon</span>
-                                            </a>
+                                            <div className="flex items-center gap-1.5">
+                                                <a
+                                                    href={`/booking/${b.ref}?t=${b.accessToken}`}
+                                                    target="_blank"
+                                                    className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-[11px] transition inline-flex items-center gap-1"
+                                                >
+                                                    <span>Voir Bon</span>
+                                                </a>
+                                                <button
+                                                    type="button"
+                                                    disabled={notifyingRef === b.ref}
+                                                    onClick={() => notifyVendor(b.ref)}
+                                                    className="px-2.5 py-1 rounded-lg bg-[#C9572C] hover:bg-[#b04923] disabled:opacity-50 text-white font-bold text-[11px] transition inline-flex items-center gap-1 cursor-pointer"
+                                                    title="Envoyer la fiche de réservation par email au loueur partenaire du hub"
+                                                >
+                                                    <Send size={11} />
+                                                    <span>{notifyingRef === b.ref ? "Envoi..." : "Envoyer loueur"}</span>
+                                                </button>
+                                            </div>
                                         </td>
                                     </tr>
                                 ))

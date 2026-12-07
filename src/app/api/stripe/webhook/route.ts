@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { getBookingStore } from "@/lib/booking-store";
 import { notifyVendorNewBooking } from "@/lib/whatsapp";
-import { getVendorPhoneForHub, getVendorEmailsForHub } from "@/lib/vendor-store";
+import { getVendorPhoneForHub } from "@/lib/vendor-store";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -132,45 +132,6 @@ export async function POST(request: NextRequest) {
                             flightNumber: updated.client.flightNumber,
                             vendorPhone,
                         }).catch((err) => console.error("Webhook async WhatsApp alert error:", err));
-
-                        // Notification email au loueur partenaire du hub (pour bloquer le véhicule)
-                        const vendorEmails = getVendorEmailsForHub(updated.rental.pickupHub);
-                        const resendKey = process.env.RESEND_API_KEY;
-                        if (resendKey && vendorEmails.length > 0) {
-                            const fromEmail = process.env.RESEND_FROM_EMAIL || "ZwinCar <hello@zwincar.com>";
-                            try {
-                                await fetch("https://api.resend.com/emails", {
-                                    method: "POST",
-                                    headers: {
-                                        "Content-Type": "application/json",
-                                        Authorization: `Bearer ${resendKey}`,
-                                    },
-                                    body: JSON.stringify({
-                                        from: fromEmail,
-                                        reply_to: "hello@zwincar.com",
-                                        to: vendorEmails,
-                                        bcc: ["hello@zwincar.com"],
-                                        subject: `[ZwinCar] Nouvelle Réservation Confirmée ${updated.ref} • ${updated.rental.vehicleName}`,
-                                        text: [
-                                            `Nouvelle réservation confirmée et payée (acompte Stripe validé) :`,
-                                            ``,
-                                            `Référence : ${updated.ref}`,
-                                            `Client : ${updated.client.fullName} (${updated.client.phone || "Tél non renseigné"} / ${updated.client.email})`,
-                                            `Vol : ${updated.client.flightNumber || "À confirmer"}`,
-                                            `Véhicule : ${updated.rental.vehicleName}`,
-                                            `Dates : Du ${updated.rental.pickupDate} (${updated.rental.pickupTime}) au ${updated.rental.returnDate} (${updated.rental.returnTime}) — ${updated.rental.days} jours`,
-                                            `Lieu : ${updated.rental.hubName} (${updated.rental.airportCode}) — ${updated.rental.meetingPointDetail}`,
-                                            `À encaisser sur place : ${updated.quote.balanceMad} MAD (~${updated.quote.balanceEur} €)`,
-                                            `Caution : ${updated.quote.hasZeroDeposit ? "0 € (Franchise Zéro — aucune empreinte bancaire)" : "300 € (formule standard)"}`,
-                                            ``,
-                                            `Merci de bloquer ce véhicule sur votre planning.`,
-                                        ].join("\n"),
-                                    }),
-                                });
-                            } catch (err) {
-                                console.error("Webhook vendor email error:", err);
-                            }
-                        }
                     } catch (error) {
                         // Double livraison du webhook : ce n'est pas une erreur bloquante.
                         console.warn("Webhook: dossier déjà mis à jour", ref, error);
