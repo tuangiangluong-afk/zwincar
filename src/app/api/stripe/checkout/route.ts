@@ -53,6 +53,8 @@ export async function POST(request: NextRequest) {
     const origin =
         request.headers.get("origin") || process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 
+    const locale = (["fr", "en", "es", "nl"].includes(record.locale) ? record.locale : "fr") as "fr" | "en" | "es" | "nl";
+
     // Mode simulation locale : sans clé Stripe, on ne peut pas encaisser. On
     // confirme le dossier uniquement hors production (ou sur opt-in explicite),
     // sinon un site déployé sans clé confirmerait des locations impayées.
@@ -90,7 +92,7 @@ export async function POST(request: NextRequest) {
         }
 
         return NextResponse.json({
-            url: `${origin}/booking/${record.ref}?t=${record.accessToken}&payment_mode=mock`,
+            url: `${origin}/booking/${record.ref}?t=${record.accessToken}&lang=${locale}&payment_mode=mock`,
             isMock: true,
             amountEur,
             message: "Stripe en mode simulation locale — dossier confirmé pour test.",
@@ -99,15 +101,40 @@ export async function POST(request: NextRequest) {
 
     const stripe = new Stripe(stripeSecretKey, { apiVersion: "2025-01-27.acacia" as never });
 
+    const stripeLabels = {
+        fr: {
+            change: `Complément modification — ${record.rental.vehicleName}`,
+            deposit: `Acompte réservation — ${record.rental.vehicleName}`,
+            desc: `${record.ref} · ${record.rental.hubName} du ${record.rental.pickupDate} au ${record.rental.returnDate} (${record.quote.days} j).`,
+        },
+        en: {
+            change: `Modification balance — ${record.rental.vehicleName}`,
+            deposit: `Booking deposit — ${record.rental.vehicleName}`,
+            desc: `${record.ref} · ${record.rental.hubName} from ${record.rental.pickupDate} to ${record.rental.returnDate} (${record.quote.days} days).`,
+        },
+        es: {
+            change: `Suplemento de modificación — ${record.rental.vehicleName}`,
+            deposit: `Señal de reserva — ${record.rental.vehicleName}`,
+            desc: `${record.ref} · ${record.rental.hubName} del ${record.rental.pickupDate} al ${record.rental.returnDate} (${record.quote.days} días).`,
+        },
+        nl: {
+            change: `Wijzigingssaldo — ${record.rental.vehicleName}`,
+            deposit: `Aanbetaling reservering — ${record.rental.vehicleName}`,
+            desc: `${record.ref} · ${record.rental.hubName} van ${record.rental.pickupDate} tot ${record.rental.returnDate} (${record.quote.days} dagen).`,
+        },
+    }[locale];
+
     try {
         const session = await stripe.checkout.sessions.create({
             payment_method_types: ["card"],
             mode: "payment",
+            locale,
             customer_email: record.client.email,
             client_reference_id: record.ref,
             metadata: {
                 ref: record.ref,
                 kind: record.pendingPayment ? "change" : "deposit",
+                locale,
                 vehicleName: record.rental.vehicleName,
                 hubName: record.rental.hubName,
                 pickupDate: record.rental.pickupDate,
@@ -120,17 +147,15 @@ export async function POST(request: NextRequest) {
                         currency: "eur",
                         unit_amount: Math.round(amountEur * 100),
                         product_data: {
-                            name: record.pendingPayment
-                                ? `Complément modification — ${record.rental.vehicleName}`
-                                : `Acompte réservation — ${record.rental.vehicleName}`,
-                            description: `${record.ref} · ${record.rental.hubName} du ${record.rental.pickupDate} au ${record.rental.returnDate} (${record.quote.days} j).`,
+                            name: record.pendingPayment ? stripeLabels.change : stripeLabels.deposit,
+                            description: stripeLabels.desc,
                         },
                     },
                     quantity: 1,
                 },
             ],
-            success_url: `${origin}/booking/${record.ref}?t=${record.accessToken}&session_id={CHECKOUT_SESSION_ID}`,
-            cancel_url: `${origin}/booking/${record.ref}?t=${record.accessToken}&canceled=true`,
+            success_url: `${origin}/booking/${record.ref}?t=${record.accessToken}&lang=${locale}&session_id={CHECKOUT_SESSION_ID}`,
+            cancel_url: `${origin}/booking/${record.ref}?t=${record.accessToken}&lang=${locale}&canceled=true`,
         });
 
         return NextResponse.json({ url: session.url, sessionId: session.id, amountEur });
