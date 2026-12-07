@@ -28,7 +28,6 @@ import {
     Building2,
     ExternalLink,
     Lock,
-    Compass,
     Palmtree,
     Check,
     Camera,
@@ -39,40 +38,12 @@ import { Footer } from "@/components/Footer";
 import { SosModal } from "@/components/SosModal";
 import BookingManager from "@/components/BookingManager";
 import { MOROCCAN_HUBS, VEHICLE_FLEET } from "@/lib/morocco-data";
-import { trackPurchase } from "@/lib/gtm";
+import { trackPurchase, trackAffiliateClick } from "@/lib/gtm";
 import { buildAffiliateRentalUrl, buildAffiliateEsimUrl } from "@/lib/affiliate";
+import { buildHotelSearchUrl } from "@/lib/experiences";
+import ExperiencesBlock from "@/components/ExperiencesBlock";
 import { Locale, getTranslation, SUPPORTED_LOCALES, LOCALE_LABELS } from "@/lib/i18n";
 import { localizeVehicleName, localizeMeetingPointText } from "@/lib/booking-engine";
-
-const HUB_EXCURSIONS: Record<string, { title: string; duration: string; tag: string; viatorQuery: string }[]> = {
-    marrakech: [
-        { title: "Coucher de soleil & Dîner féerique dans le Désert d'Agafay", duration: "5 heures", tag: "Incontournable", viatorQuery: "agafay desert dinner sunset" },
-        { title: "Excursion Vallée de l'Ourika & Cascades de Setti Fatma (Haut-Atlas)", duration: "1 journée", tag: "Nature & Atlas", viatorQuery: "ourika valley atlas day trip" },
-        { title: "Aventure Safari Quad & Balade Dromadaire dans la Palmeraie", duration: "3 heures", tag: "Sensations", viatorQuery: "palmeraie quad camel ride" },
-    ],
-    agadir: [
-        { title: "Piscines naturelles & Randonnée Vallée du Paradis", duration: "Demi-journée", tag: "Nature", viatorQuery: "paradise valley agadir" },
-        { title: "Session Surf & Sunset aux Falaises de Taghazout Bay", duration: "4 heures", tag: "Océan", viatorQuery: "taghazout surf day trip" },
-        { title: "Safari 4x4 Dunes Sahariennes & Parc National Souss-Massa", duration: "1 journée", tag: "Désert", viatorQuery: "massa desert 4x4 safari" },
-    ],
-    fes: [
-        { title: "Excursion Chefchaouen la Perle Bleue du Rif", duration: "1 journée", tag: "Top Vente", viatorQuery: "chefchaouen day trip fes" },
-        { title: "Ruines Romaines de Volubilis & Cité Impériale de Meknès", duration: "1 journée", tag: "Histoire", viatorQuery: "volubilis meknes day trip" },
-        { title: "Visite VIP Médina Historique de Fès & Tanneries Chouara", duration: "4 heures", tag: "Culture", viatorQuery: "fes medina guided walking tour" },
-    ],
-    tanger: [
-        { title: "Cap Spartel & Grottes mythiques d'Hercule", duration: "Demi-journée", tag: "Panoramique", viatorQuery: "cap spartel hercules caves" },
-        { title: "Excursion Chefchaouen & Montagnes du Rif au départ de Tanger", duration: "1 journée", tag: "Incontournable", viatorQuery: "chefchaouen day trip tangier" },
-    ],
-    casablanca: [
-        { title: "Visite guidée intérieure Mosquée Hassan II & Corniche Aïn Diab", duration: "3 heures", tag: "Chef-d'œuvre", viatorQuery: "hassan ii mosque guided tour" },
-        { title: "Excursion d'une journée à Rabat (Tour Hassan & Kasbah des Oudayas)", duration: "1 journée", tag: "Capitale", viatorQuery: "rabat day trip from casablanca" },
-    ],
-    ouarzazate: [
-        { title: "Ksar Aït Benhaddou (Patrimoine UNESCO) & Studios Cinéma Atlas", duration: "Demi-journée", tag: "Cinéma", viatorQuery: "ait benhaddou ouarzazate" },
-        { title: "Expédition Gorges du Dadès & Vallée des Roses en 4x4", duration: "1 journée", tag: "Canyon", viatorQuery: "dades gorge todra day trip" },
-    ],
-};
 
 export default function BookingVoucherPage() {
     const params = useParams();
@@ -334,12 +305,12 @@ export default function BookingVoucherPage() {
     // Pre-filled WhatsApp customs message localized
     const customsWhatsappMessage =
         locale === "en"
-            ? `Hello Youssef, I am ${client.fullName} (ZwinCar booking #${ref}). I just passed customs at ${rental.hubName} airport. Heading towards the meeting point.`
+            ? `Hello ZwinCar, I am ${client.fullName} (ZwinCar booking #${ref}). I just passed customs at ${rental.hubName} airport. Heading towards the meeting point.`
             : locale === "es"
-            ? `Hola Youssef, soy ${client.fullName} (reserva ZwinCar #${ref}). Acabo de cruzar la aduana en el aeropuerto de ${rental.hubName}. Me dirijo al punto de encuentro.`
+            ? `Hola ZwinCar, soy ${client.fullName} (reserva ZwinCar #${ref}). Acabo de cruzar la aduana en el aeropuerto de ${rental.hubName}. Me dirijo al punto de encuentro.`
             : locale === "nl"
-            ? `Hallo Youssef, ik ben ${client.fullName} (ZwinCar boeking #${ref}). Ik ben zojuist door de douane gekomen op de luchthaven van ${rental.hubName}. Ik loop nu naar het ontmoetingspunt.`
-            : `Salam Youssef, je suis ${client.fullName} (réservation ZwinCar #${ref}). Je viens de franchir la douane à l'aéroport de ${rental.hubName}. Je me dirige vers le point de rencontre.`;
+            ? `Hallo ZwinCar, ik ben ${client.fullName} (ZwinCar boeking #${ref}). Ik ben zojuist door de douane gekomen op de luchthaven van ${rental.hubName}. Ik loop nu naar het ontmoetingspunt.`
+            : `Salam ZwinCar, je suis ${client.fullName} (réservation ZwinCar #${ref}). Je viens de franchir la douane à l'aéroport de ${rental.hubName}. Je me dirige vers le point de rencontre.`;
 
     return (
         <div className="min-h-screen bg-[#FAF7F2] text-slate-900 flex flex-col font-sans">
@@ -982,11 +953,10 @@ export default function BookingVoucherPage() {
                             </div>
 
                             <a
-                                href={`https://www.booking.com/searchresults.${locale === "en" ? "en-gb" : locale === "es" ? "es" : locale === "nl" ? "nl" : "fr"}.html?ss=${encodeURIComponent(
-                                    rental.hubName + ", Maroc"
-                                )}&checkin=${rental.pickupDate}&checkout=${rental.returnDate}&aid=zwincar`}
+                                href={buildHotelSearchUrl({ city: rental.hubName, checkin: rental.pickupDate, checkout: rental.returnDate, locale, placement: `voucher-${rental.pickupHub}` })}
                                 target="_blank"
-                                rel="noopener noreferrer nofollow"
+                                rel="sponsored nofollow noopener noreferrer"
+                                onClick={() => trackAffiliateClick({ provider: "booking", hub: rental.pickupHub, locale })}
                                 className="shrink-0 inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-md transition cursor-pointer active:scale-95"
                             >
                                 <span>{locale === "en" ? "View Riads with Parking" : locale === "es" ? "Ver Riads con Parking" : locale === "nl" ? "Bekijk Riads met Parking" : "Voir les Riads avec Parking"}</span>
@@ -995,84 +965,26 @@ export default function BookingVoucherPage() {
                         </div>
                     </div>
 
-                    {/* Excursions & Activities Hub (Viator Affiliation) */}
-                    <div className="rounded-3xl bg-white border border-[#ECE5D9] p-6 sm:p-8 shadow-sm space-y-4">
-                        <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center font-bold">
-                                <Compass size={20} />
-                            </div>
-                            <div>
-                                <h3 className="text-base sm:text-lg font-black text-slate-900">
-                                    {locale === "en"
-                                        ? `Must-Do Excursions & Activities in ${rental.hubName}`
-                                        : locale === "es"
-                                        ? `Excursiones y Actividades Imprescindibles en ${rental.hubName}`
-                                        : locale === "nl"
-                                        ? `Top Excursies & Activiteiten in ${rental.hubName}`
-                                        : `Excursions & Activités Incontournables à ${rental.hubName}`}
-                                </h3>
-                                <p className="text-xs text-slate-500">
-                                    {locale === "en"
-                                        ? `Handpicked certified experiences departing from ${rental.hubName} with free cancellation`
-                                        : locale === "es"
-                                        ? `Selección de actividades verificadas desde ${rental.hubName} con cancelación gratuita`
-                                        : locale === "nl"
-                                        ? `Geverifieerde activiteiten met vertrek vanuit ${rental.hubName} met gratis annuleren`
-                                        : `Sélection d'activités vérifiées au départ de ${rental.hubName} avec guides certifiés et annulation gratuite`}
-                                </p>
-                            </div>
-                        </div>
-
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
-                            {(HUB_EXCURSIONS[rental.pickupHub] || HUB_EXCURSIONS.marrakech).map((item, idx) => (
-                                <a
-                                    key={idx}
-                                    href={`https://www.viator.com/search/${encodeURIComponent(item.viatorQuery)}?pid=zwincar&mcid=42383`}
-                                    target="_blank"
-                                    rel="noopener noreferrer nofollow"
-                                    className="p-4 rounded-2xl bg-[#FAF7F2] border border-[#E7DFD5] hover:border-[#C9572C] transition-all flex flex-col justify-between group cursor-pointer"
-                                >
-                                    <div className="space-y-2">
-                                        <div className="flex items-center justify-between">
-                                            <span className="text-[10px] font-bold uppercase tracking-wider text-[#C9572C] bg-[#C9572C]/10 px-2 py-0.5 rounded-full">
-                                                {item.tag}
-                                            </span>
-                                            <span className="text-[11px] text-slate-400 font-mono">
-                                                {item.duration}
-                                            </span>
-                                        </div>
-                                        <h4 className="font-bold text-xs text-slate-900 group-hover:text-[#C9572C] transition-colors leading-snug">
-                                            {item.title}
-                                        </h4>
-                                    </div>
-                                    <div className="pt-3 mt-3 border-t border-slate-200/70 flex items-center justify-between text-[11px] font-bold text-slate-700 group-hover:text-[#C9572C]">
-                                        <span>
-                                            {locale === "en" ? "Book on Viator" : locale === "es" ? "Reservar en Viator" : locale === "nl" ? "Boeken op Viator" : "Réserver sur Viator"}
-                                        </span>
-                                        <ExternalLink size={12} />
-                                    </div>
-                                </a>
-                            ))}
-                        </div>
-                    </div>
+                    {/* Activités autour de la ville (GetYourGuide via Travelpayouts) */}
+                    <ExperiencesBlock hubSlug={rental.pickupHub} hubName={rental.hubName} locale={locale} placement="voucher" />
 
                     {/* Dedicated Local Coordinator Card */}
                     <div className="rounded-3xl bg-white border border-[#ECE5D9] p-6 sm:p-8 shadow-sm space-y-5">
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                             <div className="flex items-center gap-3.5">
                                 <div className="w-12 h-12 rounded-full bg-slate-900 text-white font-black flex items-center justify-center text-sm shadow-md">
-                                    YB
+                                    ZC
                                 </div>
                                 <div>
                                     <div className="text-[10px] uppercase font-bold text-slate-400">
                                         {locale === "en" ? "Your Dedicated Local Coordinator" : locale === "es" ? "Su Coordinador Local Dedicado" : locale === "nl" ? "Uw Lokale Contactpersoon" : "Votre Contact Dédié sur Place"}
                                     </div>
                                     <h4 className="text-base font-black text-slate-900">
-                                        Youssef — {locale === "en" ? `Fleet Manager ${rental.hubName}` : locale === "es" ? `Responsable de Flota ${rental.hubName}` : locale === "nl" ? `Vlootbeheerder ${rental.hubName}` : `Responsable Flotte ${rental.hubName}`}
+                                        {locale === "en" ? `ZwinCar Agent — ${rental.hubName}` : locale === "es" ? `Agente ZwinCar — ${rental.hubName}` : locale === "nl" ? `ZwinCar Agent — ${rental.hubName}` : `Agent ZwinCar — ${rental.hubName}`}
                                     </h4>
                                     <div className="text-xs text-emerald-600 font-semibold flex items-center gap-1">
                                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                                        <span>{locale === "en" ? "Waiting at Parking P2" : locale === "es" ? "Esperando en Parking P2" : locale === "nl" ? "Wachtend op Parking P2" : "En attente au Parking P2"}</span>
+                                        <span>{localizeMeetingPointText(rental.meetingPointDetail, rental.pickupHub, locale)}</span>
                                     </div>
                                 </div>
                             </div>
@@ -1081,12 +993,12 @@ export default function BookingVoucherPage() {
                                 <a
                                     href={`https://wa.me/212720794046?text=${encodeURIComponent(
                                         locale === "en"
-                                            ? `Hello Youssef, I am the customer for booking #${ref} (${rental.vehicleName}). Confirming arrival on flight ${client.flightNumber}.`
+                                            ? `Hello ZwinCar, I am the customer for booking #${ref} (${rental.vehicleName}). Confirming arrival on flight ${client.flightNumber}.`
                                             : locale === "es"
-                                            ? `Hola Youssef, soy el cliente de la reserva #${ref} (${rental.vehicleName}). Confirmo mi llegada en el vuelo ${client.flightNumber}.`
+                                            ? `Hola ZwinCar, soy el cliente de la reserva #${ref} (${rental.vehicleName}). Confirmo mi llegada en el vuelo ${client.flightNumber}.`
                                             : locale === "nl"
-                                            ? `Hallo Youssef, ik ben de klant van boeking #${ref} (${rental.vehicleName}). Ik bevestig mijn aankomst met vlucht ${client.flightNumber}.`
-                                            : `Bonjour Youssef, je suis le client du dossier ${ref} (${rental.vehicleName}). Je confirme mon arrivée sur le vol ${client.flightNumber}.`
+                                            ? `Hallo ZwinCar, ik ben de klant van boeking #${ref} (${rental.vehicleName}). Ik bevestig mijn aankomst met vlucht ${client.flightNumber}.`
+                                            : `Bonjour ZwinCar, je suis le client du dossier ${ref} (${rental.vehicleName}). Je confirme mon arrivée sur le vol ${client.flightNumber}.`
                                     )}`}
                                     target="_blank"
                                     rel="noopener noreferrer"

@@ -15,7 +15,7 @@ export function GET() {
   const week = weekExample();
 
   const hubsList = MOROCCAN_HUBS.map(
-    (h) => `- **${h.name} (${h.airportCode})** — [FR](${baseUrl}/maroc/${h.slug}) | [EN](${baseUrl}/en/morocco/${h.slug}) : ${h.airportName}, à ${h.airportDistanceKm} km du centre. Rendez-vous : ${h.meetingPointDetail}.`
+    (h) => `- **${h.name} (${h.airportCode})** — [FR](${baseUrl}/maroc/${h.slug}) | [EN](${baseUrl}/en/${h.slug}) : ${h.airportName}, à ${h.airportDistanceKm} km du centre. Rendez-vous : ${h.meetingPointDetail}.`
   ).join("\n");
 
   const fleetList = VEHICLE_FLEET.map(
@@ -30,7 +30,7 @@ export function GET() {
     .map((s) => `| ${s.months.length ? s.months.map((m) => MONTHS[m]).join(", ") : "autres mois"} | ${s.multiplier > 1 ? "+" : ""}${Math.round((s.multiplier - 1) * 100)} % | ${s.fromEur} € |`)
     .join("\n");
 
-  const hubTable = hubPrices().map((h) => `| ${h.name} (${h.airportCode}) | ${h.avgDailyEur} € |`).join("\n");
+  const hubTable = hubPrices().map((h) => `| ${h.name} (${h.airportCode}) | ${h.partner ? `≈ ${h.fromEur} € (tarif du partenaire)` : `${h.fromEur} €`} |`).join("\n");
 
   const faqsList = DIRECT_ANSWERS_AEO.faqs.map((f) => `### ${f.q}\n${f.a}`).join("\n\n");
 
@@ -63,8 +63,8 @@ ${categoryTable}
 |---|---|---|
 ${seasonTable}
 
-### Prix moyen indicatif par ville (par jour)
-| Ville | Prix moyen |
+### Prix de départ par ville (par jour, saison standard)
+| Ville | Dès |
 |---|---|
 ${hubTable}
 
@@ -90,9 +90,9 @@ S'arrêter complètement avant le panneau « Halte Police / Gendarmerie », atte
 - Éviter les litiges de caution et de rayures : ${baseUrl}/en/guides/car-rental-deposit-damage-scams-morocco
 - Payer en espèces ou par carte : ${baseUrl}/en/guides/cash-vs-card-payments-car-rental-morocco
 - Franchise zéro ou assurance de base : ${baseUrl}/en/guides/zero-excess-franchise-zero-vs-basic-insurance-morocco
-- Contrôles de police : ${baseUrl}/en/guides/morocco-police-checkpoints-gendarmerie-stops
-- Col du Tichka (N9) : ${baseUrl}/en/guides/tizi-n-tichka-pass-atlas-driving-guide
-- Retrait à l'aéroport de Marrakech : ${baseUrl}/en/guides/marrakech-airport-car-rental-pickup-guide
+- Contrôles de police : ${baseUrl}/en/guides/morocco-police-checkpoints-gendarmerie-protocol
+- Col du Tichka (N9) : ${baseUrl}/en/guides/tizi-n-tichka-pass-driving-guide-atlas-road-conditions
+- Retrait à l'aéroport de Marrakech : ${baseUrl}/en/guides/marrakech-menara-airport-rak-car-rental-terminal-guide
 - Tous les guides : ${baseUrl}/en/guides et ${baseUrl}/guides
 
 ## Comparatifs (caution, assurance, accueil)

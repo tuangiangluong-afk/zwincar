@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
     title: "Devenir Loueur Partenaire au Maroc • ZwinCar",
-    description: "Rejoignez le réseau d'agences locales partenaires ZwinCar au Maroc. Zéro caution abusive, modèle exact garanti et réservations directes.",
+    description: "Rejoignez le réseau d'agences locales partenaires ZwinCar au Maroc. Zéro caution abusive, modèle réservé respecté et réservations directes.",
     robots: {
         index: false,
         follow: true,

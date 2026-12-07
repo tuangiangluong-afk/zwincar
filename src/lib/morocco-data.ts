@@ -87,7 +87,7 @@ export interface VehicleModel {
     fuelConsumption: string;
     fuelPolicy: "Niveau identique (Same-to-Same)" | "Plein à plein";
     fuelPolicyNote: string;
-    pistePolicy: "Pistes carrossables & auberges autorisées (Hors tout-terrain franchissement)" | "Franchissement & Pistes désert 100% autorisés" | "Asphalte uniquement";
+    pistePolicy: "Pistes carrossables & auberges autorisées (dommages hors route goudronnée non couverts par la Franchise Zéro)" | "Pistes & désert autorisés (dommages hors route goudronnée non couverts par la Franchise Zéro)" | "Asphalte uniquement";
     features: string[];
     moroccoRoadRating: {
         highway: number; // /10
@@ -131,12 +131,12 @@ export const UPSELL_OPTIONS: UpsellOption[] = [
     },
     {
         id: "esim-maroc",
-        name: "eSIM Maroc 5 Go (Airalo) ou SIM Locale 20 Go",
-        nameEn: "Morocco eSIM (5 GB Airalo) or 20 GB Local SIM",
+        name: "eSIM Maroc 20 Go 5G",
+        nameEn: "Morocco eSIM 20 GB 5G",
         tagline: "Connexion data immédiate dès l'atterrissage à l'aéroport",
         taglineEn: "Instant high-speed mobile data upon airport landing",
-        description: "QR Code eSIM Airalo 5 Go envoyé par e-mail ou carte SIM 20 Go remise en main propre par l'agent. Zéro file d'attente.",
-        descriptionEn: "Airalo 5 GB eSIM QR code sent via email or 20 GB physical SIM handed directly by agent. Skip terminal queues.",
+        description: "QR code eSIM 20 Go 5G envoyé par e-mail, à activer dès l'atterrissage. Zéro file d'attente aux boutiques de l'aéroport.",
+        descriptionEn: "20 GB 5G eSIM QR code sent by email, ready to activate on landing. Skip the airport phone-shop queues.",
         priceEur: 19,
         priceMad: 210,
         type: "fixed",
@@ -214,7 +214,7 @@ export const MOROCCAN_HUBS: CityHub[] = [
         meetingPointDetail: "Terminal 1 Arrivées, sortie principale, Parking P2 (l'agent vous attend avec pancarte nominative)",
         airportDistanceKm: 5,
         airportTransitMinutes: 15,
-        taxiComparisonText: "Un taxi aéroport vers Guéliz ou la Médina est négocié entre 100 et 150 MAD le jour (200 MAD de nuit). Avec deux trajets par jour, louer chez ZwinCar dès 340 MAD/j est amorti immédiatement avec la liberté totale de visiter Agafay ou l'Ourika.",
+        taxiComparisonText: "Un taxi aéroport vers Guéliz ou la Médina est négocié entre 100 et 150 MAD le jour (200 MAD de nuit). Avec deux trajets par jour, louer chez ZwinCar dès 26 €/j (280 MAD) est amorti immédiatement avec la liberté totale de visiter Agafay ou l'Ourika.",
         parkingAdvice: "Ne tentez jamais de pénétrer dans le dédale de la Médina en voiture. Laissez votre véhicule aux parkings gardés Bab Doukkala, Bab Nkob ou Koutoubia (20 à 30 MAD pour 24h avec gardien assermenté avec gilet).",
         localRoadTraps: "Contrôles radars mobiles très fréquents sur l'Avenue Mohammed VI et la Route de l'Ourika (P2017). Aux carrefours giratoires historiques, soyez attentifs aux panneaux de priorité qui peuvent être inversés.",
         recommendedItinerary: {
@@ -239,7 +239,7 @@ export const MOROCCAN_HUBS: CityHub[] = [
         meetingPointDetail: "Hall Arrivées Al Massira, face au dépose-minute (remise des clés en 3 min)",
         airportDistanceKm: 25,
         airportTransitMinutes: 30,
-        taxiComparisonText: "Le Grand Taxi officiel Aéroport Al Massira vers Agadir centre ou Taghazout coûte entre 220 et 350 MAD par trajet simple. Une location ZwinCar dès 22 €/j (240 MAD) rentabilise votre séjour dès l'atterrissage.",
+        taxiComparisonText: "Le Grand Taxi officiel Aéroport Al Massira vers Agadir centre ou Taghazout coûte entre 220 et 350 MAD par trajet simple. Une location ZwinCar dès 26 €/j (280 MAD) rentabilise votre séjour dès l'atterrissage.",
         parkingAdvice: "Stationnement très facile le long du front de mer et de la Marina. À Taghazout et Anchor Point, privilégiez les esplanades gardées de falaises (10 à 20 MAD la journée entière).",
         localRoadTraps: "Contrôle radar laser quasi-quotidien à l'entrée de la voie express Agadir-Taghazout (limitée à 80 km/h) et au péage de l'autoroute A3 vers Marrakech.",
         recommendedItinerary: {
@@ -264,7 +264,7 @@ export const MOROCCAN_HUBS: CityHub[] = [
         meetingPointDetail: "Terminal 1 & 2 zone arrivées, point de rencontre face au guichet ONCF / Taxis officiels",
         airportDistanceKm: 32,
         airportTransitMinutes: 45,
-        taxiComparisonText: "Le Grand Taxi blanc aéroport Mohammed V vers Maârif ou Gauthier est à 300 MAD fixe le jour (350 MAD nuit). Pour 26 €/j (280 MAD), votre voiture privée est livrée sans file d'attente à la sortie de la douane.",
+        taxiComparisonText: "Le Grand Taxi blanc aéroport Mohammed V vers Maârif ou Gauthier est à 300 MAD fixe le jour (350 MAD nuit). Dès 26 €/j (280 MAD), votre voiture privée est livrée sans file d'attente à la sortie de la douane.",
         parkingAdvice: "Circulation dense : privilégiez les parkings souterrains gardés (Place des Nations Unies, Triangle d'Or, Marina Shopping). Gardiens de rue officiels au gilet jaune (5 MAD jour, 10 MAD nuit).",
         localRoadTraps: "Radars automatiques fixes nouvelle génération sur la Rocade Sud (Autoroute urbaine A1 limitée à 80 km/h) et feux tricolores surveillés par caméras à Maârif.",
         recommendedItinerary: {
@@ -289,7 +289,7 @@ export const MOROCCAN_HUBS: CityHub[] = [
         meetingPointDetail: "Parking Départs/Arrivées Ibn Battouta ou quai de débarquement Port Tanger-Ville",
         airportDistanceKm: 12,
         airportTransitMinutes: 20,
-        taxiComparisonText: "Le taxi aéroport vers le centre ou le port coûte 120 à 150 MAD. Pour explorer le Cap Spartel, les Grottes d'Hercule et Chefchaouen, une voiture louée dès 270 MAD/j offre une indépendance incomparable.",
+        taxiComparisonText: "Le taxi aéroport vers le centre ou le port coûte 120 à 150 MAD. Pour explorer le Cap Spartel, les Grottes d'Hercule et Chefchaouen, une voiture louée dès 26 €/j (280 MAD) offre une indépendance incomparable.",
         parkingAdvice: "Parkings surveillés autour du Grand Socco et de la Corniche Malabata (15 à 20 MAD/jour). Évitez le quartier Marshan aux heures de sortie d'écoles.",
         localRoadTraps: "Radars fréquents sur la RN2 vers Tétouan et sur la route côtière du Cap Spartel. Contrôles de vitesse stricts à 60 km/h aux abords des bourgs du Rif.",
         recommendedItinerary: {
@@ -314,7 +314,7 @@ export const MOROCCAN_HUBS: CityHub[] = [
         meetingPointDetail: "Sortie Terminal Saïss, parking réservé agences vérifiées",
         airportDistanceKm: 15,
         airportTransitMinutes: 25,
-        taxiComparisonText: "Le trajet en Grand Taxi aéroport Saïss vers Bab Boujloud est à 120-150 MAD. Louer à 23 €/j (250 MAD) vous permet de rayonner facilement sur Meknès, Volubilis et Moulay Idriss sans négocier chaque course.",
+        taxiComparisonText: "Le trajet en Grand Taxi aéroport Saïss vers Bab Boujloud est à 120-150 MAD. Louer dès 26 €/j (280 MAD) vous permet de rayonner facilement sur Meknès, Volubilis et Moulay Idriss sans négocier chaque course.",
         parkingAdvice: "Stationnez impérativement aux grands parkings extérieurs de la Médina : Parking Bab Boujloud ou Parking Ain Zleten. Ne tentez aucune pénétration dans la médina piétonne.",
         localRoadTraps: "Ralentisseurs hauts non signalés sur la route de Meknès (N8) et contrôles mobiles de gendarmerie réguliers sur la montée vers Ifrane.",
         recommendedItinerary: {
@@ -339,7 +339,7 @@ export const MOROCCAN_HUBS: CityHub[] = [
         meetingPointDetail: "Terminal Rabat-Salé, zone dépose express",
         airportDistanceKm: 10,
         airportTransitMinutes: 20,
-        taxiComparisonText: "Taxi aéroport Salé vers Rabat Centre : 150 à 200 MAD. Pour 25 €/j (270 MAD), disposez d'un véhicule propre pour vos déplacements professionnels ou vers la Marina.",
+        taxiComparisonText: "Taxi aéroport Salé vers Rabat Centre : 150 à 200 MAD. Dès 26 €/j (280 MAD), disposez d'un véhicule propre pour vos déplacements professionnels ou vers la Marina.",
         parkingAdvice: "Stationnement horodateur très rigoureux à Rabat (Rabat Parking). Payez via parcmètre ou application. Les parkings souterrains Bab El Had et Agdal sont très sécurisés.",
         localRoadTraps: "Respect absolu des priorités piétons et des feux tricolores (caméras urbaines actives sur l'Avenue Mohammed V). Radars sur le pont Hassan II reliant Rabat à Salé.",
         recommendedItinerary: {
@@ -364,7 +364,7 @@ export const MOROCCAN_HUBS: CityHub[] = [
         meetingPointDetail: "Hall unique Arrivées Ouarzazate OZZ",
         airportDistanceKm: 3,
         airportTransitMinutes: 8,
-        taxiComparisonText: "Les taxis refusent les longues pistes ou demandent 1000 à 1500 MAD par jour avec chauffeur. Louer un Duster 4x4 chez ZwinCar dès 35 €/j (380 MAD) garantit liberté totale sur les pistes du Sud.",
+        taxiComparisonText: "Les taxis refusent les longues pistes ou demandent 1000 à 1500 MAD par jour avec chauffeur. Louer un Duster 4x4 chez ZwinCar dès 58 €/j (640 MAD) vous laisse libre d'explorer le Grand Sud (les dommages hors route goudronnée ne sont pas couverts par la Franchise Zéro).",
         parkingAdvice: "Stationnement très facile et gratuit partout en ville. À Aït Benhaddou, utilisez le parking officiel face à l'Oued (10 MAD avec gardien).",
         localRoadTraps: "La traversée du Col du Tichka (N9, 2260m) comporte des virages serrés : respectez scrupuleusement les lignes continues. Ne doublez jamais sans visibilité totale.",
         recommendedItinerary: {
@@ -389,7 +389,7 @@ export const MOROCCAN_HUBS: CityHub[] = [
         meetingPointDetail: "Parking Al Aroui face aux arrivées ou quai ferry Beni Ensar",
         airportDistanceKm: 28,
         airportTransitMinutes: 30,
-        taxiComparisonText: "Le taxi de l'aéroport Al Aroui vers le centre ou le port de Beni Ensar coûte entre 200 et 300 MAD. À 27 €/j (290 MAD), vous profitez de votre véhicule dès le tarmac.",
+        taxiComparisonText: "Le taxi de l'aéroport Al Aroui vers le centre ou le port de Beni Ensar coûte entre 200 et 300 MAD. Avec une voiture louée via notre partenaire local (environ 27 €/j), vous profitez de votre véhicule dès l'arrivée.",
         parkingAdvice: "Stationnement aisé le long de la lagune de Marchica. Au port de Beni Ensar, parkings gardés disponibles si vous prenez le ferry passager.",
         localRoadTraps: "Contrôles fréquents de gendarmerie sur la N19 et la rocade méditerranéenne vers Ras El Ma et Al Hoceïma. Radars mobiles sur les longues lignes droites d'Al Aroui.",
         recommendedItinerary: {
@@ -414,7 +414,7 @@ export const MOROCCAN_HUBS: CityHub[] = [
         meetingPointDetail: "Comptoirs partenaires aéroport Mogador (ESU) ou livraison convenue",
         airportDistanceKm: 16,
         airportTransitMinutes: 18,
-        taxiComparisonText: "Le Grand Taxi aéroport Mogador vers le centre historique coûte 150 MAD le jour (200 MAD la nuit). À 28 €/j (300 MAD), votre voiture est rentabilisée pour explorer Sidi Kaouki et Imsouane en totale liberté.",
+        taxiComparisonText: "Le Grand Taxi aéroport Mogador vers le centre historique coûte 150 MAD le jour (200 MAD la nuit). Une voiture louée via notre partenaire local (environ 28 €/j) est vite rentabilisée pour explorer Sidi Kaouki et Imsouane en totale liberté.",
         parkingAdvice: "La Médina est 100% piétonne. Garez-vous au grand parking gardé du Port Bab El Marsa ou au Parking Bab Sbaa (20 MAD les 24h avec gardien assermenté).",
         localRoadTraps: "Vent latéral fréquent (alizés) sur la R301 côtière et traversées régulières de troupeaux de chèvres ou d'ânes sur la route d'Argana vers Marrakech (N8/R207).",
         recommendedItinerary: {
@@ -439,7 +439,7 @@ export const MOROCCAN_HUBS: CityHub[] = [
         meetingPointDetail: "Comptoirs partenaires aéroport Sania Ramel (TTU)",
         airportDistanceKm: 6,
         airportTransitMinutes: 10,
-        taxiComparisonText: "Un taxi Sania Ramel vers Martil ou Cabo Negro coûte 80 à 120 MAD, et une course vers Chefchaouen dépasse 400 MAD. Louer chez ZwinCar dès 26 €/j (280 MAD) est le moyen le plus économique de sillonner le littoral rifain.",
+        taxiComparisonText: "Un taxi Sania Ramel vers Martil ou Cabo Negro coûte 80 à 120 MAD, et une course vers Chefchaouen dépasse 400 MAD. Louer via notre partenaire local (environ 26 €/j) est le moyen le plus économique de sillonner le littoral rifain.",
         parkingAdvice: "Stationnement aisé aux abords de la Place Feddan et le long de l'Avenue Hassan II. À Cabo Negro et Martil, parkings gardés au bord des plages (10 MAD/jour).",
         localRoadTraps: "Radars automatiques très actifs sur la voie rapide Tétouan - Martil (N16) et contrôles stricts de vitesse dans les virages montagneux de la N2 vers Chefchaouen.",
         recommendedItinerary: {
@@ -464,7 +464,7 @@ export const MOROCCAN_HUBS: CityHub[] = [
         meetingPointDetail: "Comptoirs partenaires aéroport Les Angads (OUD)",
         airportDistanceKm: 12,
         airportTransitMinutes: 15,
-        taxiComparisonText: "Le Grand Taxi aéroport vers Oujda centre est à 100-150 MAD, et vers la station de Saïdia à plus de 350 MAD. À 27 €/j (290 MAD), une citadine ou berline familiale ZwinCar vous assure une mobilité totale sans surcoût.",
+        taxiComparisonText: "Le Grand Taxi aéroport vers Oujda centre est à 100-150 MAD, et vers la station de Saïdia à plus de 350 MAD. Une citadine ou une berline familiale louée via notre partenaire local (environ 27 €/j) vous assure une mobilité totale.",
         parkingAdvice: "Stationnement aisé au centre autour du Boulevard Mohammed V et du grand parking de la Gare ONCF. Gardiens de nuit officiels (10 MAD).",
         localRoadTraps: "Longues lignes droites sur la voie express Oujda - Saïdia (A3/N60) avec radars mobiles fréquents de la Gendarmerie Royale : respectez les 100 et 80 km/h.",
         recommendedItinerary: {
@@ -489,7 +489,7 @@ export const MOROCCAN_HUBS: CityHub[] = [
         meetingPointDetail: "Comptoirs partenaires aéroport Dakhla (VIL)",
         airportDistanceKm: 3,
         airportTransitMinutes: 5,
-        taxiComparisonText: "Une navette 4x4 ou taxi vers les camps du lagon (PK25/PK28) coûte 200 à 300 MAD par trajet. Louer un SUV ZwinCar dès 38 €/j (410 MAD) amortit instantanément vos transferts quotidiens vers les spots de surf et la Dune Blanche.",
+        taxiComparisonText: "Une navette 4x4 ou taxi vers les camps du lagon (PK25/PK28) coûte 200 à 300 MAD par trajet. Louer un SUV via notre partenaire local (environ 38 €/j) amortit instantanément vos transferts quotidiens vers les spots de surf et la Dune Blanche.",
         parkingAdvice: "Stationnement libre, gratuit et très sécurisé sur l'ensemble de la presqu'île et des camps de kite. Évitez simplement de vous garer sur le sable meuble hors des allées damées.",
         localRoadTraps: "Bancs de sable soufflés par le vent sur la route nationale N1 longeant le lagon. Réduisez la vitesse en cas de vent fort et ne quittez jamais l'asphalte sans véhicule tout-chemin à bonne garde au sol.",
         recommendedItinerary: {
@@ -537,7 +537,7 @@ export const VEHICLE_FLEET: VehicleModel[] = [
         fuelConsumption: "4.2 L / 100 km (Diesel)",
         fuelPolicy: "Niveau identique (Same-to-Same)",
         fuelPolicyNote: "Restituez le véhicule avec le même niveau qu'au départ. Une photo du compteur est prise lors du check-in.",
-        pistePolicy: "Pistes carrossables & auberges autorisées (Hors tout-terrain franchissement)",
+        pistePolicy: "Pistes carrossables & auberges autorisées (dommages hors route goudronnée non couverts par la Franchise Zéro)",
         features: [
             "Écran tactile 8'' avec Apple CarPlay & Android Auto",
             "Climatisation renforcée spécifique climat chaud",
@@ -663,7 +663,7 @@ export const VEHICLE_FLEET: VehicleModel[] = [
         fuelConsumption: "5.3 L / 100 km (Diesel)",
         fuelPolicy: "Niveau identique (Same-to-Same)",
         fuelPolicyNote: "Photo du compteur enregistrée sur WhatsApp à la livraison.",
-        pistePolicy: "Pistes carrossables & auberges autorisées (Hors tout-terrain franchissement)",
+        pistePolicy: "Pistes carrossables & auberges autorisées (dommages hors route goudronnée non couverts par la Franchise Zéro)",
         features: [
             "Transmission intégrale 4x4 (2WD, Auto, 4WD Lock)",
             "Garde au sol surélevée de 21 cm avec plaques de protection",
@@ -726,7 +726,7 @@ export const VEHICLE_FLEET: VehicleModel[] = [
         fuelConsumption: "5.6 L / 100 km (Diesel)",
         fuelPolicy: "Niveau identique (Same-to-Same)",
         fuelPolicyNote: "Photo du niveau de carburant envoyée par WhatsApp à la remise des clés.",
-        pistePolicy: "Pistes carrossables & auberges autorisées (Hors tout-terrain franchissement)",
+        pistePolicy: "Pistes carrossables & auberges autorisées (dommages hors route goudronnée non couverts par la Franchise Zéro)",
         features: [
             "Boîte automatique à 7 rapports DCT ultra-rapide",
             "Sellerie cuir avec sièges ventilés / chauffants",
@@ -843,7 +843,7 @@ export const VEHICLE_FLEET: VehicleModel[] = [
         fuelConsumption: "7.9 L / 100 km (Diesel)",
         fuelPolicy: "Niveau identique (Same-to-Same)",
         fuelPolicyNote: "Photo du niveau de carburant au départ.",
-        pistePolicy: "Franchissement & Pistes désert 100% autorisés",
+        pistePolicy: "Pistes & désert autorisés (dommages hors route goudronnée non couverts par la Franchise Zéro)",
         features: [
             "Véritable transmission 4x4 permanente avec boîte courte et blocage de différentiel central",
             "7 vraies places avec 3ème rangée escamotable sous le plancher",
@@ -1028,7 +1028,7 @@ export const VEHICLE_FLEET: VehicleModel[] = [
         fuelConsumption: "5.6 L / 100 km (Essence)",
         fuelPolicy: "Niveau identique (Same-to-Same)",
         fuelPolicyNote: "Photo du niveau d'essence envoyée par WhatsApp.",
-        pistePolicy: "Pistes carrossables & auberges autorisées (Hors tout-terrain franchissement)",
+        pistePolicy: "Pistes carrossables & auberges autorisées (dommages hors route goudronnée non couverts par la Franchise Zéro)",
         features: [
             "7 vraies places adultes avec 3ème rangée escamotable",
             "Garde au sol haute de 20 cm pour passer partout sans frotter",
@@ -1150,7 +1150,7 @@ export const VEHICLE_FLEET: VehicleModel[] = [
         fuelConsumption: "7.8 L / 100 km (Diesel)",
         fuelPolicy: "Niveau identique (Same-to-Same)",
         fuelPolicyNote: "Photo du compteur par WhatsApp. Le réservoir de 80L offre plus de 1 000 km d'autonomie.",
-        pistePolicy: "Franchissement & Pistes désert 100% autorisés",
+        pistePolicy: "Pistes & désert autorisés (dommages hors route goudronnée non couverts par la Franchise Zéro)",
         features: [
             "Transmission intégrale permanente avec blocage de différentiel arrière",
             "Garde au sol de 28 cm avec plaques de protection renforcées",
@@ -1276,7 +1276,7 @@ export const VEHICLE_FLEET: VehicleModel[] = [
         fuelConsumption: "4.1 L / 100 km (Diesel)",
         fuelPolicy: "Niveau identique (Same-to-Same)",
         fuelPolicyNote: "Photo de la jauge carburant prise lors de la remise des clés.",
-        pistePolicy: "Pistes carrossables & auberges autorisées (Hors tout-terrain franchissement)",
+        pistePolicy: "Pistes carrossables & auberges autorisées (dommages hors route goudronnée non couverts par la Franchise Zéro)",
         features: [
             "Coffre géant de 528 L (le plus grand de sa catégorie au Maroc)",
             "Climatisation renforcée pour les étés marocains",
@@ -1402,7 +1402,7 @@ export const VEHICLE_FLEET: VehicleModel[] = [
         fuelConsumption: "4.9 L / 100 km (Diesel)",
         fuelPolicy: "Niveau identique (Same-to-Same)",
         fuelPolicyNote: "Photo numérique du cockpit digital réalisée à la remise des clés.",
-        pistePolicy: "Pistes carrossables & auberges autorisées (Hors tout-terrain franchissement)",
+        pistePolicy: "Pistes carrossables & auberges autorisées (dommages hors route goudronnée non couverts par la Franchise Zéro)",
         features: [
             "Boîte automatique DSG 7 rapports avec palettes au volant",
             "Cockpit digital Digital Cockpit Pro 10.25'' personnalisable",
@@ -1528,7 +1528,7 @@ export const VEHICLE_FLEET: VehicleModel[] = [
         fuelConsumption: "5.3 L / 100 km (Diesel)",
         fuelPolicy: "Niveau identique (Same-to-Same)",
         fuelPolicyNote: "Photo du tableau de bord horodatée transmise sur WhatsApp.",
-        pistePolicy: "Pistes carrossables & auberges autorisées (Hors tout-terrain franchissement)",
+        pistePolicy: "Pistes carrossables & auberges autorisées (dommages hors route goudronnée non couverts par la Franchise Zéro)",
         features: [
             "Pack Esthétique Noir Brillant (calandre Singleframe, rétros et contours)",
             "Toit ouvrant panoramique en verre avec store occultant",

@@ -1,0 +1,114 @@
+{
+  "launchedAt": "2026-12-07T15:15:58.992Z",
+  "workspace_id": "049dd7ca-9db2-4669-975f-aad3fcab19b6",
+  "launched": [
+    {
+      "hub": "fes",
+      "lang": "fr",
+      "article_id": "ab611cc3-ce98-4882-ba56-3f2deed958a1",
+      "keyword": "location voiture aéroport Fès-Saïss FEZ"
+    },
+    {
+      "hub": "fes",
+      "lang": "en",
+      "article_id": "9aad103c-68af-4f52-b98b-76adc540e9ef",
+      "keyword": "car rental Fès-Saïss airport FEZ"
+    },
+    {
+      "hub": "rabat",
+      "lang": "fr",
+      "article_id": "a5c36328-ec22-448d-9518-cca2363c5f75",
+      "keyword": "location voiture aéroport Rabat-Salé RBA"
+    },
+    {
+      "hub": "rabat",
+      "lang": "en",
+      "article_id": "424278c2-cb15-453c-9109-2b9f5b8a5248",
+      "keyword": "car rental Rabat-Salé airport RBA"
+    },
+    {
+      "hub": "ouarzazate",
+      "lang": "fr",
+      "article_id": "65c4da64-b6bf-40aa-acf2-b66a44358585",
+      "keyword": "location voiture aéroport Ouarzazate OZZ"
+    },
+    {
+      "hub": "ouarzazate",
+      "lang": "en",
+      "article_id": "9d171541-1349-4431-a39e-9d10523422ea",
+      "keyword": "car rental Ouarzazate airport OZZ"
+    },
+    {
+      "hub": "marrakech",
+      "lang": "es",
+      "article_id": "66c11221-1a35-4deb-8bfa-f9031e41c8d6",
+      "keyword": "alquiler de coches aeropuerto Marrakech Menara RAK"
+    },
+    {
+      "hub": "marrakech",
+      "lang": "nl",
+      "article_id": "d70ad791-6255-408a-ad17-bd5f1dbe1b8b",
+      "keyword": "auto huren luchthaven Marrakech Menara RAK"
+    },
+    {
+      "hub": "agadir",
+      "lang": "es",
+      "article_id": "b34ff81e-7d09-4740-89e1-ca02d4dda379",
+      "keyword": "alquiler de coches aeropuerto Agadir Al Massira AGA"
+    },
+    {
+      "hub": "agadir",
+      "lang": "nl",
+      "article_id": "d677c98d-b3d2-4db9-b022-ba1aba24acc1",
+      "keyword": "auto huren luchthaven Agadir Al Massira AGA"
+    },
+    {
+      "hub": "casablanca",
+      "lang": "es",
+      "article_id": "1e1ebc6f-bf70-443f-82e5-eee8a075bdd1",
+      "keyword": "alquiler de coches aeropuerto Casablanca Mohammed V CMN"
+    },
+    {
+      "hub": "casablanca",
+      "lang": "nl",
+      "article_id": "8fe49cba-41cc-490a-9bce-3dd81867c1d8",
+      "keyword": "auto huren luchthaven Casablanca Mohammed V CMN"
+    },
+    {
+      "hub": "fes",
+      "lang": "es",
+      "article_id": "7e756802-c27b-4741-9569-513746588b2e",
+      "keyword": "alquiler de coches aeropuerto Fès-Saïss FEZ"
+    },
+    {
+      "hub": "fes",
+      "lang": "nl",
+      "article_id": "a7407a16-0231-40b6-81f9-7937401543d0",
+      "keyword": "auto huren luchthaven Fès-Saïss FEZ"
+    },
+    {
+      "hub": "rabat",
+      "lang": "es",
+      "article_id": "c293f13d-b8e5-474b-b4dd-a10855005125",
+      "keyword": "alquiler de coches aeropuerto Rabat-Salé RBA"
+    },
+    {
+      "hub": "rabat",
+      "lang": "nl",
+      "article_id": "d7bafb92-303e-4655-b501-f4ace89dbd87",
+      "keyword": "auto huren luchthaven Rabat-Salé RBA"
+    },
+    {
+      "hub": "ouarzazate",
+      "lang": "es",
+      "article_id": "70b68c07-4c6a-4eaa-9398-f8b6583a441e",
+      "keyword": "alquiler de coches aeropuerto Ouarzazate OZZ"
+    },
+    {
+      "hub": "ouarzazate",
+      "lang": "nl",
+      "article_id": "c36a9c49-06a3-407a-be96-30697c7e55b2",
+      "keyword": "auto huren luchthaven Ouarzazate OZZ"
+    }
+  ]
+}

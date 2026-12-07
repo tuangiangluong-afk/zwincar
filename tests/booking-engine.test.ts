@@ -265,7 +265,7 @@ test("check-in : âge, permis, photos et contrat sont bloquants", () => {
     assert.ok(noContract.issues.some((issue) => issue.code === "contract"));
 });
 
-test("check-out : carburant, km, retard et caution restituée", () => {
+test("check-out : carburant, retard et caution restituée (kilométrage illimité)", () => {
     const q = quote();
     const result = checkoutSettlement(
         {
@@ -280,12 +280,10 @@ test("check-out : carburant, km, retard et caution restituée", () => {
     );
 
     assert.equal(result.fuelPenaltyEur, 15); // 1/4 de 60 €
-    assert.equal(result.includedKm, 750);
-    assert.equal(result.extraKm, 150);
-    assert.equal(result.extraKmPenaltyEur, 37.5);
+    assert.equal(result.drivenKm, 900); // 900 km en 3 jours : relevé seulement, jamais facturé
     assert.equal(result.latePenaltyEur, 30); // 1 jour de retard
-    assert.equal(result.totalChargesEur, 183);
-    assert.equal(result.depositRefundEur, 117);
+    assert.equal(result.totalChargesEur, 145);
+    assert.equal(result.depositRefundEur, 155);
     assert.equal(result.amountDueByClientEur, 0);
 });
 
@@ -472,4 +470,15 @@ test("avis vérifiés : validation et résumé sans cherry-picking", async () =>
     assert.equal(s.average, 3.7);
     assert.deepEqual(s.latest.map((r) => r.rating), [2, 4, 5], "le plus récent d'abord, même s'il est mauvais");
     assert.deepEqual(summarizeReviews([]), { count: 0, average: 0, latest: [] });
+});
+
+test("kilométrage illimité : un long trajet n'ajoute aucun frais au retour", () => {
+    const q = quote();
+    const result = checkoutSettlement(
+        { fuelOnPickup: "1", fuelOnReturn: "1", mileageOnPickup: 10000, mileageOnReturn: 14000 },
+        q
+    );
+    assert.equal(result.drivenKm, 4000);
+    assert.equal(result.totalChargesEur, 0);
+    assert.equal(result.depositRefundEur, q.depositEur);
 });

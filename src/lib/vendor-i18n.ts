@@ -108,7 +108,7 @@ export const VENDOR_I18N: Record<VendorLocale, VendorTranslation> = {
             loginTitle: "Connexion Loueur Partenaire • ZwinCar Maroc",
             loginDesc: "Espace d'administration et de gestion de flotte réservé aux agences locales partenaires ZwinCar au Maroc.",
             registerTitle: "Devenir Loueur Partenaire au Maroc • ZwinCar",
-            registerDesc: "Rejoignez le réseau d'agences locales partenaires ZwinCar au Maroc. Zéro caution abusive, modèle exact garanti et réservations directes.",
+            registerDesc: "Rejoignez le réseau d'agences locales partenaires ZwinCar au Maroc. Zéro caution abusive, modèle réservé respecté et réservations directes.",
         },
         common: {
             partnerCert: "Plateforme certifiée ZwinCar Pro • Réservé aux loueurs agréés au Maroc",
@@ -211,7 +211,7 @@ export const VENDOR_I18N: Record<VendorLocale, VendorTranslation> = {
             loginTitle: "Partner Car Rental Agency Login • ZwinCar Morocco",
             loginDesc: "Fleet management and booking dispatch portal reserved for verified local car rental agencies in Morocco.",
             registerTitle: "Become a Partner Rental Agency in Morocco • ZwinCar",
-            registerDesc: "Join the verified Moroccan local rental network on ZwinCar. Zero deposit extortion, exact model guarantee and direct airport customer handovers.",
+            registerDesc: "Join the verified Moroccan local rental network on ZwinCar. Zero deposit extortion, the booked model honoured and direct airport customer handovers.",
         },
         common: {
             partnerCert: "Certified ZwinCar Pro Platform • Authorized Moroccan Rental Agencies Only",

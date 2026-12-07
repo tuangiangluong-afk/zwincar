@@ -54,10 +54,10 @@ export const VS_COMPETITORS: VsComparison[] = [
             nl: "ZwinCar vs DiscoverCars in Marokko • Vergelijking Borg & Betaalpas",
         },
         metaDescriptions: {
-            fr: "Pourquoi DiscoverCars bloque 1 500 € à 2 400 € sur carte de crédit à l'aéroport au Maroc ? Comparez avec ZwinCar : 0 € caution, cartes de débit acceptées, modèle garanti.",
-            en: "Why DiscoverCars forces a €1,500-€2,400 credit card block at Morocco airport desks? Compare with ZwinCar: €0 deposit waiver, debit cards accepted, guaranteed models or free upgrade.",
-            es: "¿Por qué DiscoverCars bloquea 1.500 € a 2.400 € en tarjeta de crédito en Marruecos? Compare con ZwinCar: 0 € fianza, tarjetas de débito aceptadas, modelo garantizado.",
-            nl: "Waarom blokkeert DiscoverCars €1.500 tot €2.400 op creditcard in Marokko? Vergelijk met ZwinCar: €0 borg, pinpassen geaccepteerd, gegarandeerd model.",
+            fr: "Pourquoi DiscoverCars bloque 1 500 € à 2 400 € sur carte de crédit à l'aéroport au Maroc ? Comparez avec ZwinCar : 0 € caution, cartes de débit acceptées, catégorie garantie.",
+            en: "Why DiscoverCars forces a €1,500-€2,400 credit card block at Morocco airport desks? Compare with ZwinCar: €0 deposit waiver, debit cards accepted, booked model or same-category equivalent, else free upgrade.",
+            es: "¿Por qué DiscoverCars bloquea 1.500 € a 2.400 € en tarjeta de crédito en Marruecos? Compare con ZwinCar: 0 € fianza, tarjetas de débito aceptadas, categoría garantizada.",
+            nl: "Waarom blokkeert DiscoverCars €1.500 tot €2.400 op creditcard in Marokko? Vergelijk met ZwinCar: €0 borg, pinpassen geaccepteerd, gegarandeerde categorie.",
         },
         heroH1: {
             fr: "ZwinCar vs DiscoverCars au Maroc : Le Vrai Coût de la Caution à l'Aéroport",
@@ -234,10 +234,10 @@ export const VS_COMPETITORS: VsComparison[] = [
             nl: "ZwinCar vs BSP Auto in Marokko • Vergelijking Borg en Pinpas",
         },
         metaDescriptions: {
-            fr: "BSP Auto au Maroc : attention au refus des cartes de débit et à la caution bloquée de 1 500 € au comptoir. Comparez avec ZwinCar : caution 0€, modèle garanti, WhatsApp 24/7.",
+            fr: "BSP Auto au Maroc : attention au refus des cartes de débit et à la caution bloquée de 1 500 € au comptoir. Comparez avec ZwinCar : caution 0€, catégorie garantie, WhatsApp 24/7.",
             en: "BSP Auto Morocco review: beware of debit card rejections and €1,500+ deposits at airport counters. Compare with ZwinCar: €0 deposit option, model guaranteed or free upgrade, 24/7 WhatsApp.",
-            es: "BSP Auto en Marruecos: atención al rechazo de tarjetas de débito y fianzas de 1.500 €. Compare con ZwinCar: fianza 0€, modelo garantizado y WhatsApp local 24/7.",
-            nl: "BSP Auto in Marokko: pas op voor geweigerde pinpassen en borgsommen van € 1.500+. Vergelijk met ZwinCar: € 0 borg-optie, model gegarandeerd of gratis upgrade, 24/7 WhatsApp.",
+            es: "BSP Auto en Marruecos: atención al rechazo de tarjetas de débito y fianzas de 1.500 €. Compare con ZwinCar: fianza 0€, categoría garantizada y WhatsApp local 24/7.",
+            nl: "BSP Auto in Marokko: pas op voor geweigerde pinpassen en borgsommen van € 1.500+. Vergelijk met ZwinCar: € 0 borg-optie, geboekt model of gelijkwaardig, anders gratis upgrade, 24/7 WhatsApp.",
         },
         heroH1: {
             fr: "ZwinCar vs BSP Auto au Maroc : Courtier Centralisé vs Flotte Locale Directe",

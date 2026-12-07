@@ -13,7 +13,7 @@
  *  - modification de dates (recalcul d'acompte + frais admin)
  *  - machine à états du dossier (impossible de check-out un dossier non check-in)
  *  - validation check-in (âge, permis, photos, carburant, contrat)
- *  - clôture check-out (carburant, km, retard, dommages) et restitution de caution
+ *  - clôture check-out (carburant, retard, dommages ; kilométrage illimité) et restitution de caution
  *  - planification des emails du cycle de vie (J-7, J-1, J0, J+1, J+30)
  */
 
@@ -40,10 +40,8 @@ export const ACOMPTE_RATE = 0.2;
 export const DEFAULT_STANDARD_DEPOSIT_EUR = 300;
 /** Tolérance de retard sans pénalité. */
 export const GRACE_MINUTES = 59;
-/** Franchise kilométrique incluse par jour. */
-export const DEFAULT_KM_PER_DAY = 250;
-/** Prix du km additionnel. */
-export const EXTRA_KM_PRICE_EUR = 0.25;
+/** Kilométrage illimité (norme au Maroc, annoncé sur le site et dans les CGV) : aucun km n'est facturé au retour. */
+export const UNLIMITED_MILEAGE = true;
 /** Coût de référence d'un plein complet (45 L). */
 export const FUEL_REFILL_EUR = 60;
 /** Frais de dossier pour une modification à moins de 48h. */
@@ -207,10 +205,6 @@ export function longStayDiscount(days: number): number {
 
 export function roundEur(value: number): number {
     return Math.round(value);
-}
-
-function money(value: number): number {
-    return Math.round(value * 100) / 100;
 }
 
 // ---------------------------------------------------------------------------
@@ -760,17 +754,12 @@ export interface CheckOutInput {
     cleaningEur?: number;
     tollsEur?: number;
     finesEur?: number;
-    includedKmPerDay?: number;
-    extraKmPriceEur?: number;
 }
 
 export interface CheckOutResult {
     days: number;
-    includedKm: number;
     drivenKm: number;
-    extraKm: number;
     fuelPenaltyEur: number;
-    extraKmPenaltyEur: number;
     latePenaltyEur: number;
     damageEur: number;
     cleaningEur: number;
@@ -790,19 +779,13 @@ export function checkoutSettlement(
     options: { dailyRateEur?: number } = {}
 ): CheckOutResult {
     const days = quote.days;
-    const includedKmPerDay = input.includedKmPerDay ?? DEFAULT_KM_PER_DAY;
-    const extraKmPriceEur = input.extraKmPriceEur ?? EXTRA_KM_PRICE_EUR;
-
-    const includedKm = includedKmPerDay * days;
+    // Kilométrage illimité : le relevé sert à l'état des lieux, jamais à facturer.
     const drivenKm = Math.max(0, Math.round((input.mileageOnReturn ?? 0) - (input.mileageOnPickup ?? 0)));
-    const extraKm = Math.max(0, drivenKm - includedKm);
 
     const pickupFraction = FUEL_FRACTION[input.fuelOnPickup] ?? 0;
     const returnFraction = FUEL_FRACTION[input.fuelOnReturn] ?? 0;
     const missingFuel = Math.max(0, pickupFraction - returnFraction);
     const fuelPenaltyEur = roundEur(missingFuel * FUEL_REFILL_EUR);
-
-    const extraKmPenaltyEur = money(extraKm * extraKmPriceEur);
 
     const lateMinutes = Math.max(0, input.lateMinutes ?? 0);
     const lateDays = lateMinutes > GRACE_MINUTES ? Math.ceil((lateMinutes - GRACE_MINUTES) / 1440) : 0;
@@ -814,7 +797,7 @@ export function checkoutSettlement(
     const otherEur = Math.max(0, roundEur((input.tollsEur ?? 0) + (input.finesEur ?? 0)));
 
     const totalChargesEur = roundEur(
-        fuelPenaltyEur + extraKmPenaltyEur + latePenaltyEur + damageEur + cleaningEur + otherEur
+        fuelPenaltyEur + latePenaltyEur + damageEur + cleaningEur + otherEur
     );
 
     const depositEur = quote.depositEur;
@@ -823,11 +806,8 @@ export function checkoutSettlement(
 
     return {
         days,
-        includedKm,
         drivenKm,
-        extraKm,
         fuelPenaltyEur,
-        extraKmPenaltyEur,
         latePenaltyEur,
         damageEur,
         cleaningEur,
@@ -1155,9 +1135,9 @@ export function localizeMeetingPointText(meeting: string, hubSlug: string, local
     }
 
     if (meeting.includes("pancarte nominative") || meeting.includes("l'agent vous attend") || meeting.includes("Arrivées")) {
-        if (locale === "en") return "Terminal Arrivals, Parking P2 (representative waiting with name sign)";
-        if (locale === "es") return "Terminal Llegadas, Parking P2 (agente con cartel nominativo)";
-        if (locale === "nl") return "Terminal Aankomst, Parking P2 (agent wacht met naambordje)";
+        if (locale === "en") return "Terminal Arrivals (representative waiting with name sign)";
+        if (locale === "es") return "Terminal Llegadas (agente con cartel nominativo)";
+        if (locale === "nl") return "Terminal Aankomst (agent wacht met naambordje)";
     }
     return meeting;
 }
