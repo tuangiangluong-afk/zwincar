@@ -135,52 +135,62 @@ const EMAIL_I18N: Record<
 export async function POST(request: NextRequest) {
     try {
         const body = await request.json();
-        const {
-            bookingRef,
-            clientEmail,
-            clientName,
-            vehicleName,
-            hubName,
-            airportCode,
-            meetingPointDetail,
-            pickupDate,
-            returnDate,
-            days,
-            depositAcompteEur,
-            balanceOnSiteEur,
-            balanceOnSiteMad,
-            hasFranchiseZero,
-        } = body;
+        const { bookingRef } = body;
 
-        if (!clientEmail || !bookingRef) {
+        if (!bookingRef || typeof bookingRef !== "string") {
             return NextResponse.json(
-                { error: "Email et référence de réservation requis" },
+                { error: "Référence de réservation requise" },
                 { status: 400 }
             );
         }
 
+        const store = getBookingStore();
+        const record = await store.get(bookingRef.toUpperCase());
+
+        if (!record) {
+            return NextResponse.json(
+                { error: "Réservation introuvable" },
+                { status: 404 }
+            );
+        }
+
+        // Sécurité : ne jamais envoyer un email "Réservation Confirmée / Acompte payé" si le paiement Stripe n'a pas été validé
+        const isPaidOrConfirmed =
+            record.paidEur > 0 ||
+            ["confirmed", "checked_in", "checked_out", "completed"].includes(record.status);
+
+        if (!isPaidOrConfirmed) {
+            return NextResponse.json(
+                { error: "Réservation en attente de paiement : email de confirmation bloqué." },
+                { status: 403 }
+            );
+        }
+
+        // Source de vérité serveur : on utilise uniquement les données vérifiées du dossier en base
+        const clientEmail = record.client.email;
+        const clientName = record.client.fullName;
+        const vehicleName = record.rental.vehicleName;
+        const hubName = record.rental.hubName;
+        const airportCode = record.rental.airportCode;
+        const meetingPointDetail = record.rental.meetingPointDetail;
+        const pickupDate = record.rental.pickupDate;
+        const returnDate = record.rental.returnDate;
+        const days = record.rental.days;
+        const depositAcompteEur = record.paidEur > 0 ? record.paidEur : record.quote.acompteEur;
+        const balanceOnSiteEur = record.quote.balanceEur;
+        const balanceOnSiteMad = record.quote.balanceMad;
+        const hasFranchiseZero = record.quote.hasZeroDeposit;
+
         // Détection de la langue du client : prop explicite ou enregistrée sur le dossier
-        let locale: Locale = (body.locale as Locale) || "fr";
+        let locale: Locale = (body.locale as Locale) || (record.locale as Locale) || "fr";
         if (!["fr", "en", "es", "nl"].includes(locale)) {
             locale = "fr";
         }
 
-        // Tenter de retrouver le dossier et sa langue exacte
-        let record = null;
-        try {
-            const store = getBookingStore();
-            record = await store.get(bookingRef.toUpperCase());
-            if (record?.locale && ["fr", "en", "es", "nl"].includes(record.locale) && !body.locale) {
-                locale = record.locale;
-            }
-        } catch {
-            // fallback to locale
-        }
-
         const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://zwincar.com";
-        const voucherUrl = record?.accessToken
-            ? `${siteUrl}/booking/${bookingRef}?t=${record.accessToken}&lang=${locale}`
-            : `${siteUrl}/booking/${bookingRef}?lang=${locale}`;
+        const voucherUrl = record.accessToken
+            ? `${siteUrl}/booking/${record.ref}?t=${record.accessToken}&lang=${locale}`
+            : `${siteUrl}/booking/${record.ref}?lang=${locale}`;
 
         const t = EMAIL_I18N[locale] || EMAIL_I18N.fr;
         const resendApiKey = process.env.RESEND_API_KEY;

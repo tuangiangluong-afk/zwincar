@@ -70,15 +70,14 @@ export async function POST(request: NextRequest) {
                 const store = getBookingStore();
                 const record = await store.get(ref.toUpperCase());
 
-                if (record) {
+                if (record && record.status === "awaiting_payment") {
                     const amountPaid =
                         typeof session.amount_total === "number" ? session.amount_total / 100 : record.quote.acompteEur;
                     const now = new Date().toISOString();
 
                     const updated = {
                         ...record,
-                        status:
-                            record.status === "awaiting_payment" ? ("confirmed" as const) : record.status,
+                        status: "confirmed" as const,
                         paidEur: Math.max(record.paidEur, Math.round(amountPaid)),
                         pendingPayment: undefined,
                         stripeSessionId: typeof session.id === "string" ? session.id : record.stripeSessionId,
@@ -97,29 +96,20 @@ export async function POST(request: NextRequest) {
                     try {
                         await store.save(updated, record.version);
 
-                        // Déclenchement automatique de l'email de confirmation dès validation Stripe
+                        // Déclenchement de l'email de confirmation uniquement après paiement validé
                         const siteOrigin = process.env.NEXT_PUBLIC_SITE_URL || "https://zwincar.com";
-                        fetch(`${siteOrigin}/api/booking/send-confirmation`, {
-                            method: "POST",
-                            headers: { "Content-Type": "application/json" },
-                            body: JSON.stringify({
-                                bookingRef: updated.ref,
-                                clientName: updated.client.fullName,
-                                clientEmail: updated.client.email,
-                                vehicleName: updated.rental.vehicleName,
-                                hubName: updated.rental.hubName,
-                                airportCode: updated.rental.airportCode,
-                                meetingPointDetail: updated.rental.meetingPointDetail,
-                                pickupDate: updated.rental.pickupDate,
-                                returnDate: updated.rental.returnDate,
-                                days: updated.rental.days,
-                                depositAcompteEur: updated.paidEur,
-                                balanceOnSiteEur: updated.quote.balanceEur,
-                                balanceOnSiteMad: updated.quote.balanceMad,
-                                hasFranchiseZero: updated.quote.hasZeroDeposit,
-                                locale: updated.locale || "fr",
-                            }),
-                        }).catch((err) => console.error("Webhook async email error:", err));
+                        try {
+                            await fetch(`${siteOrigin}/api/booking/send-confirmation`, {
+                                method: "POST",
+                                headers: { "Content-Type": "application/json" },
+                                body: JSON.stringify({
+                                    bookingRef: updated.ref,
+                                    locale: updated.locale || "fr",
+                                }),
+                            });
+                        } catch (err) {
+                            console.error("Webhook email error:", err);
+                        }
 
                         // Alerte instantanée WhatsApp au loueur du hub (ou au numéro officiel ZwinCar)
                         const vendorPhone = getVendorPhoneForHub(updated.rental.pickupHub) || "212720794046";

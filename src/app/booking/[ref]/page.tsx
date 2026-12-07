@@ -103,32 +103,18 @@ export default function BookingVoucherPage() {
     const handleResendEmail = async () => {
         if (!bookingData) return;
         try {
-            await fetch("/api/booking/send-confirmation", {
+            const res = await fetch("/api/booking/send-confirmation", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                     bookingRef: ref,
-                    clientEmail: bookingData.client.email,
-                    clientName: bookingData.client.fullName,
-                    clientPhone: bookingData.client.phone,
-                    vehicleName: bookingData.rental.vehicleName,
-                    hubName: bookingData.rental.hubName,
-                    airportCode: bookingData.rental.airportCode,
-                    meetingPointDetail: bookingData.rental.meetingPointDetail,
-                    pickupDate: bookingData.rental.pickupDate,
-                    returnDate: bookingData.rental.returnDate,
-                    days: bookingData.rental.days,
-                    depositAcompteEur: bookingData.financials.depositAcompteEur,
-                    balanceOnSiteEur: bookingData.financials.balanceOnSiteEur,
-                    balanceOnSiteMad: bookingData.financials.balanceOnSiteMad,
-                    hasFranchiseZero: bookingData.financials.selectedUpsells?.some((u: string) =>
-                        u.toLowerCase().includes("franchise")
-                    ),
                     locale: locale || "fr",
                 }),
             });
-            setEmailResent(true);
-            setTimeout(() => setEmailResent(false), 3000);
+            if (res.ok) {
+                setEmailResent(true);
+                setTimeout(() => setEmailResent(false), 3000);
+            }
         } catch {
             // ignore
         }

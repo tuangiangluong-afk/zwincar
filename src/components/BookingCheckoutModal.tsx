@@ -176,31 +176,7 @@ export function BookingCheckoutModal({
                 // quota navigateur
             }
 
-            // 2. Email de confirmation (non bloquant).
-            fetch("/api/booking/send-confirmation", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    bookingRef,
-                    clientEmail: voucher.client.email,
-                    clientName: voucher.client.fullName,
-                    clientPhone: voucher.client.phone,
-                    vehicleName: voucher.rental.vehicleName,
-                    hubName: voucher.rental.hubName,
-                    airportCode: voucher.rental.airportCode,
-                    meetingPointDetail: voucher.rental.meetingPointDetail,
-                    pickupDate: voucher.rental.pickupDate,
-                    returnDate: voucher.rental.returnDate,
-                    days: voucher.rental.days,
-                    depositAcompteEur: voucher.financials.depositAcompteEur,
-                    balanceOnSiteEur: voucher.financials.balanceOnSiteEur,
-                    balanceOnSiteMad: voucher.financials.balanceOnSiteMad,
-                    hasFranchiseZero: voucher.financials.cautionEur === 0,
-                    locale: locale || "fr",
-                }),
-            }).catch(() => {});
-
-            // 3. Mode Lead-Gen Affiliation Hybride
+            // 2. Mode Lead-Gen Affiliation Hybride (la confirmation Stripe est envoyée uniquement par le webhook après paiement)
             if (process.env.NEXT_PUBLIC_AFFILIATE_MODE === "true") {
                 setIsSubmitting(false);
                 setLeadConfirmation({ bookingRef, token: created.accessToken });
