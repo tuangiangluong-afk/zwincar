@@ -5,7 +5,7 @@ export const revalidate = 604800; // 7 days ISR cache
 
 export const metadata: Metadata = {
     title: "Alquiler Coche Marruecos Sin Fianza en Tarjeta • ZwinCar",
-    description: "Alquile un coche en Marruecos sin bloqueo de fianza en tarjeta. Entrega directa en Marrakech, Casablanca, Agadir y Tánger. Modelos garantizados.",
+    description: "Alquile un coche en Marruecos sin bloqueo de fianza en tarjeta. Entrega directa en Marrakech, Casablanca, Agadir y Tánger. Modelo reservado o equivalente de la misma categoría.",
     alternates: {
         canonical: "https://zwincar.com/es",
         languages: {

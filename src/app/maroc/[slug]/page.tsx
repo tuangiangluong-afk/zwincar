@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { hubFromPriceEur } from "@/lib/price-index";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Header from "@/components/Header";
@@ -7,6 +8,7 @@ import BookingWidget from "@/components/BookingWidget";
 import VehicleCatalog from "@/components/VehicleCatalog";
 import LocalAeoSection from "@/components/LocalAeoSection";
 import SchemaJSON from "@/components/SchemaJSON";
+import ExperiencesBlock from "@/components/ExperiencesBlock";
 import PseoGuidesCrossLinks from "@/components/pSEO/PseoGuidesCrossLinks";
 import { MobileHomeStickyBar } from "@/components/MobileHomeStickyBar";
 import { MOROCCAN_HUBS, DIRECT_ANSWERS_AEO } from "@/lib/morocco-data";
@@ -164,7 +166,7 @@ export default async function CityHubPage({ params }: CityPageProps) {
                                     </div>
                                     <div className="text-xl font-black">{hub.name} • {hub.nameAr}</div>
                                     <div className="text-xs text-white/80 mt-0.5">
-                                        Tarif moyen : dès {hub.avgDailyPriceEur} € / jour • Modèle garanti
+                                        {isAffiliate ? `Tarifs du partenaire local • dès ≈ ${hubFromPriceEur(hub)} € / jour` : `Dès ${hubFromPriceEur(hub)} € / jour • Caution 0 € possible`}
                                     </div>
                                 </div>
                             </div>
@@ -289,7 +291,12 @@ export default async function CityHubPage({ params }: CityPageProps) {
             {/* Skyscraper Authority Guides Inbound Cross-Links */}
             <PseoGuidesCrossLinks hubSlug={hub.slug} hubName={hub.name} locale="fr" />
 
-            <MobileHomeStickyBar locale="fr" minPriceEur={hub.avgDailyPriceEur} isAffiliate={isAffiliate} />
+            {/* Activités autour de la ville (affiliation discrète, sous le contenu) */}
+            <div className="container mx-auto px-4 max-w-6xl py-10">
+                <ExperiencesBlock hubSlug={hub.slug} hubName={hub.name} locale="fr" placement="hub" />
+            </div>
+
+            <MobileHomeStickyBar locale="fr" minPriceEur={hubFromPriceEur(hub)} isAffiliate={isAffiliate} />
 
             {/* Footer */}
             <Footer />

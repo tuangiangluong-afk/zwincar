@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { hubFromPriceEur } from "@/lib/price-index";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import BookingWidget from "@/components/BookingWidget";
@@ -533,11 +534,11 @@ export default function HomePage({ locale = "fr" }: HomePageProps = {}) {
                                         {isEn ? (
                                             <><strong>Model guaranteed</strong>: you get the car you booked, or a same-category equivalent with the same gearbox, or a free upgrade.</>
                                         ) : isEs ? (
-                                            <><strong>Modelo garantizado</strong>: recibe el coche reservado, o un equivalente de la misma categoría y caja de cambios, o una mejora gratis.</>
+                                            <><strong>Categoría garantizada</strong>: recibe el coche reservado, o un equivalente de la misma categoría y caja de cambios, o una mejora gratis.</>
                                         ) : isNl ? (
-                                            <><strong>Gegarandeerd model</strong>: u krijgt de geboekte auto, of een gelijkwaardige uit dezelfde categorie met dezelfde versnellingsbak, of een gratis upgrade.</>
+                                            <><strong>Gegarandeerde categorie</strong>: u krijgt de geboekte auto, of een gelijkwaardige uit dezelfde categorie met dezelfde versnellingsbak, of een gratis upgrade.</>
                                         ) : (
-                                            <><strong>Modèle garanti</strong> : vous recevez la voiture réservée, ou une équivalente de même catégorie et même boîte, ou un surclassement offert.</>
+                                            <><strong>Catégorie garantie</strong> : vous recevez la voiture réservée, ou une équivalente de même catégorie et même boîte, ou un surclassement offert.</>
                                         )}
                                     </span>
                                 </li>
@@ -618,7 +619,7 @@ export default function HomePage({ locale = "fr" }: HomePageProps = {}) {
                                     <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between text-xs">
                                         <span className="font-semibold text-slate-700">
                                             {isEn ? "From" : isEs ? "Desde" : isNl ? "Vanaf" : "Dès"}{" "}
-                                            <strong className="text-slate-900 font-black">{hub.avgDailyPriceEur}€</strong> / {isEn ? "day" : isEs ? "día" : isNl ? "dag" : "jour"}
+                                            <strong className="text-slate-900 font-black">{hubFromPriceEur(hub)}€</strong> / {isEn ? "day" : isEs ? "día" : isNl ? "dag" : "jour"}
                                         </span>
                                         <span className="text-[#C9572C] font-bold flex items-center gap-1 group-hover:translate-x-1 transition-transform">
                                             {isEn ? "Explore" : isEs ? "Explorar" : isNl ? "Bekijken" : "Explorer"} <ArrowRight size={13} />

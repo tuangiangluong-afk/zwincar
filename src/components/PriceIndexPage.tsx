@@ -98,15 +98,15 @@ export default function PriceIndexPage({ locale }: { locale: L }) {
                 </section>
 
                 <section className="space-y-3">
-                    <h2 className="text-xl font-bold">{fr ? "Prix moyen par ville" : "Average price by city"}</h2>
+                    <h2 className="text-xl font-bold">{fr ? "Prix de départ par ville" : "Starting price by city"}</h2>
                     <div className="overflow-x-auto rounded-2xl bg-white border border-[#E7DFD5]">
                         <table className="w-full text-sm">
-                            <thead><tr><th className={th}>{fr ? "Ville (aéroport)" : "City (airport)"}</th><th className={th}>{fr ? "Prix moyen / jour" : "Average / day"}</th></tr></thead>
+                            <thead><tr><th className={th}>{fr ? "Ville (aéroport)" : "City (airport)"}</th><th className={th}>{fr ? "Dès / jour (saison standard)" : "From / day (standard season)"}</th></tr></thead>
                             <tbody>
                                 {hubs.map((h) => (
                                     <tr key={h.slug}>
                                         <td className={td}><Link href={hubHref(h.slug)} className="text-[#C9572C] font-semibold underline">{h.name} ({h.airportCode})</Link></td>
-                                        <td className={tdPrice}>{h.avgDailyEur} €</td>
+                                        <td className={tdPrice}>{h.partner ? (fr ? `≈ ${h.fromEur} € (tarif du partenaire)` : `≈ €${h.fromEur} (partner rate)`) : `${h.fromEur} €`}</td>
                                     </tr>
                                 ))}
                             </tbody>

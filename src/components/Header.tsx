@@ -14,9 +14,11 @@ import { trackWhatsAppClick } from "@/lib/gtm";
 
 interface HeaderProps {
     locale?: Locale;
+    /** Chemins de la même page dans les autres langues (ex : guides dont le slug change selon la langue). */
+    localeAlternates?: Partial<Record<Locale, string>>;
 }
 
-export default function Header({ locale: propLocale }: HeaderProps = {}) {
+export default function Header({ locale: propLocale, localeAlternates }: HeaderProps = {}) {
     const pathname = usePathname();
     const router = useRouter();
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -49,10 +51,16 @@ export default function Header({ locale: propLocale }: HeaderProps = {}) {
     const homeHref = currentLocale === "fr" ? "/" : `/${currentLocale}`;
     const catalogHref = `${homeHref}#vehicle-catalog`;
     const zeroCautionHref = `${homeHref}#zero-caution`;
-    const guidesHref = currentLocale === "fr" ? "/guides" : "/en/guides";
+    const guidesHref = currentLocale === "fr" ? "/guides" : `/${currentLocale}/guides`;
 
     const handleLocaleSwitch = (newLocale: Locale) => {
         if (!pathname) return;
+
+        const alternate = localeAlternates?.[newLocale];
+        if (alternate) {
+            router.push(alternate);
+            return;
+        }
 
         // Extract hub and subslug if present
         const segments = pathname.split("/").filter(Boolean);
@@ -64,16 +72,16 @@ export default function Header({ locale: propLocale }: HeaderProps = {}) {
             subslug = segments[2] || "";
         } else if (["en", "es", "nl"].includes(segments[0])) {
             if (segments[1] === "guides") {
-                const guideSlug = segments[2] || "";
-                const target = newLocale === "fr" ? (guideSlug ? `/guides/${guideSlug}` : "/guides") : (guideSlug ? `/${newLocale}/guides/${guideSlug}` : `/${newLocale}/guides`);
+                // Les slugs de guides diffèrent selon la langue : sans alternate connu, on renvoie vers l'index.
+                const target = newLocale === "fr" ? "/guides" : `/${newLocale}/guides`;
                 router.push(target);
                 return;
             }
             hub = segments[1] || "";
             subslug = segments[2] || "";
         } else if (segments[0] === "guides") {
-            const guideSlug = segments[1] || "";
-            const target = newLocale === "fr" ? (guideSlug ? `/guides/${guideSlug}` : "/guides") : (guideSlug ? `/${newLocale}/guides/${guideSlug}` : `/${newLocale}/guides`);
+            // Les slugs de guides diffèrent selon la langue : sans alternate connu, on renvoie vers l'index.
+            const target = newLocale === "fr" ? "/guides" : `/${newLocale}/guides`;
             router.push(target);
             return;
         }

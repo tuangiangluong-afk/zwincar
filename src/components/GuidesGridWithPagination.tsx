@@ -25,16 +25,23 @@ interface GuideItem {
 
 interface GuidesGridWithPaginationProps {
     guides: GuideItem[];
-    locale?: "fr" | "en";
+    locale?: "fr" | "en" | "es" | "nl";
     itemsPerPage?: number;
 }
+
+const LABELS = {
+    fr: { all: "Tous les Guides", minRead: "min de lecture", readGuide: "Lire le guide", read: "Lire", prev: "Précédent", next: "Suivant", dateLocale: "fr-FR", showing: (a: number, b: number, n: number) => `Affichage de ${a} à ${b} sur ${n} guides` },
+    en: { all: "All Guides", minRead: "min read", readGuide: "Read guide", read: "Read Guide", prev: "Previous", next: "Next", dateLocale: "en-US", showing: (a: number, b: number, n: number) => `Showing ${a}–${b} of ${n} guides` },
+    es: { all: "Todas las guías", minRead: "min de lectura", readGuide: "Leer la guía", read: "Leer", prev: "Anterior", next: "Siguiente", dateLocale: "es-ES", showing: (a: number, b: number, n: number) => `Mostrando ${a}–${b} de ${n} guías` },
+    nl: { all: "Alle gidsen", minRead: "min leestijd", readGuide: "Lees de gids", read: "Lezen", prev: "Vorige", next: "Volgende", dateLocale: "nl-NL", showing: (a: number, b: number, n: number) => `${a}–${b} van ${n} gidsen` },
+} as const;
 
 export default function GuidesGridWithPagination({
     guides,
     locale = "fr",
     itemsPerPage = 8,
 }: GuidesGridWithPaginationProps) {
-    const isEn = locale === "en";
+    const L = LABELS[locale];
     const [selectedCategory, setSelectedCategory] = useState<string>("all");
     const [currentPage, setCurrentPage] = useState<number>(1);
 
@@ -51,14 +58,14 @@ export default function GuidesGridWithPagination({
     const categories = useMemo(() => {
         const unique = Array.from(new Set(sortedGuides.map((g) => g.category)));
         return [
-            { id: "all", label: isEn ? "All Guides" : "Tous les Guides", count: sortedGuides.length },
+            { id: "all", label: L.all, count: sortedGuides.length },
             ...unique.map((cat) => ({
                 id: cat,
                 label: cat,
                 count: sortedGuides.filter((g) => g.category === cat).length,
             })),
         ];
-    }, [sortedGuides, isEn]);
+    }, [sortedGuides, L]);
 
     // Filtered guides (most recent first)
     const filteredGuides = useMemo(() => {
@@ -91,16 +98,13 @@ export default function GuidesGridWithPagination({
     function formatDate(dateStr: string) {
         try {
             const d = new Date(dateStr);
-            if (isEn) {
-                return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
-            }
-            return d.toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" });
+            return d.toLocaleDateString(L.dateLocale, { day: "numeric", month: "short", year: "numeric" });
         } catch {
             return dateStr;
         }
     }
 
-    const basePath = isEn ? "/en/guides" : "/guides";
+    const basePath = locale === "fr" ? "/guides" : `/${locale}/guides`;
 
     return (
         <div id="guides-results-top" className="space-y-8 scroll-mt-8">
@@ -134,15 +138,11 @@ export default function GuidesGridWithPagination({
             {/* Pagination Info Counter */}
             <div className="flex items-center justify-between text-xs text-slate-500 font-medium px-1">
                 <span>
-                    {isEn
-                        ? `Showing ${(currentPage - 1) * itemsPerPage + 1}–${Math.min(
-                              currentPage * itemsPerPage,
-                              filteredGuides.length
-                          )} of ${filteredGuides.length} guides`
-                        : `Affichage de ${(currentPage - 1) * itemsPerPage + 1} à ${Math.min(
-                              currentPage * itemsPerPage,
-                              filteredGuides.length
-                          )} sur ${filteredGuides.length} guides`}
+                    {L.showing(
+                        (currentPage - 1) * itemsPerPage + 1,
+                        Math.min(currentPage * itemsPerPage, filteredGuides.length),
+                        filteredGuides.length
+                    )}
                 </span>
                 {totalPages > 1 && (
                     <span className="font-mono">
@@ -180,7 +180,7 @@ export default function GuidesGridWithPagination({
                                 <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500 font-medium">
                                     <span className="flex items-center gap-1">
                                         <Clock size={13} />
-                                        {guide.readTimeMinutes} {isEn ? "min read" : "min de lecture"}
+                                        {guide.readTimeMinutes} {L.minRead}
                                     </span>
                                     <span>•</span>
                                     <span className="flex items-center gap-1">
@@ -225,10 +225,10 @@ export default function GuidesGridWithPagination({
 
                             <Link
                                 href={`${basePath}/${guide.slug}`}
-                                aria-label={`${isEn ? "Read guide" : "Lire le guide"} : ${guide.shortTitle || guide.title}`}
+                                aria-label={`${L.readGuide} : ${guide.shortTitle || guide.title}`}
                                 className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#FAF7F2] text-[#C9572C] hover:bg-[#C9572C] hover:text-white transition-all text-xs font-bold shrink-0"
                             >
-                                <span>{isEn ? "Read Guide" : "Lire"}</span>
+                                <span>{L.read}</span>
                                 <ArrowRight size={13} />
                             </Link>
                         </div>
@@ -246,7 +246,7 @@ export default function GuidesGridWithPagination({
                         className="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl text-xs font-bold border border-[#ECE5D9] bg-white text-slate-700 hover:bg-[#FAF7F2] disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
                     >
                         <ChevronLeft size={14} />
-                        <span>{isEn ? "Previous" : "Précédent"}</span>
+                        <span>{L.prev}</span>
                     </button>
 
                     <div className="flex items-center gap-1.5">
@@ -272,7 +272,7 @@ export default function GuidesGridWithPagination({
                         disabled={currentPage === totalPages}
                         className="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl text-xs font-bold border border-[#ECE5D9] bg-white text-slate-700 hover:bg-[#FAF7F2] disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
                     >
-                        <span>{isEn ? "Next" : "Suivant"}</span>
+                        <span>{L.next}</span>
                         <ChevronRight size={14} />
                     </button>
                 </div>

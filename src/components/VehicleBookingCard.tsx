@@ -332,7 +332,7 @@ return (
                 </div>
                 <div className="pt-2 border-t border-[#EAE3D6] flex flex-wrap items-center justify-between text-[10px] text-slate-600 gap-1 font-medium">
                     <span>{t.bookingWidget.fuelPolicyCompact}</span>
-                    <span>{t.bookingWidget.pistePolicyCompact}</span>
+                    <span>{vehicle.pistePolicy === "Asphalte uniquement" ? t.bookingWidget.pistePolicyAsphaltCompact : t.bookingWidget.pistePolicyCompact}</span>
                 </div>
             </div>
 

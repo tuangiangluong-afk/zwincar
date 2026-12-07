@@ -1,5 +1,6 @@
 "use client";
 
+import { hubFromPriceEur } from "@/lib/price-index";
 import { useState } from "react";
 import { usePathname } from "next/navigation";
 import {
@@ -254,7 +255,7 @@ export function BookingWidget({
                                             </span>
                                         </div>
                                         <span className="text-xs text-slate-500 font-mono">
-                                            {hub.avgDailyPriceEur}€ / {t.bookingWidget.perDay}
+                                            {hubFromPriceEur(hub)}€ / {t.bookingWidget.perDay}
                                         </span>
                                     </button>
                                 ))}

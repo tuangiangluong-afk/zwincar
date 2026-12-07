@@ -5,7 +5,7 @@ export const revalidate = 604800; // 7 days ISR cache
 
 export const metadata: Metadata = {
     title: "Auto Huren Marokko Zonder Borg • ZwinCar",
-    description: "Huur een auto in Marokko zonder creditcard borg. Directe luchthavenoverdracht in Marrakech, Agadir, Casablanca en Tanger. Gegarandeerde modellen.",
+    description: "Huur een auto in Marokko zonder creditcard borg. Directe luchthavenoverdracht in Marrakech, Agadir, Casablanca en Tanger. Geboekt model of gelijkwaardig in dezelfde categorie.",
     alternates: {
         canonical: "https://zwincar.com/nl",
         languages: {

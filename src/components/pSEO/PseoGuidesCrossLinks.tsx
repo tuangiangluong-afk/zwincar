@@ -2,7 +2,7 @@ import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { BookOpen, ArrowRight, Clock } from "lucide-react";
-import { getHubGuidesSummary } from "@/data/morocco-guides-summary";
+import { getHubGuidesSummary, guidesCount } from "@/data/morocco-guides-summary";
 
 interface PseoGuidesCrossLinksProps {
     hubSlug: string;
@@ -10,17 +10,49 @@ interface PseoGuidesCrossLinksProps {
     locale?: "fr" | "en" | "es" | "nl";
 }
 
+const LABELS = {
+    fr: {
+        kicker: "Guides d'Autorité & Conseils Conduite",
+        title: (h: string) => `Guides Essentiels pour Conduire à ${h} & au Maroc`,
+        intro: "Évitez les pièges de caution bancaire, les files d'attente à l'aéroport et maîtrisez la réglementation routière marocaine.",
+        all: (n: number) => `Voir les ${n} guides`,
+        read: "Lire le dossier",
+    },
+    en: {
+        kicker: "Authoritative Driving Intelligence",
+        title: (h: string) => `Essential Driving & Car Rental Guides for ${h}`,
+        intro: "Avoid deposit disputes, airport terminal confusion, and radar fines with our forensic Moroccan road guides.",
+        all: (n: number) => `Browse all ${n} guides`,
+        read: "Read Dossier",
+    },
+    es: {
+        kicker: "Guías prácticas de conducción",
+        title: (h: string) => `Guías esenciales para alquilar y conducir en ${h}`,
+        intro: "Evita los bloqueos de fianza en tarjeta, las colas del aeropuerto y las multas de radar con nuestras guías locales.",
+        all: (n: number) => `Ver las ${n} guías`,
+        read: "Leer la guía",
+    },
+    nl: {
+        kicker: "Praktische rijgidsen",
+        title: (h: string) => `Onmisbare gidsen voor autohuur en rijden in ${h}`,
+        intro: "Voorkom geblokkeerde borg op je kaart, wachtrijen op de luchthaven en flitsboetes met onze lokale gidsen.",
+        all: (n: number) => `Alle ${n} gidsen bekijken`,
+        read: "Lees de gids",
+    },
+} as const;
+
 export default function PseoGuidesCrossLinks({
     hubSlug,
     hubName,
     locale = "fr",
 }: PseoGuidesCrossLinksProps) {
-    const isEn = locale === "en";
-    const guides = getHubGuidesSummary(hubSlug, isEn);
+    const L = LABELS[locale];
+    const guides = getHubGuidesSummary(hubSlug, locale);
+    const total = guidesCount(locale);
 
     if (!guides || guides.length === 0) return null;
 
-    const basePath = isEn ? "/en/guides" : "/guides";
+    const basePath = locale === "fr" ? "/guides" : `/${locale}/guides`;
 
     return (
         <section className="py-14 sm:py-18 bg-[#FAF7F2] border-t border-[#ECE5D9]">
@@ -30,17 +62,13 @@ export default function PseoGuidesCrossLinks({
                     <div className="space-y-2 max-w-2xl">
                         <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#C9572C]/10 text-[#C9572C] text-xs font-bold uppercase tracking-wider">
                             <BookOpen size={14} />
-                            <span>{isEn ? "Authoritative Driving Intelligence" : "Guides d'Autorité & Conseils Conduite"}</span>
+                            <span>{L.kicker}</span>
                         </div>
                         <h3 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-                            {isEn
-                                ? `Essential Driving & Car Rental Guides for ${hubName}`
-                                : `Guides Essentiels pour Conduire à ${hubName} & au Maroc`}
+                            {L.title(hubName)}
                         </h3>
                         <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                            {isEn
-                                ? `Avoid deposit disputes, airport terminal confusion, and radar fines with our forensic Moroccan road guides.`
-                                : `Évitez les pièges de caution bancaire, les files d'attente à l'aéroport et maîtrisez la réglementation routière marocaine.`}
+                            {L.intro}
                         </p>
                     </div>
 
@@ -48,7 +76,7 @@ export default function PseoGuidesCrossLinks({
                         href={basePath}
                         className="inline-flex items-center gap-1.5 text-xs font-bold text-[#C9572C] hover:text-[#A8431F] transition-colors shrink-0"
                     >
-                        <span>{isEn ? "Browse all 24 guides" : "Voir tous les 24 guides"}</span>
+                        <span>{L.all(total)}</span>
                         <ArrowRight size={14} />
                     </Link>
                 </div>
@@ -93,7 +121,7 @@ export default function PseoGuidesCrossLinks({
                             </div>
 
                             <div className="p-4 pt-0 text-[11px] font-bold text-[#C9572C] flex items-center gap-1 mt-2">
-                                <span>{isEn ? "Read Dossier" : "Lire le dossier"}</span>
+                                <span>{L.read}</span>
                                 <ArrowRight size={12} className="group-hover:translate-x-1 transition-transform" />
                             </div>
                         </Link>

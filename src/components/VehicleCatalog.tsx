@@ -170,12 +170,12 @@ export default function VehicleCatalog({
                         <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#C9572C] mb-2">
                             <ShieldCheck size={14} />
                             {activeLocale === "en"
-                                ? "Real Fleet • Guaranteed Model"
+                                ? "Real Fleet • Guaranteed Category"
                                 : activeLocale === "es"
-                                ? "Flota Real • Modelo Garantizado"
+                                ? "Flota Real • Categoría Garantizada"
                                 : activeLocale === "nl"
-                                ? "Echte Vloot • Gegarandeerd Model"
-                                : "Flotte Réelle • Modèle Garanti"}
+                                ? "Echte Vloot • Gegarandeerde Categorie"
+                                : "Flotte Réelle • Catégorie Garantie"}
                         </div>
                         <h2 className="text-2xl md:text-3xl font-black text-slate-900 tracking-tight">
                             {isNational ? (
@@ -199,19 +199,19 @@ export default function VehicleCatalog({
                         <p className="text-sm text-slate-600 mt-1">
                             {!isNational && hubMode === "affiliate"
                                 ? activeLocale === "en"
-                                    ? "Guaranteed models (or same-category equivalent), climate-serviced and available at the airport via verified local partners."
+                                    ? "Booked models (or a same-category equivalent), climate-serviced and available at the airport via verified local partners."
                                     : activeLocale === "es"
-                                    ? "Modelos garantizados, revisados para el clima local y disponibles en el aeropuerto con socios locales verificados."
+                                    ? "Modelo reservado (o equivalente de la misma categoría), revisado para el clima local y disponibles en el aeropuerto con socios locales verificados."
                                     : activeLocale === "nl"
-                                    ? "Gegarandeerde modellen, gecontroleerd voor lokaal klimaat en beschikbaar op de luchthaven via geverifieerde partners."
-                                    : "Modèles garantis, révisés pour le climat local et disponibles à l'aéroport via nos partenaires vérifiés."
+                                    ? "Geboekt model (of gelijkwaardig in dezelfde categorie), gecontroleerd voor lokaal klimaat en beschikbaar op de luchthaven via geverifieerde partners."
+                                    : "Modèle réservé (ou équivalent de même catégorie), révisé pour le climat local et disponibles à l'aéroport via nos partenaires vérifiés."
                                 : activeLocale === "en"
-                                ? "Guaranteed models (or same-category equivalent), climate-serviced and delivered without wait at the airport (or riad in direct cities)."
+                                ? "Booked models (or a same-category equivalent), climate-serviced and delivered without wait at the airport (or riad in direct cities)."
                                 : activeLocale === "es"
-                                ? "Modelos garantizados, revisados para el clima local y entregados sin esperas en el aeropuerto (o riad en ciudades directas)."
+                                ? "Modelo reservado (o equivalente de la misma categoría), revisado para el clima local y entregados sin esperas en el aeropuerto (o riad en ciudades directas)."
                                 : activeLocale === "nl"
-                                ? "Gegarandeerde modellen, gecontroleerd voor lokaal klimaat en zonder wachttijd geleverd op de luchthaven (of riad in directe steden)."
-                                : "Modèles garantis, révisés pour le climat local et livrés sans attente à l'aéroport (ou au riad dans nos villes directes)."}
+                                ? "Geboekt model (of gelijkwaardig in dezelfde categorie), gecontroleerd voor lokaal klimaat en zonder wachttijd geleverd op de luchthaven (of riad in directe steden)."
+                                : "Modèle réservé (ou équivalent de même catégorie), révisé pour le climat local et livrés sans attente à l'aéroport (ou au riad dans nos villes directes)."}
                         </p>
                     </div>
 

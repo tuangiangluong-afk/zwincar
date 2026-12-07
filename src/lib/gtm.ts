@@ -161,7 +161,7 @@ export function trackVoucherLookup(ref?: string): void {
  * Envoie à la fois dans dataLayer (GTM) et gtag (GA4 direct) pour visibilité immédiate.
  */
 export function trackAffiliateClick(params: {
-    provider: "localrent" | "discovercars" | "airalo";
+    provider: "localrent" | "discovercars" | "airalo" | "getyourguide" | "booking";
     hub: string;
     vehicleId?: string;
     vehicleName?: string;

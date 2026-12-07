@@ -5,7 +5,7 @@ export const revalidate = 604800; // 7 days ISR cache
 
 export const metadata: Metadata = {
     title: "Car Rental Morocco No Credit Card Hold • ZwinCar",
-    description: "Rent a car in Morocco with no €1,500 deposit. Direct airport handover in Marrakech, Agadir, Casablanca & Tangier. Zero excess & guaranteed models.",
+    description: "Rent a car in Morocco with no €1,500 deposit. Direct airport handover in Marrakech, Agadir, Casablanca & Tangier. Zero excess & guaranteed category.",
     alternates: {
         canonical: "https://zwincar.com/en",
         languages: {

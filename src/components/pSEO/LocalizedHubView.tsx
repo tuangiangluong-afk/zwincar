@@ -1,10 +1,12 @@
 import React from "react";
+import { hubFromPriceEur } from "@/lib/price-index";
 import Link from "next/link";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import SchemaJSON from "@/components/SchemaJSON";
 import BookingWidget from "@/components/BookingWidget";
 import VehicleCatalog from "@/components/VehicleCatalog";
+import ExperiencesBlock from "@/components/ExperiencesBlock";
 import PseoGuidesCrossLinks from "@/components/pSEO/PseoGuidesCrossLinks";
 import { MobileHomeStickyBar } from "@/components/MobileHomeStickyBar";
 import { CityHub, MOROCCAN_HUBS } from "@/lib/morocco-data";
@@ -146,7 +148,7 @@ export default function LocalizedHubView({ hub, locale }: LocalizedHubViewProps)
                                     </div>
                                     <div className="text-xl font-black">{hub.name} • {hub.nameAr}</div>
                                     <div className="text-xs text-white/80 mt-0.5">
-                                        {locale === "en" ? `From €${hub.avgDailyPriceEur} / day • Guaranteed model` : locale === "es" ? `Desde ${hub.avgDailyPriceEur} € / día • Modelo garantizado` : `Vanaf €${hub.avgDailyPriceEur} / dag • Gegarandeerd model`}
+                                        {locale === "en" ? `From €${hubFromPriceEur(hub)} / day • €0 deposit option` : locale === "es" ? `Desde ${hubFromPriceEur(hub)} € / día • Opción fianza 0 €` : `Vanaf €${hubFromPriceEur(hub)} / dag • Optie 0 € borg`}
                                     </div>
                                 </div>
                             </div>
@@ -248,7 +250,12 @@ export default function LocalizedHubView({ hub, locale }: LocalizedHubViewProps)
             {/* Skyscraper Authority Guides Inbound Cross-Links */}
             <PseoGuidesCrossLinks hubSlug={hub.slug} hubName={hub.name} locale={locale} />
 
-            <MobileHomeStickyBar locale={locale} minPriceEur={hub.avgDailyPriceEur} isAffiliate={isAffiliate} />
+            {/* Activités autour de la ville (affiliation discrète, sous le contenu) */}
+            <div className="container mx-auto px-4 max-w-6xl py-10">
+                <ExperiencesBlock hubSlug={hub.slug} hubName={hub.name} locale={locale} placement="hub" />
+            </div>
+
+            <MobileHomeStickyBar locale={locale} minPriceEur={hubFromPriceEur(hub)} isAffiliate={isAffiliate} />
 
             <Footer locale={locale} />
         </div>
