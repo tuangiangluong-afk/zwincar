@@ -119,6 +119,28 @@ if (!globalVendors.__zwincarAgencies) {
     };
     globalVendors.__zwincarAgencies.set(testLoueurAgency.id, testLoueurAgency);
 
+    // Agence partenaire réelle Marrakech : SANDALICAR SARL
+    const sandalicarSalt = "salt_sandalicar_2026";
+    const sandalicarHash = "5a0594607979da4ca5f23667deec913946c055cc11acfe27ba6efa004f458312c8878db8e769cb81c5d3acfbec1d9ac5e9649a3d4b1ac0bb16202ecaf0d7b022";
+    const sandalicarAgency: VendorAgencyRecord = {
+        id: "vnd-sandalicar",
+        agencyName: "SANDALICAR SARL",
+        cityHub: "marrakech",
+        iceNumber: "003907971000025",
+        rcNumber: "27385",
+        address: "RDC N°2 Rue Al Banafsaj Quartier Al Houda Berrechid",
+        managerName: "Amine Sandaly",
+        managerPhone: "+212664197664",
+        dispatchPhone247: "+212663728934",
+        managerEmail: "aminesandaly@gmail.com",
+        passwordHash: sandalicarHash,
+        salt: sandalicarSalt,
+        fleetSizeEstimate: "15 à 30 véhicules",
+        status: "active",
+        createdAt: "2026-12-03T18:00:00Z",
+    };
+    globalVendors.__zwincarAgencies.set(sandalicarAgency.id, sandalicarAgency);
+
     const demoFleet: VendorVehicleRecord[] = [
         {
             id: "v-1",
@@ -725,4 +747,25 @@ export function getVendorPhoneForHub(cityHub: string): string | null {
         }
     }
     return null;
+}
+
+const DEMO_AGENCY_IDS = new Set(["vnd-atlas-drive", "vnd-locapartoo-marrakech"]);
+
+/**
+ * Récupère les emails des agences partenaires réelles actives pour un hub donné.
+ */
+export function getVendorEmailsForHub(cityHub: string): string[] {
+    const hubNorm = cityHub.trim().toLowerCase();
+    const emails: string[] = [];
+    for (const a of globalVendors.__zwincarAgencies!.values()) {
+        if (
+            a.status === "active" &&
+            !DEMO_AGENCY_IDS.has(a.id) &&
+            (a.cityHub.toLowerCase() === hubNorm || hubNorm.includes(a.cityHub.toLowerCase())) &&
+            a.managerEmail
+        ) {
+            emails.push(a.managerEmail);
+        }
+    }
+    return emails;
 }
