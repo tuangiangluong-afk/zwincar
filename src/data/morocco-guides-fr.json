@@ -83,7 +83,7 @@
       },
       {
         "question": "Quel est le montant moyen d'une caution pour louer une voiture au Maroc en 2026 ?",
-        "answer": "L'écart est massif selon le canal de réservation. Chez les courtiers en ligne et franchises internationales d'aéroport, la caution bloquée par empreinte bancaire sur carte de crédit varie de 8 000 à 12 000 MAD (750 à 1 100 €) pour une citadine (Dacia Sandero, Clio 5) et grimpe de 15 000 à 25 000 MAD (1 400 à 2 300 €) pour un SUV (Dacia Duster, Peugeot 3008). En passant par un opérateur local vérifié comme ZwinCar, la caution est réduite entre 3 000 et 5 000 MAD (300 à 500 €), payable en espèces ou par carte de débit."
+        "answer": "L'écart est massif selon le canal de réservation. Chez les courtiers en ligne et franchises internationales d'aéroport, la caution bloquée par empreinte bancaire sur carte de crédit varie de 8 000 à 12 000 MAD (750 à 1 100 €) pour une citadine (Dacia Sandero, Clio 5) et grimpe de 15 000 à 25 000 MAD (1 400 à 2 300 €) pour un SUV (Dacia Duster, Peugeot 3008). En passant par un opérateur local vérifié comme ZwinCar, la caution est de 0 € avec l'option Franchise Zéro, ou de 300 € (3 300 MAD) en formule standard, payable en espèces ou par carte de débit."
       },
       {
         "question": "En combien de temps une empreinte bancaire (pré-autorisation) est-elle libérée après un séjour au Maroc ?",
@@ -174,7 +174,7 @@
     "faqs": [
       {
         "question": "Quel est le montant normal d'une caution de location de voiture au Maroc ?",
-        "answer": "Pour une citadine économique (Dacia Sandero, Peugeot 208), une caution honnête par pré-autorisation bancaire se situe entre 5 000 et 10 000 MAD (460 € à 920 €). Pour un SUV ou 4x4 (Dacia Duster 4x4, Toyota Prado), elle varie de 12 000 à 25 000 MAD (1 100 € à 2 300 €). En souscrivant un rachat de franchise direct ou via un réseau audité comme ZwinCar, cette caution peut être réduite entre 0 et 3 000 MAD (0 € à 275 €)."
+        "answer": "Pour une citadine économique (Dacia Sandero, Peugeot 208), une caution honnête par pré-autorisation bancaire se situe entre 5 000 et 10 000 MAD (460 € à 920 €). Pour un SUV ou 4x4 (Dacia Duster 4x4, Toyota Prado), elle varie de 12 000 à 25 000 MAD (1 100 € à 2 300 €). Avec ZwinCar, cette caution tombe à 0 € avec l'option Franchise Zéro ; sans l'option, elle est de 300 € (3 300 MAD)."
       },
       {
         "question": "Est-il légal pour un loueur au Maroc de garder mon passeport en caution ?",
@@ -1392,7 +1392,7 @@
       },
       {
         "question": "Puis-je louer ma voiture à Marrakech et la restituer à l'aéroport d'Agadir (ou inversement) ?",
-        "answer": "Oui, la location en aller simple (« One-Way ») entre Marrakech et Agadir est très courante. Chez la plupart des loueurs transparents comme ZwinCar, les frais d'abandon inter-villes sur cet axe de 250 km varient entre 300 et 600 MAD (28 à 55 €) selon la saison, ce qui vous économise 3 heures de route autoroutière retour, 72 MAD de péage et environ 250 MAD de carburant."
+        "answer": "Oui, la location en aller simple (« One-Way ») entre Marrakech et Agadir est très courante. Chez ZwinCar, rendre la voiture dans une autre ville ZwinCar sur cet axe de 250 km coûte 25 €, ce qui vous économise 3 heures de route autoroutière retour, 72 MAD de péage et environ 250 MAD de carburant."
       },
       {
         "question": "Comment transporter des planches de surf dans une voiture de location sans barres de toit ?",
@@ -2191,7 +2191,7 @@
       },
       {
         "question": "Peut-on louer une voiture à l'aéroport Casablanca CMN avec une carte de débit (Visa Premier, Mastercard Gold, Revolut) ?",
-        "answer": "Dans les agences internationales franchisées du hall des arrivées, les cartes portant la mention 'DEBIT' sont souvent refusées pour l'empreinte de caution (8 000 à 18 000 MAD), ou vous obligent à payer une assurance complémentaire coûteuse (300 MAD/jour). En passant par des flottes locales vérifiées sur ZwinCar, vous pouvez utiliser une carte de débit standard ou déposer une caution réduite transparente en espèces (3 000 à 5 000 MAD ou l'équivalent en Euros) consignée sur le contrat."
+        "answer": "Dans les agences internationales franchisées du hall des arrivées, les cartes portant la mention 'DEBIT' sont souvent refusées pour l'empreinte de caution (8 000 à 18 000 MAD), ou vous obligent à payer une assurance complémentaire coûteuse (300 MAD/jour). En passant par des flottes locales vérifiées sur ZwinCar, vous pouvez utiliser une carte de débit standard ou déposer une caution de 300 € (3 300 MAD) en espèces consignée sur le contrat, ou choisir la Franchise Zéro (0 € de caution)."
       },
       {
         "question": "Combien coûte le péage autoroutier en sortant de l'aéroport Mohammed V vers Casablanca, Rabat ou Marrakech ?",

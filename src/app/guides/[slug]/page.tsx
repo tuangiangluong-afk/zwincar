@@ -1,4 +1,5 @@
 import React from "react";
+import { hubFromPriceEur } from "@/lib/price-index";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Image from "next/image";
@@ -26,6 +27,10 @@ import { clampTitle, clampDescription } from "@/lib/seo-meta";
 import SchemaJSON from "@/components/SchemaJSON";
 import GuideInfographic from "@/components/GuideInfographic";
 import MarkdownContent from "@/components/MarkdownContent";
+import GuideLanguageLinks from "@/components/guides/GuideLanguageLinks";
+import ExperiencesBlock from "@/components/ExperiencesBlock";
+import { guideWantsExperiences } from "@/lib/experiences";
+import { guideHreflang, guideLocalePaths } from "@/lib/guide-i18n";
 
 export const revalidate = 604800; // 7 days ISR cache
 
@@ -73,7 +78,6 @@ export async function generateMetadata({
     }
 
     const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://zwincar.com";
-    const enUrl = guide.alternateSlug ? `${baseUrl}/en/guides/${guide.alternateSlug}` : `${baseUrl}/en/guides`;
 
     const fullTitle = `${guide.shortTitle} • Guide Maroc | ZwinCar`;
     const title = clampTitle(fullTitle.length <= 58 ? fullTitle : `${guide.shortTitle} | ZwinCar`, 58);
@@ -83,13 +87,7 @@ export async function generateMetadata({
         description: clampDescription(guide.metaDescription),
         alternates: {
             canonical: `${baseUrl}/guides/${guide.slug}`,
-            languages: {
-                fr: `${baseUrl}/guides/${guide.slug}`,
-                "fr-FR": `${baseUrl}/guides/${guide.slug}`,
-                en: enUrl,
-                "en-US": enUrl,
-                "x-default": enUrl,
-            },
+            languages: guideHreflang("fr", guide.slug),
         },
         openGraph: {
             title: guide.title,
@@ -129,7 +127,7 @@ export default async function GuideDetailPage({
 
     return (
         <div className="min-h-screen bg-[#FAF7F2] text-slate-900 flex flex-col font-sans">
-            <Header />
+            <Header locale="fr" localeAlternates={guideLocalePaths("fr", guide.slug)} />
 
             {/* Structured Data: Article & BreadcrumbList & FAQPage */}
             <SchemaJSON
@@ -223,16 +221,7 @@ export default async function GuideDetailPage({
                             <span className="text-[#C9572C] truncate max-w-[200px] sm:max-w-xs">{guide.shortTitle}</span>
                         </nav>
 
-                        {guide.alternateSlug && (
-                            <Link
-                                href={`/en/guides/${guide.alternateSlug}`}
-                                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:text-emerald-700 hover:border-emerald-300 transition-colors shadow-2xs"
-                                title="Read this guide in English"
-                            >
-                                <span className="text-sm">🇬🇧</span>
-                                <span>Read in English</span>
-                            </Link>
-                        )}
+                        <GuideLanguageLinks locale="fr" slug={guide.slug} />
                     </div>
 
                     <div className="space-y-4">
@@ -427,6 +416,12 @@ export default async function GuideDetailPage({
                         </section>
                     )}
 
+                    {guideWantsExperiences(guide.category) && relatedHubsData[0] && (
+                        <div className="pt-12">
+                            <ExperiencesBlock hubSlug={relatedHubsData[0].slug} hubName={relatedHubsData[0].name} locale="fr" placement="guide" limit={2} />
+                        </div>
+                    )}
+
                     {/* Related Hubs & Vehicles Section (SEO Cross-Linking) */}
                     <div className="pt-12 mt-12 border-t border-slate-200 space-y-8">
                         {relatedHubsData.length > 0 && (
@@ -446,7 +441,7 @@ export default async function GuideDetailPage({
                                                 {hub.name} ({hub.airportCode})
                                             </div>
                                             <div className="text-[11px] text-slate-500 mt-1">
-                                                Dès {hub.avgDailyPriceEur} €/j • Option 0€ Caution
+                                                Dès {hubFromPriceEur(hub)} €/j • Option 0€ Caution
                                             </div>
                                         </Link>
                                     ))}

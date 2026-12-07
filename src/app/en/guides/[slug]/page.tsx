@@ -21,6 +21,10 @@ import { clampTitle, clampDescription } from "@/lib/seo-meta";
 import SchemaJSON from "@/components/SchemaJSON";
 import GuideInfographic from "@/components/GuideInfographic";
 import MarkdownContent from "@/components/MarkdownContent";
+import GuideLanguageLinks from "@/components/guides/GuideLanguageLinks";
+import ExperiencesBlock from "@/components/ExperiencesBlock";
+import { guideWantsExperiences } from "@/lib/experiences";
+import { guideHreflang, guideLocalePaths } from "@/lib/guide-i18n";
 
 export const revalidate = 604800; // 7 days ISR cache
 
@@ -64,7 +68,6 @@ export async function generateMetadata({
     if (!guide) return { title: "Guide Not Found | ZwinCar" };
 
     const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://zwincar.com";
-    const frUrl = guide.alternateSlug ? `${baseUrl}/guides/${guide.alternateSlug}` : `${baseUrl}/guides`;
 
     const fullTitle = `${guide.shortTitle} • Morocco Guide | ZwinCar`;
     const title = clampTitle(fullTitle.length <= 58 ? fullTitle : `${guide.shortTitle} | ZwinCar`, 58);
@@ -74,13 +77,7 @@ export async function generateMetadata({
         description: clampDescription(guide.metaDescription),
         alternates: {
             canonical: `${baseUrl}/en/guides/${guide.slug}`,
-            languages: {
-                en: `${baseUrl}/en/guides/${guide.slug}`,
-                "en-US": `${baseUrl}/en/guides/${guide.slug}`,
-                fr: frUrl,
-                "fr-FR": frUrl,
-                "x-default": `${baseUrl}/en/guides/${guide.slug}`,
-            },
+            languages: guideHreflang("en", guide.slug),
         },
         openGraph: {
             title: guide.title,
@@ -124,7 +121,7 @@ export default async function EnglishGuideDetailPage({
 
     return (
         <div className="min-h-screen bg-[#FAF7F2] text-slate-900 flex flex-col font-sans">
-            <Header locale="en" />
+            <Header locale="en" localeAlternates={guideLocalePaths("en", guide.slug)} />
 
             <SchemaJSON
                 schema={{
@@ -237,17 +234,8 @@ export default async function EnglishGuideDetailPage({
                                 <span>•</span>
                                 <span className="text-emerald-700 font-semibold">Updated {formatDateEn(guide.updatedAt)}</span>
 
-                                {guide.alternateSlug && (
-                                    <>
-                                        <span>•</span>
-                                        <Link
-                                            href={`/guides/${guide.alternateSlug}`}
-                                            className="text-[#C9572C] hover:underline font-bold text-xs"
-                                        >
-                                            🇫🇷 Lire en Français
-                                        </Link>
-                                    </>
-                                )}
+                                <span>•</span>
+                                <GuideLanguageLinks locale="en" slug={guide.slug} />
                             </div>
                         </div>
                     </div>
@@ -388,6 +376,9 @@ export default async function EnglishGuideDetailPage({
                                     ))}
                                 </div>
                             </section>
+                        )}
+                        {guideWantsExperiences(guide.category) && relatedHubsData[0] && (
+                            <ExperiencesBlock hubSlug={relatedHubsData[0].slug} hubName={relatedHubsData[0].name} locale="en" placement="guide" limit={2} />
                         )}
                     </div>
 

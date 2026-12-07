@@ -1,0 +1,150 @@
+{
+  "exportedAt": "2026-12-07T15:26:56.614Z",
+  "count": 18,
+  "articles": [
+    {
+      "hub": "fes",
+      "lang": "fr",
+      "file": "fes-fr.json",
+      "id": "ab611cc3-ce98-4882-ba56-3f2deed958a1",
+      "title": "Location voiture aéroport Fès-Saïss FEZ : le guide sans piège",
+      "word_count": 2319
+    },
+    {
+      "hub": "fes",
+      "lang": "en",
+      "file": "fes-en.json",
+      "id": "9aad103c-68af-4f52-b98b-76adc540e9ef",
+      "title": "Car Rental Fès-Saïss Airport FEZ: Zero-Deposit Guide",
+      "word_count": 2124
+    },
+    {
+      "hub": "rabat",
+      "lang": "fr",
+      "file": "rabat-fr.json",
+      "id": "a5c36328-ec22-448d-9518-cca2363c5f75",
+      "title": "Location voiture aéroport Rabat-Salé RBA sans caution bancaire",
+      "word_count": 2257
+    },
+    {
+      "hub": "rabat",
+      "lang": "en",
+      "file": "rabat-en.json",
+      "id": "424278c2-cb15-453c-9109-2b9f5b8a5248",
+      "title": "Car Rental at Rabat-Salé Airport RBA Without the Counter Traps",
+      "word_count": 2842
+    },
+    {
+      "hub": "ouarzazate",
+      "lang": "fr",
+      "file": "ouarzazate-fr.json",
+      "id": "65c4da64-b6bf-40aa-acf2-b66a44358585",
+      "title": "Location Voiture Aéroport Ouarzazate OZZ : Guide et Vérités",
+      "word_count": 1944
+    },
+    {
+      "hub": "ouarzazate",
+      "lang": "en",
+      "file": "ouarzazate-en.json",
+      "id": "9d171541-1349-4431-a39e-9d10523422ea",
+      "title": "Car Rental Ouarzazate Airport OZZ Guide and Fleet Rules",
+      "word_count": 2420
+    },
+    {
+      "hub": "marrakech",
+      "lang": "es",
+      "file": "marrakech-es.json",
+      "id": "66c11221-1a35-4deb-8bfa-f9031e41c8d6",
+      "title": "Alquiler de Coches en Aeropuerto Marrakech Menara RAK",
+      "word_count": 2327
+    },
+    {
+      "hub": "marrakech",
+      "lang": "nl",
+      "file": "marrakech-nl.json",
+      "id": "d70ad791-6255-408a-ad17-bd5f1dbe1b8b",
+      "title": "Auto huren luchthaven Marrakech Menara RAK zonder gedoe",
+      "word_count": 1207
+    },
+    {
+      "hub": "agadir",
+      "lang": "es",
+      "file": "agadir-es.json",
+      "id": "b34ff81e-7d09-4740-89e1-ca02d4dda379",
+      "title": "Alquiler de coches aeropuerto Agadir Al Massira AGA sin fianza",
+      "word_count": 2225
+    },
+    {
+      "hub": "agadir",
+      "lang": "nl",
+      "file": "agadir-nl.json",
+      "id": "d677c98d-b3d2-4db9-b022-ba1aba24acc1",
+      "title": "Auto huren luchthaven Agadir Al Massira AGA zonder creditcard",
+      "word_count": 2127
+    },
+    {
+      "hub": "casablanca",
+      "lang": "es",
+      "file": "casablanca-es.json",
+      "id": "1e1ebc6f-bf70-443f-82e5-eee8a075bdd1",
+      "title": "Alquiler de coches aeropuerto Casablanca Mohammed V CMN",
+      "word_count": 2120
+    },
+    {
+      "hub": "casablanca",
+      "lang": "nl",
+      "file": "casablanca-nl.json",
+      "id": "8fe49cba-41cc-490a-9bce-3dd81867c1d8",
+      "title": "Auto huren luchthaven Casablanca Mohammed V CMN zonder creditcard",
+      "word_count": 1907
+    },
+    {
+      "hub": "fes",
+      "lang": "es",
+      "file": "fes-es.json",
+      "id": "7e756802-c27b-4741-9569-513746588b2e",
+      "title": "Alquiler de coches en el aeropuerto Fès-Saïss FEZ sin trampas",
+      "word_count": 2140
+    },
+    {
+      "hub": "fes",
+      "lang": "nl",
+      "file": "fes-nl.json",
+      "id": "a7407a16-0231-40b6-81f9-7937401543d0",
+      "title": "Auto huren luchthaven Fès-Saïss FEZ zonder borgvalkuil",
+      "word_count": 1817
+    },
+    {
+      "hub": "rabat",
+      "lang": "es",
+      "file": "rabat-es.json",
+      "id": "c293f13d-b8e5-474b-b4dd-a10855005125",
+      "title": "Alquiler de coches aeropuerto Rabat-Salé RBA sin trampas de fianza",
+      "word_count": 2139
+    },
+    {
+      "hub": "rabat",
+      "lang": "nl",
+      "file": "rabat-nl.json",
+      "id": "d7bafb92-303e-4655-b501-f4ace89dbd87",
+      "title": "Auto huren luchthaven Rabat-Salé RBA zonder creditcardborg",
+      "word_count": 1969
+    },
+    {
+      "hub": "ouarzazate",
+      "lang": "es",
+      "file": "ouarzazate-es.json",
+      "id": "70b68c07-4c6a-4eaa-9398-f8b6583a441e",
+      "title": "Alquiler de Coches en Aeropuerto Ouarzazate OZZ Sin Fianza Abusiva",
+      "word_count": 2501
+    },
+    {
+      "hub": "ouarzazate",
+      "lang": "nl",
+      "file": "ouarzazate-nl.json",
+      "id": "c36a9c49-06a3-407a-be96-30697c7e55b2",
+      "title": "Auto huren luchthaven Ouarzazate OZZ zonder gedoe",
+      "word_count": 2257
+    }
+  ]
+}

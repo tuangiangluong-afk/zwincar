@@ -7,6 +7,7 @@ import { Footer } from "@/components/Footer";
 import { MOROCCO_GUIDES_EN } from "@/data/morocco-guides-en";
 import { clampTitle, clampDescription } from "@/lib/seo-meta";
 import SchemaJSON from "@/components/SchemaJSON";
+import { guidesIndexHreflang } from "@/lib/guide-i18n";
 import GuidesGridWithPagination from "@/components/GuidesGridWithPagination";
 
 export const revalidate = 604800; // 7 days ISR cache
@@ -18,11 +19,7 @@ export const metadata: Metadata = {
     ),
     alternates: {
         canonical: "https://zwincar.com/en/guides",
-        languages: {
-            "en-US": "https://zwincar.com/en/guides",
-            "fr-FR": "https://zwincar.com/guides",
-            "x-default": "https://zwincar.com/en/guides",
-        },
+        languages: guidesIndexHreflang(),
     },
 };
 
