@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getVendorFromToken, getVendorHubBookings } from "@/lib/vendor-store";
+import { getVendorFromToken, getVendorHubBookings, isDemoAgency } from "@/lib/vendor-store";
 import { jsonError, getClientIp, tooManyRequests } from "@/lib/api-helpers";
 import { checkRateLimit } from "@/lib/rate-limit";
 
@@ -27,7 +27,7 @@ export async function GET(request: Request) {
     const agency = getVendorFromToken(token);
     if (!agency) return jsonError("Session loueur invalide", 401);
 
-    const bookings = await getVendorHubBookings(agency.cityHub);
+    const bookings = await getVendorHubBookings(agency.cityHub, agency.id);
 
     // Format for vendor operational dashboard
     const formatted = bookings.map((b) => ({
@@ -43,6 +43,7 @@ export async function GET(request: Request) {
             vehicleId: b.rental.vehicleId,
             vehicleName: b.rental.vehicleName,
             pickupHub: b.rental.pickupHub,
+            meetingPointDetail: b.rental.meetingPointDetail,
             pickupDate: b.rental.pickupDate,
             pickupTime: b.rental.pickupTime,
             returnDate: b.rental.returnDate,
@@ -64,5 +65,5 @@ export async function GET(request: Request) {
         createdAt: b.createdAt,
     }));
 
-    return NextResponse.json({ bookings: formatted, agencyHub: agency.cityHub });
+    return NextResponse.json({ bookings: formatted, agencyHub: agency.cityHub, isDemo: isDemoAgency(agency.id) });
 }

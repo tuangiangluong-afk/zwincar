@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getAdminFromToken, extractAdminToken } from "@/lib/admin-auth";
 import { getBookingStore } from "@/lib/booking-store";
+import { moroccoToday, readiness, upcomingItems } from "@/lib/ops-digest";
 import { listAllVendorAgencies } from "@/lib/vendor-store";
 import { jsonError, getClientIp, tooManyRequests } from "@/lib/api-helpers";
 import { checkRateLimit } from "@/lib/rate-limit";
@@ -41,15 +42,17 @@ export async function GET(request: Request) {
 
     const hubCounts: Record<string, number> = {};
 
+    // Chiffres d'affaires : uniquement les dossiers payés (ni annulés, ni en attente de paiement).
+    const PAID = new Set(["confirmed", "checked_in", "checked_out", "completed"]);
     for (const b of allBookings) {
+        statusCounts[b.status] = (statusCounts[b.status] || 0) + 1;
+        if (!PAID.has(b.status)) continue;
         gmvEur += b.quote.totalEur;
         gmvMad += b.quote.totalMad;
-        acompteStripeEur += b.paidEur || b.quote.acompteEur;
+        acompteStripeEur += b.paidEur || 0;
         soldeTerrainEur += b.quote.balanceEur;
         soldeTerrainMad += b.quote.balanceMad;
         cautionsTotalEur += b.quote.depositEur;
-
-        statusCounts[b.status] = (statusCounts[b.status] || 0) + 1;
         const hub = b.rental.pickupHub;
         hubCounts[hub] = (hubCounts[hub] || 0) + 1;
     }
@@ -72,12 +75,13 @@ export async function GET(request: Request) {
             days: b.rental.days,
             totalEur: b.quote.totalEur,
             totalMad: b.quote.totalMad,
-            acompteEur: b.paidEur || b.quote.acompteEur,
+            acompteEur: b.paidEur || 0,
             balanceEur: b.quote.balanceEur,
             balanceMad: b.quote.balanceMad,
             depositEur: b.quote.depositEur,
             hasZeroDeposit: b.quote.hasZeroDeposit,
             kycVerified: b.kyc?.verified ?? false,
+            missing: b.status === "confirmed" ? readiness(b).missing : [],
             createdAt: b.createdAt,
             accessToken: b.accessToken,
         }));
@@ -98,6 +102,9 @@ export async function GET(request: Request) {
         statusCounts,
         hubCounts,
         bookings: formattedBookings,
+        // Remises et retours des 7 prochains jours, avec ce qui manque pour chaque dossier.
+        upcoming: upcomingItems(allBookings, moroccoToday(), moroccoToday(new Date(), 7)),
+        today: moroccoToday(),
         agencies,
     });
 }

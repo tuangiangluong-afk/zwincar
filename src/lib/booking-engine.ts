@@ -853,7 +853,28 @@ export function isValidBookingRef(ref: string): boolean {
 // Cycle de vie : quels emails, quand, une seule fois
 // ---------------------------------------------------------------------------
 
-export type LifecycleEmailType = "h1_unpaid" | "j7_prepare" | "j1_pickup" | "j0_checkin" | "j1_review" | "j30_rebook";
+export type LifecycleEmailType =
+    | "h1_unpaid"
+    | "j7_prepare"
+    | "j3_flight"
+    | "j1_pickup"
+    | "j0_checkin"
+    | "jr_return"
+    | "j1_review"
+    | "rebook_business"
+    | "rebook_holiday";
+
+const BUSINESS_HUBS = new Set(["casablanca", "rabat", "tanger"]);
+
+/**
+ * Déplacement professionnel probable : location courte (≤ 4 jours), prise en charge du lundi au jeudi,
+ * dans une ville d'affaires. Ces clients reviennent dans le mois ; les vacanciers et la diaspora
+ * reviennent l'année suivante, aux mêmes dates.
+ */
+export function isLikelyBusinessTrip(booking: { pickupDate: string; days: number; pickupHub: string }): boolean {
+    const weekday = new Date(`${booking.pickupDate}T12:00:00Z`).getUTCDay(); // 0 = dimanche
+    return booking.days <= 4 && weekday >= 1 && weekday <= 4 && BUSINESS_HUBS.has(booking.pickupHub);
+}
 
 export interface LifecycleEmail {
     type: LifecycleEmailType;
@@ -869,6 +890,9 @@ export function planLifecycleEmails(booking: {
     pickupTime: string;
     returnDate: string;
     returnTime: string;
+    days?: number;
+    pickupHub?: string;
+    hasFlightNumber?: boolean;
 }): LifecycleEmail[] {
     const pickup = toUtcMs(booking.pickupDate, booking.pickupTime);
     // Les rappels partent à 9h00 heure locale du jour concerné, pas 7×24h avant
@@ -876,12 +900,23 @@ export function planLifecycleEmails(booking: {
     const pickupDay = toUtcMs(booking.pickupDate, "00:00");
     const dropoffDay = toUtcMs(booking.returnDate, "00:00");
 
+    const business = isLikelyBusinessTrip({
+        pickupDate: booking.pickupDate,
+        days: booking.days ?? 99,
+        pickupHub: booking.pickupHub ?? "",
+    });
+
     const schedule: Array<{ type: LifecycleEmailType; at: number }> = [
         { type: "j7_prepare", at: pickupDay - 7 * DAY + 9 * 3_600_000 },
+        ...(booking.hasFlightNumber ? [] : [{ type: "j3_flight" as const, at: pickupDay - 3 * DAY + 9 * 3_600_000 }]),
         { type: "j1_pickup", at: pickupDay - DAY + 9 * 3_600_000 },
         { type: "j0_checkin", at: pickup - 2 * 3_600_000 },
+        { type: "jr_return", at: dropoffDay + 8 * 3_600_000 },
         { type: "j1_review", at: dropoffDay + DAY + 11 * 3_600_000 },
-        { type: "j30_rebook", at: dropoffDay + 30 * DAY + 10 * 3_600_000 },
+        business
+            ? { type: "rebook_business", at: dropoffDay + 21 * DAY + 10 * 3_600_000 }
+            : // Vacanciers et diaspora : 60 jours avant les mêmes dates l'année suivante.
+              { type: "rebook_holiday", at: pickupDay + 365 * DAY - 60 * DAY + 10 * 3_600_000 },
     ];
 
     return schedule.map((item) => ({
@@ -894,10 +929,13 @@ export function planLifecycleEmails(booking: {
 const LIFECYCLE_STATUSES: Record<LifecycleEmailType, BookingStatus[]> = {
     h1_unpaid: ["awaiting_payment"],
     j7_prepare: ["confirmed"],
+    j3_flight: ["confirmed"],
     j1_pickup: ["confirmed"],
-    j0_checkin: ["confirmed", "awaiting_payment"],
+    j0_checkin: ["confirmed"],
+    jr_return: ["checked_in", "confirmed"],
     j1_review: ["completed", "checked_out"],
-    j30_rebook: ["completed", "checked_out"],
+    rebook_business: ["completed", "checked_out"],
+    rebook_holiday: ["completed", "checked_out"],
 };
 
 export function dueLifecycleEmails(
@@ -907,7 +945,7 @@ export function dueLifecycleEmails(
 ): LifecycleEmail[] {
     const sent = new Set(alreadySent);
     const created = Date.parse(booking.createdAt);
-    const plan = planLifecycleEmails({ ...booking.rental, ref: booking.ref });
+    const plan = planLifecycleEmails({ ...booking.rental, ref: booking.ref, hasFlightNumber: Boolean(booking.client.flightNumber) });
     // Relance d'un dossier non payé 1h après création, seulement s'il est récent (pas de rattrapage massif au déploiement).
     if (Number.isFinite(created) && now.getTime() - created < 2 * DAY) {
         plan.unshift({ type: "h1_unpaid", sendAt: new Date(created + 3_600_000).toISOString(), key: `${booking.ref}:h1_unpaid` });
@@ -1378,4 +1416,12 @@ export function summarizeReviews(records: BookingRecord[], latestCount = 3): Rev
                 at: r.review!.at,
             })),
     };
+}
+
+/** Numéro de vol IATA : 2-3 caractères de compagnie (au moins une lettre) puis 1 à 4 chiffres, lettre optionnelle (AF1234, TO4560, 3O123). */
+export function normalizeFlightNumber(raw: string): string | null {
+    const clean = raw.toUpperCase().replace(/[\s-]/g, "");
+    const m = clean.match(/^([A-Z0-9]{2,3}?)(\d{1,4})([A-Z]?)$/);
+    if (!m || !/[A-Z]/.test(m[1])) return null;
+    return clean;
 }

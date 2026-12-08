@@ -195,46 +195,59 @@ export default function BookingVoucherPage() {
                     : "");
 
             try {
-                await fetch(`/api/bookings/${ref}/kyc`, {
+                const kycRes = await fetch(`/api/bookings/${ref}/kyc`, {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
                         token: token || undefined,
                         email: bookingData?.client?.email,
                         licenseNumber: "Permis Conforme (Vérification Digitale)",
-                        driverAge: 28,
                         licenseFile: file.name,
                     }),
                 });
-                setKycUploaded(true);
+                setKycUploaded(kycRes.ok);
+                if (!kycRes.ok) setPreviewUrl(null);
             } catch {
-                setKycUploaded(true);
+                setKycUploaded(false);
+                setPreviewUrl(null);
             } finally {
                 setKycUploading(false);
             }
         }
     };
 
-    const handleSaveFlightNumber = () => {
+    const [flightError, setFlightError] = useState<string | null>(null);
+
+    const handleSaveFlightNumber = async () => {
         if (!bookingData) return;
-        const updated = {
-            ...bookingData,
-            client: {
-                ...bookingData.client,
-                flightNumber: flightNumberInput,
-            },
-        };
-        setBookingData(updated);
+        setFlightError(null);
+        const token =
+            searchParams.get("t") ||
+            (typeof window !== "undefined" ? localStorage.getItem(`zwincar_booking_token_${ref}`) : null);
         try {
-            if (typeof window !== "undefined") {
-                localStorage.setItem(`zwincar_booking_${ref}`, JSON.stringify(updated));
+            const res = await fetch(`/api/bookings/${ref}/flight`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ token: token || undefined, email: bookingData?.client?.email, flightNumber: flightNumberInput }),
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+                setFlightError(
+                    res.status === 400
+                        ? locale === "en" ? "Invalid flight number (e.g. AF1234)." : locale === "es" ? "Número de vuelo no válido (ej.: AF1234)." : locale === "nl" ? "Ongeldig vluchtnummer (bijv. AF1234)." : "Numéro de vol invalide (ex : AF1234)."
+                        : locale === "en" ? "Could not save, please try again or send it on WhatsApp." : locale === "es" ? "No se pudo guardar, inténtelo de nuevo o envíelo por WhatsApp." : locale === "nl" ? "Opslaan mislukt, probeer opnieuw of stuur het via WhatsApp." : "Enregistrement impossible, réessayez ou envoyez-le sur WhatsApp."
+                );
+                return;
             }
+            const updated = { ...bookingData, client: { ...bookingData.client, flightNumber: data.flightNumber } };
+            setBookingData(updated);
+            setFlightNumberInput(data.flightNumber);
+            setIsEditingFlight(false);
+            setFlightSaved(true);
+            setTimeout(() => setFlightSaved(false), 2500);
         } catch {
-            // ignore
+            setFlightError(locale === "en" ? "Network error, please try again." : locale === "es" ? "Error de red, inténtelo de nuevo." : locale === "nl" ? "Netwerkfout, probeer opnieuw." : "Erreur réseau, réessayez.");
         }
-        setIsEditingFlight(false);
-        setFlightSaved(true);
-        setTimeout(() => setFlightSaved(false), 2500);
     };
 
     if (notFound) {
@@ -753,6 +766,7 @@ export default function BookingVoucherPage() {
                                         {locale === "en" ? "Save Flight" : locale === "es" ? "Guardar Vuelo" : locale === "nl" ? "Vlucht Opslaan" : "Enregistrer"}
                                     </button>
                                 </div>
+                                {flightError && <p className="text-[11px] font-semibold text-red-600">{flightError}</p>}
                             </div>
                         )}
 

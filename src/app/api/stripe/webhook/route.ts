@@ -154,7 +154,9 @@ export async function POST(request: NextRequest) {
 
                         // Alerte instantanée WhatsApp au loueur du hub (ou au numéro officiel ZwinCar)
                         const vendorPhone = getVendorPhoneForHub(updated.rental.pickupHub) || "212720794046";
-                        notifyVendorNewBooking({
+                        // Alerte WhatsApp au loueur réel du hub (ou à ZwinCar) ; tracée dans le dossier pour le back-office.
+                        try {
+                            const alert = await notifyVendorNewBooking({
                             ref: updated.ref,
                             clientName: updated.client.fullName,
                             clientPhone: updated.client.phone,
@@ -172,7 +174,27 @@ export async function POST(request: NextRequest) {
                             hasFranchiseZero: updated.quote.hasZeroDeposit,
                             flightNumber: updated.client.flightNumber,
                             vendorPhone,
-                        }).catch((err) => console.error("Webhook async WhatsApp alert error:", err));
+                        });
+                            const at = new Date().toISOString();
+                            const latest = await store.get(updated.ref);
+                            if (latest) {
+                                await store.save(
+                                    {
+                                        ...latest,
+                                        updatedAt: at,
+                                        events: [
+                                            ...latest.events,
+                                            alert.success && !alert.simulated
+                                                ? { at, type: "vendor_alerted", actor: "system" as const, note: `WhatsApp ${vendorPhone}` }
+                                                : { at, type: "vendor_alert_failed", actor: "system" as const, note: alert.error ?? "WhatsApp simulé (clés Meta absentes)" },
+                                        ],
+                                    },
+                                    latest.version
+                                );
+                            }
+                        } catch (err) {
+                            console.error("Webhook WhatsApp alert error:", err);
+                        }
                     } catch (error) {
                         // Double livraison du webhook : ce n'est pas une erreur bloquante.
                         console.warn("Webhook: dossier déjà mis à jour", ref, error);

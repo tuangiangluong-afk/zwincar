@@ -167,6 +167,66 @@ export default function AdminDashboardPage() {
                 </div>
             )}
 
+            {/* À venir : remises et retours des 7 prochains jours, avec ce qui manque */}
+            <section className="rounded-2xl bg-white border border-slate-200 p-5 shadow-2xs space-y-3">
+                <div className="flex items-center justify-between">
+                    <h2 className="text-sm font-black uppercase tracking-wider text-slate-900">
+                        À venir — 7 jours ({(data?.upcoming || []).length})
+                    </h2>
+                    <span className="text-[11px] text-slate-500">
+                        {(data?.upcoming || []).filter((u: any) => u.missing.length > 0).length} dossier(s) à compléter
+                    </span>
+                </div>
+                {(data?.upcoming || []).length === 0 ? (
+                    <p className="text-xs text-slate-500">Aucune remise ni aucun retour dans les 7 prochains jours.</p>
+                ) : (
+                    <div className="overflow-x-auto">
+                        <table className="w-full text-xs">
+                            <thead>
+                                <tr className="text-left text-[10px] uppercase text-slate-400">
+                                    <th className="py-2 pr-3">Quand</th>
+                                    <th className="py-2 pr-3">Type</th>
+                                    <th className="py-2 pr-3">Dossier</th>
+                                    <th className="py-2 pr-3">Client</th>
+                                    <th className="py-2 pr-3">Ville / véhicule</th>
+                                    <th className="py-2 pr-3">Vol</th>
+                                    <th className="py-2 pr-3">Solde</th>
+                                    <th className="py-2">À régler</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {(data?.upcoming || []).map((u: any) => (
+                                    <tr key={`${u.ref}-${u.kind}`} className="border-t border-slate-100 align-top">
+                                        <td className="py-2 pr-3 font-bold whitespace-nowrap">
+                                            {u.date === data?.today ? "Aujourd'hui" : u.date < data?.today ? `En retard (${u.date})` : u.date} · {u.time}
+                                        </td>
+                                        <td className="py-2 pr-3">{u.kind === "pickup" ? "🔑 Remise" : "↩️ Retour"}</td>
+                                        <td className="py-2 pr-3 font-mono">{u.ref}</td>
+                                        <td className="py-2 pr-3">
+                                            {u.clientName}
+                                            <div className="text-slate-500">{u.clientPhone}</div>
+                                        </td>
+                                        <td className="py-2 pr-3">
+                                            {u.hubName}
+                                            <div className="text-slate-500">{u.vehicleName}</div>
+                                        </td>
+                                        <td className="py-2 pr-3 font-mono">{u.kind === "pickup" ? u.flightNumber ?? "—" : ""}</td>
+                                        <td className="py-2 pr-3 whitespace-nowrap">{u.kind === "pickup" ? `${u.balanceMad} MAD` : ""}</td>
+                                        <td className="py-2">
+                                            {u.missing.length === 0 ? (
+                                                <span className="text-emerald-700 font-bold">✓ prêt</span>
+                                            ) : (
+                                                <span className="text-red-700 font-bold">{u.missing.join(" · ")}</span>
+                                            )}
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                )}
+            </section>
+
             {/* Financial & Operational KPI Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 {/* GMV Total */}

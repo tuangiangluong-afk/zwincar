@@ -702,7 +702,8 @@ export function setVendorVehicleStatus(
 /**
  * Récupère les réservations réelles de ZwinCar associées au hub de l'agence.
  */
-export async function getVendorHubBookings(cityHub: string): Promise<BookingRecord[]> {
+export async function getVendorHubBookings(cityHub: string, agencyId?: string): Promise<BookingRecord[]> {
+    if (isDemoAgency(agencyId)) return [];
     const store = getBookingStore();
     const all = await store.list();
     const hubNormalized = cityHub.trim().toLowerCase();
@@ -739,17 +740,41 @@ export function setVendorAgencyStatus(agencyId: string, status: "active" | "susp
 /**
  * Récupère le numéro WhatsApp du gérant de l'agence affiliée au hub.
  */
-export function getVendorPhoneForHub(cityHub: string): string | null {
-    const hubNorm = cityHub.trim().toLowerCase();
-    for (const a of globalVendors.__zwincarAgencies!.values()) {
-        if (a.cityHub.toLowerCase() === hubNorm && a.status === "active") {
-            return a.managerPhone;
-        }
-    }
-    return null;
+const DEMO_AGENCY_IDS = new Set(["vnd-atlas-drive", "vnd-locapartoo-marrakech"]);
+
+/** Les comptes de démonstration (connexion publique « démo ») ne voient jamais de vrai dossier client. */
+export function isDemoAgency(agencyId: string | undefined): boolean {
+    return !!agencyId && DEMO_AGENCY_IDS.has(agencyId);
 }
 
-const DEMO_AGENCY_IDS = new Set(["vnd-atlas-drive", "vnd-locapartoo-marrakech"]);
+/** Un loueur connecté accède aux dossiers de son hub, sauf s'il s'agit du compte de démonstration public. */
+export function vendorTokenCanAccessBooking(vendorToken: string, pickupHub: string): boolean {
+    const vendor = getVendorFromToken(vendorToken);
+    if (!vendor || isDemoAgency(vendor.id)) return false;
+    const hub = pickupHub.toLowerCase();
+    const vendorHub = vendor.cityHub.toLowerCase();
+    return hub === vendorHub || hub.includes(vendorHub) || vendorHub.includes(hub);
+}
+
+/** Agences réelles et actives d'un hub (jamais les agences de démonstration). */
+export function getActiveVendorsForHub(cityHub: string): Array<Omit<VendorAgencyRecord, "passwordHash" | "salt">> {
+    const hubNorm = cityHub.trim().toLowerCase();
+    const out: Array<Omit<VendorAgencyRecord, "passwordHash" | "salt">> = [];
+    for (const a of globalVendors.__zwincarAgencies!.values()) {
+        if (a.status !== "active" || DEMO_AGENCY_IDS.has(a.id) || a.cityHub.toLowerCase() !== hubNorm) continue;
+        const { passwordHash: _p, salt: _s, ...safe } = a;
+        out.push(safe);
+    }
+    return out;
+}
+
+/**
+ * Numéro WhatsApp du gérant de l'agence réelle du hub. Les agences de démonstration sont exclues :
+ * leurs numéros sont fictifs et ne doivent jamais recevoir les coordonnées d'un client.
+ */
+export function getVendorPhoneForHub(cityHub: string): string | null {
+    return getActiveVendorsForHub(cityHub)[0]?.managerPhone ?? null;
+}
 
 /**
  * Récupère les emails des agences partenaires réelles actives pour un hub donné.

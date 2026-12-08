@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import Stripe from "stripe";
 import { cancellationPolicy, isCancellable } from "@/lib/booking-engine";
 import { VersionConflictError, getBookingStore } from "@/lib/booking-store";
+import { notifyVendorBookingUpdate } from "@/lib/vendor-notify";
 import { authorizeBooking, jsonError, readJson, unauthorized } from "@/lib/api-helpers";
 
 export const runtime = "nodejs";
@@ -43,6 +44,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ ref
 
     try {
         let saved = await store.save(updated, record.version);
+        // Le loueur a été prévenu au paiement : il doit savoir tout de suite qu'il ne faut plus se déplacer.
+        if (record.status === "confirmed") {
+            await notifyVendorBookingUpdate(saved, "cancelled").catch((e) => console.error("Cancel vendor notify error:", e));
+        }
         // Remboursement après l'enregistrement de l'annulation : un échec Stripe laisse une trace à traiter à la main, jamais un remboursement sans annulation.
         const refund = await refundDeposit(saved.ref, saved.stripeSessionId, policy.refundEur);
         if (refund) {

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { isValidIsoDate, isValidTime, modificationPolicy } from "@/lib/booking-engine";
 import { VersionConflictError, getBookingStore } from "@/lib/booking-store";
 import { findVehicle, toVehicleRate } from "@/lib/fleet";
+import { notifyVendorBookingUpdate } from "@/lib/vendor-notify";
 import { authorizeBooking, jsonError, readJson, unauthorized } from "@/lib/api-helpers";
 
 export const runtime = "nodejs";
@@ -69,6 +70,11 @@ export async function POST(request: Request, { params }: { params: Promise<{ ref
             returnTime,
             days: quote.days,
         },
+        // Nouvelles dates : les rappels avant/pendant la location repartent sur le nouveau calendrier.
+        lifecycleSent:
+            pickupDate !== record.rental.pickupDate || returnDate !== record.rental.returnDate
+                ? record.lifecycleSent.filter((key) => /:(h1_unpaid|j1_review|rebook_\w+)$/.test(key))
+                : record.lifecycleSent,
         pendingPayment:
             result.amountToPayNowEur > 0
                 ? { kind: "change" as const, amountEur: result.amountToPayNowEur, createdAt: now }
@@ -86,6 +92,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ ref
 
     try {
         const saved = await store.save(updated, record.version);
+        if (record.status === "confirmed") {
+            await notifyVendorBookingUpdate(saved, "modified").catch((e) => console.error("Modify vendor notify error:", e));
+        }
         return NextResponse.json(
             {
                 status: saved.status,

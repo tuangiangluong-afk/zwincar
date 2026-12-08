@@ -304,14 +304,26 @@ test("check-out : dommages supérieurs à la caution => reste à charge client",
     assert.equal(result.amountDueByClientEur, 100);
 });
 
-test("cycle de vie : J-7 / J-1 / J0 / J+1 / J+30, une seule fois", () => {
+test("cycle de vie : J-7, J-3 vol manquant, J-1, J0, retour, avis, relance segmentée, une seule fois", () => {
     const fixture = makeRecord();
     const plan = planLifecycleEmails({ ...fixture.rental, ref: fixture.ref });
-    assert.equal(plan.length, 5);
+    assert.deepEqual(plan.map((e) => e.type), ["j7_prepare", "j3_flight", "j1_pickup", "j0_checkin", "jr_return", "j1_review", "rebook_holiday"]);
     assert.equal(plan[0].sendAt, "2026-03-03T09:00:00.000Z");
-    assert.equal(plan[2].sendAt, "2026-03-10T08:00:00.000Z");
-    assert.equal(plan[3].sendAt, "2026-03-14T11:00:00.000Z");
-    assert.equal(plan[4].sendAt, "2026-04-12T10:00:00.000Z");
+    assert.equal(plan[3].sendAt, "2026-03-10T08:00:00.000Z");
+    assert.equal(plan[4].sendAt, "2026-03-13T08:00:00.000Z");
+    assert.equal(plan[5].sendAt, "2026-03-14T11:00:00.000Z");
+    // Vacancier : relance 60 jours avant les mêmes dates l'année suivante, pas J+30.
+    assert.equal(plan[6].sendAt, "2027-01-09T10:00:00.000Z");
+
+    // Numéro de vol déjà donné : pas de relance J-3.
+    const withFlight = planLifecycleEmails({ ...fixture.rental, ref: fixture.ref, hasFlightNumber: true });
+    assert.ok(!withFlight.some((e) => e.type === "j3_flight"));
+
+    // Déplacement pro (Casablanca, 2 jours, un mardi) : relance 3 semaines après le retour.
+    const business = planLifecycleEmails({ ...fixture.rental, ref: fixture.ref, pickupHub: "casablanca", returnDate: "2026-03-12", days: 2 });
+    const rebook = business.find((e) => e.type.startsWith("rebook"))!;
+    assert.equal(rebook.type, "rebook_business");
+    assert.equal(rebook.sendAt, "2026-04-02T10:00:00.000Z");
 
     const booking = makeRecord();
     assert.equal(dueLifecycleEmails(booking, new Date("2026-03-02T10:00:00Z")).length, 0);
@@ -322,8 +334,12 @@ test("cycle de vie : J-7 / J-1 / J0 / J+1 / J+30, une seule fois", () => {
     const alreadySent = dueLifecycleEmails(booking, new Date("2026-03-03T10:00:00Z"), ["ZW-12345A:j7_prepare"]);
     assert.equal(alreadySent.length, 0);
 
+    // Dossier non payé : jamais de « votre voiture vous attend ».
+    const unpaid = dueLifecycleEmails({ ...booking, status: "awaiting_payment" }, new Date("2026-03-10T09:00:00Z"));
+    assert.ok(!unpaid.some((e) => e.type === "j0_checkin"));
+
     const reviewPending = dueLifecycleEmails(
-        { ...booking, status: "completed" },
+        { ...booking, status: "completed", lifecycleSent: [] },
         new Date("2026-03-15T12:00:00Z")
     );
     assert.deepEqual(reviewPending.map((email) => email.type), ["j1_review"]);

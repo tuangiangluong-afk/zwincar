@@ -50,7 +50,10 @@ interface DeliveryItem {
     clientEmail?: string;
     flightNumber: string;
     flightEta: string;
+    date: string;
     time: string;
+    returnDate?: string;
+    returnTime?: string;
     location: string;
     carName: string;
     plate: string;
@@ -68,6 +71,7 @@ interface ReturnItem {
     clientName: string;
     clientPhone: string;
     clientEmail?: string;
+    date: string;
     time: string;
     location: string;
     carName: string;
@@ -76,6 +80,27 @@ interface ReturnItem {
     mileagePickup?: number;
     status: "pending_checkout" | "returned_ok";
     accessToken?: string;
+}
+
+type Scope = "today" | "tomorrow" | "week";
+
+function todayIso(offsetDays = 0): string {
+    // Date locale du Maroc (UTC+1), là où se font les remises de clés.
+    const d = new Date(Date.now() + 3_600_000 + offsetDays * 86_400_000);
+    return d.toISOString().slice(0, 10);
+}
+
+function inScope(date: string, scope: Scope): boolean {
+    if (scope === "today") return date <= todayIso();
+    if (scope === "tomorrow") return date === todayIso(1);
+    return date >= todayIso() && date <= todayIso(7);
+}
+
+function formatDay(date: string): string {
+    if (date === todayIso()) return "Aujourd'hui";
+    if (date === todayIso(1)) return "Demain";
+    if (date < todayIso()) return `En retard (${date.split("-").reverse().join("/")})`;
+    return new Date(`${date}T12:00:00Z`).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" });
 }
 
 export default function VendorDashboardPage() {
@@ -91,13 +116,16 @@ export default function VendorDashboardPage() {
     // Live Bookings lists
     const [departures, setDepartures] = useState<DeliveryItem[]>([]);
     const [returns, setReturns] = useState<ReturnItem[]>([]);
+    const [scope, setScope] = useState<Scope>("today");
+    const shownDepartures = departures.filter((d) => inScope(d.date, scope));
+    const shownReturns = returns.filter((r) => inScope(r.date, scope) || r.date < todayIso());
 
     // Check-in modal
     const [selectedDelivery, setSelectedDelivery] = useState<DeliveryItem | null>(null);
     const [checkinStep, setCheckinStep] = useState<number>(1);
-    const [checkinOdometer, setCheckinOdometer] = useState<string>("32400");
-    const [checkinDriverAge, setCheckinDriverAge] = useState<number>(29);
-    const [checkinLicenseDate, setCheckinLicenseDate] = useState<string>("2019-04-15");
+    const [checkinOdometer, setCheckinOdometer] = useState<string>("");
+    const [checkinDriverAge, setCheckinDriverAge] = useState<number>(0);
+    const [checkinLicenseDate, setCheckinLicenseDate] = useState<string>("");
     const [fuelLevelCheckin, setFuelLevelCheckin] = useState<string>("1/4");
     const [photosTaken, setPhotosTaken] = useState<Record<string, boolean>>({
         "Avant-Gauche": false,
@@ -109,7 +137,7 @@ export default function VendorDashboardPage() {
 
     // Check-out modal
     const [selectedReturn, setSelectedReturn] = useState<ReturnItem | null>(null);
-    const [checkoutOdometer, setCheckoutOdometer] = useState<string>("33150");
+    const [checkoutOdometer, setCheckoutOdometer] = useState<string>("");
     const [checkoutFuelLevel, setCheckoutFuelLevel] = useState<string>("1/4");
     const [checkoutDamageEur, setCheckoutDamageEur] = useState<string>("0");
     const [checkoutCleaningEur, setCheckoutCleaningEur] = useState<string>("0");
@@ -153,17 +181,22 @@ export default function VendorDashboardPage() {
                     const newReturns: ReturnItem[] = [];
 
                     for (const b of hubBookings) {
-                        if (b.status === "confirmed" || b.status === "awaiting_payment") {
+                        const meeting = b.rental.meetingPointDetail || `Aéroport ${String(b.rental.pickupHub).toUpperCase()} (sortie Arrivées)`;
+                        // Seuls les dossiers payés partent en livraison : un dossier en attente de paiement n'engage personne.
+                        if (b.status === "confirmed") {
                             newDepartures.push({
                                 id: b.ref,
                                 ref: b.ref,
                                 clientName: b.client.fullName,
                                 clientPhone: b.client.phone,
                                 clientEmail: b.client.email,
-                                flightNumber: b.client.flightNumber || "Non renseigné",
-                                flightEta: "Atterrissage confirmé",
+                                flightNumber: b.client.flightNumber || "",
+                                flightEta: "",
+                                date: b.rental.pickupDate,
                                 time: b.rental.pickupTime || "11:00",
-                                location: `Aéroport ${b.rental.pickupHub.toUpperCase()} (Sortie Arrivées)`,
+                                returnDate: b.rental.returnDate,
+                                returnTime: b.rental.returnTime,
+                                location: meeting,
                                 carName: b.rental.vehicleName,
                                 plate: "Affectation clé",
                                 cashToCollectMad: b.financials.balanceOnSiteMad,
@@ -171,7 +204,6 @@ export default function VendorDashboardPage() {
                                 hasZeroDepositPack: b.financials.hasZeroDeposit,
                                 fuelLevelStart: "1/4",
                                 status: "pending_checkin",
-                                accessToken: b.accessToken,
                             });
                         } else if (b.status === "checked_in") {
                             newReturns.push({
@@ -180,51 +212,40 @@ export default function VendorDashboardPage() {
                                 clientName: b.client.fullName,
                                 clientPhone: b.client.phone,
                                 clientEmail: b.client.email,
+                                date: b.rental.returnDate,
                                 time: b.rental.returnTime || "11:00",
-                                location: `Aéroport ${b.rental.pickupHub.toUpperCase()} (Dépose Express)`,
+                                location: meeting,
                                 carName: b.rental.vehicleName,
                                 plate: "Véhicule client",
                                 fuelLevelOriginal: b.checkin?.fuelLevel || "1/4",
-                                mileagePickup: b.checkin?.mileageKm || 32000,
+                                mileagePickup: b.checkin?.mileageKm,
                                 status: "pending_checkout",
-                                accessToken: b.accessToken,
                             });
                         }
                     }
-
-                    // Fallback to demo items if store has no bookings yet
-                    if (newDepartures.length === 0) {
+                    const byDateTime = (x: { date: string; time: string }, y: { date: string; time: string }) =>
+                        `${x.date}T${x.time}`.localeCompare(`${y.date}T${y.time}`);
+                    newDepartures.sort(byDateTime);
+                    newReturns.sort(byDateTime);
+                    // Dossiers fictifs uniquement pour le compte de démonstration, jamais pour un vrai loueur.
+                    if (bData.isDemo && newDepartures.length === 0) {
                         newDepartures.push({
                             id: "d1",
-                            ref: "ZW-84920",
-                            clientName: "Alexandre Martin",
-                            clientPhone: "+33612345678",
-                            flightNumber: "Ryanair FR4522",
-                            flightEta: "À l'heure (Atterrissage 14:15)",
+                            ref: "ZW-DEMO1",
+                            clientName: "Client de démonstration",
+                            clientPhone: "+33600000000",
+                            flightNumber: "FR4522",
+                            flightEta: "",
+                            date: todayIso(),
                             time: "14:30",
                             location: "Aéroport Menara (Terminal 1 Arrivées)",
                             carName: "Dacia Duster 4x4 Prestige",
-                            plate: "45821-B-26",
+                            plate: "DEMO",
                             cashToCollectMad: 1850,
                             cashToCollectEur: 168,
                             hasZeroDepositPack: true,
                             fuelLevelStart: "1/4",
                             status: "pending_checkin",
-                        });
-                    }
-                    if (newReturns.length === 0) {
-                        newReturns.push({
-                            id: "r1",
-                            ref: "ZW-71042",
-                            clientName: "Thomas Leroy",
-                            clientPhone: "+33698765432",
-                            time: "18:00",
-                            location: "Aéroport Menara (Dépose Express)",
-                            carName: "Renault Clio 5 Automatique",
-                            plate: "12903-A-26",
-                            fuelLevelOriginal: "1/4",
-                            mileagePickup: 25000,
-                            status: "pending_checkout",
                         });
                     }
 
@@ -331,6 +352,11 @@ export default function VendorDashboardPage() {
     // Submitting real Check-In
     const handleConfirmCheckin = async () => {
         if (!selectedDelivery) return;
+        // Pas de valeur par défaut : un contrat ne part qu'avec les vrais chiffres du véhicule et du conducteur.
+        if (!(Number(checkinOdometer) > 0) || checkinDriverAge < 21 || !checkinLicenseDate) {
+            showToast("error", "Renseignez le kilométrage, l'âge du conducteur (21 ans min.) et la date du permis.");
+            return;
+        }
         setIsSubmittingCheckin(true);
 
         const fuelMap: Record<string, string> = {
@@ -346,7 +372,7 @@ export default function VendorDashboardPage() {
             driverAge: checkinDriverAge,
             licenseIssuedAt: checkinLicenseDate,
             fuelLevel: fuelMap[fuelLevelCheckin] || "1/4",
-            mileageKm: Number(checkinOdometer) || 32000,
+            mileageKm: Number(checkinOdometer),
             photos: 4,
             contractSigned: true,
             balanceCollected: true,
@@ -369,12 +395,13 @@ export default function VendorDashboardPage() {
                     clientName: selectedDelivery.clientName,
                     clientPhone: selectedDelivery.clientPhone,
                     clientEmail: selectedDelivery.clientEmail,
-                    time: "18:00",
+                    date: selectedDelivery.returnDate || todayIso(),
+                    time: selectedDelivery.returnTime || "11:00",
                     location: selectedDelivery.location,
                     carName: selectedDelivery.carName,
                     plate: selectedDelivery.plate,
                     fuelLevelOriginal: fuelLevelCheckin,
-                    mileagePickup: Number(checkinOdometer) || 32000,
+                    mileagePickup: Number(checkinOdometer),
                     status: "pending_checkout",
                     accessToken: selectedDelivery.accessToken,
                 };
@@ -396,6 +423,10 @@ export default function VendorDashboardPage() {
     // Submitting real Check-out
     const handleConfirmCheckout = async () => {
         if (!selectedReturn) return;
+        if (!(Number(checkoutOdometer) > 0)) {
+            showToast("error", "Renseignez le kilométrage au retour.");
+            return;
+        }
         setIsSubmittingCheckout(true);
 
         const fuelMap: Record<string, string> = {
@@ -409,7 +440,7 @@ export default function VendorDashboardPage() {
             token: selectedReturn.accessToken,
             email: selectedReturn.clientEmail,
             fuelOnReturn: fuelMap[checkoutFuelLevel] || "1/4",
-            mileageOnReturn: Number(checkoutOdometer) || 33500,
+            mileageOnReturn: Number(checkoutOdometer),
             damageEur: Number(checkoutDamageEur) || 0,
             cleaningEur: Number(checkoutCleaningEur) || 0,
             lateMinutes: Number(checkoutLateMinutes) || 0,
@@ -512,7 +543,7 @@ export default function VendorDashboardPage() {
                         }`}
                     >
                         <Clock size={15} />
-                        <span>Aujourd'hui ({departures.length + returns.length})</span>
+                        <span>Planning ({departures.filter((d) => inScope(d.date, "today")).length + returns.filter((r) => inScope(r.date, "today") || r.date < todayIso()).length})</span>
                     </button>
 
                     <button
@@ -561,27 +592,45 @@ export default function VendorDashboardPage() {
                 {/* 1. VUE AUJOURD'HUI */}
                 {activeTab === "today" && (
                     <div className="space-y-6">
+                        <div className="grid grid-cols-3 gap-2">
+                            {([
+                                ["today", "Aujourd'hui"],
+                                ["tomorrow", "Demain"],
+                                ["week", "7 jours"],
+                            ] as const).map(([key, label]) => (
+                                <button
+                                    key={key}
+                                    type="button"
+                                    onClick={() => setScope(key)}
+                                    className={`h-10 rounded-2xl text-xs font-bold border transition cursor-pointer ${
+                                        scope === key ? "bg-slate-900 text-white border-slate-900" : "bg-white text-slate-700 border-[#E7DFD5]"
+                                    }`}
+                                >
+                                    {label} ({departures.filter((d) => inScope(d.date, key)).length})
+                                </button>
+                            ))}
+                        </div>
                         {/* SECTION DÉPARTS / LIVRAISONS */}
                         <div>
                             <div className="flex items-center justify-between mb-3">
                                 <div className="flex items-center gap-2">
                                     <span className="w-3 h-3 rounded-full bg-red-500"></span>
                                     <h2 className="text-sm font-black uppercase tracking-wider text-slate-900">
-                                        Livraisons du Jour ({departures.length})
+                                        Livraisons ({shownDepartures.length})
                                     </h2>
                                 </div>
                                 <span className="text-[11px] text-slate-500 font-medium">
-                                    Dossiers confirmés • Prêts pour remise des clés
+                                    Dossiers payés uniquement • triés par heure
                                 </span>
                             </div>
 
-                            {departures.length === 0 ? (
+                            {shownDepartures.length === 0 ? (
                                 <div className="rounded-3xl bg-white border border-[#E7DFD5] p-8 text-center text-slate-500 text-xs">
-                                    Aucune livraison en attente pour le moment dans le hub {profile.cityHub.toUpperCase()}.
+                                    Aucune livraison sur cette période dans le hub {profile.cityHub.toUpperCase()}.
                                 </div>
                             ) : (
                                 <div className="space-y-3.5">
-                                    {departures.map((item) => (
+                                    {shownDepartures.map((item) => (
                                         <div
                                             key={item.id}
                                             className="rounded-3xl bg-white border border-[#E7DFD5] p-5 shadow-xs relative overflow-hidden"
@@ -591,13 +640,24 @@ export default function VendorDashboardPage() {
                                                     <span className="text-base font-black text-slate-900">
                                                         {item.time}
                                                     </span>
-                                                    <div className="text-xs font-mono px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-bold flex items-center gap-1">
-                                                        <Plane size={12} />
-                                                        <span>{item.flightNumber}</span>
-                                                    </div>
+                                                    {item.flightNumber ? (
+                                                        <a
+                                                            href={`https://www.flightradar24.com/data/flights/${item.flightNumber.toLowerCase()}`}
+                                                            target="_blank"
+                                                            rel="noopener noreferrer"
+                                                            className="text-xs font-mono px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-bold flex items-center gap-1"
+                                                        >
+                                                            <Plane size={12} />
+                                                            <span>{item.flightNumber}</span>
+                                                        </a>
+                                                    ) : (
+                                                        <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-red-50 text-red-700">
+                                                            Vol non communiqué
+                                                        </span>
+                                                    )}
                                                 </div>
-                                                <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">
-                                                    {item.flightEta}
+                                                <span className="text-[11px] font-semibold text-slate-700 bg-slate-100 px-2.5 py-0.5 rounded-full">
+                                                    {formatDay(item.date)}
                                                 </span>
                                             </div>
 
@@ -686,7 +746,7 @@ export default function VendorDashboardPage() {
                                 <div className="flex items-center gap-2">
                                     <span className="w-3 h-3 rounded-full bg-emerald-500"></span>
                                     <h2 className="text-sm font-black uppercase tracking-wider text-slate-900">
-                                        Retours du Jour ({returns.length})
+                                        Retours ({shownReturns.length})
                                     </h2>
                                 </div>
                                 <span className="text-[11px] text-slate-500 font-medium">
@@ -694,13 +754,13 @@ export default function VendorDashboardPage() {
                                 </span>
                             </div>
 
-                            {returns.length === 0 ? (
+                            {shownReturns.length === 0 ? (
                                 <div className="rounded-3xl bg-white border border-[#E7DFD5] p-8 text-center text-slate-500 text-xs">
-                                    Aucun retour programmé aujourd'hui.
+                                    Aucun retour sur cette période.
                                 </div>
                             ) : (
                                 <div className="space-y-3">
-                                    {returns.map((item) => (
+                                    {shownReturns.map((item) => (
                                         <div
                                             key={item.id}
                                             className="rounded-3xl bg-white border border-[#E7DFD5] p-5 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
@@ -709,6 +769,9 @@ export default function VendorDashboardPage() {
                                                 <div className="flex items-center gap-2">
                                                     <span className="text-base font-black text-slate-900">
                                                         {item.time}
+                                                    </span>
+                                                    <span className="text-[11px] font-semibold text-slate-700 bg-slate-100 px-2 py-0.5 rounded-full">
+                                                        {formatDay(item.date)}
                                                     </span>
                                                     <span className="text-xs font-bold text-slate-700">
                                                         {item.clientName}

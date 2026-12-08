@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import type { BookingRecord } from "./booking-engine";
-import { getVendorFromToken } from "./vendor-store";
+import { vendorTokenCanAccessBooking } from "./vendor-store";
 
 /** IP cliente fiable derrière un proxy (Vercel/Cloudflare). */
 export function getClientIp(request: Request): string {
@@ -41,15 +41,8 @@ export function authorizeBooking(
     const email = credentials.email?.trim().toLowerCase();
     if (email && email === record.client.email.toLowerCase()) return true;
 
-    if (credentials.vendorToken) {
-        const vendor = getVendorFromToken(credentials.vendorToken);
-        if (vendor) {
-            const hub = record.rental.pickupHub.toLowerCase();
-            const vendorHub = vendor.cityHub.toLowerCase();
-            if (hub === vendorHub || hub.includes(vendorHub) || vendorHub.includes(hub)) {
-                return true;
-            }
-        }
+    if (credentials.vendorToken && vendorTokenCanAccessBooking(credentials.vendorToken, record.rental.pickupHub)) {
+        return true;
     }
 
     return false;
