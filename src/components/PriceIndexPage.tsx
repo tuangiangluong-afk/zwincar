@@ -28,7 +28,7 @@ export default function PriceIndexPage({ locale }: { locale: L }) {
         ? [
               { q: "Combien coûte une location de voiture au Maroc ?", a: `Chez ZwinCar, à partir de ${cats[0].fromEur} € par jour pour une citadine (${cats[0].cheapest}) en saison standard. Une semaine coûte ${week.totalEur} € avec la remise de 10 % dès 7 jours.` },
               { q: "Quand louer une voiture au Maroc au meilleur prix ?", a: `En ${monthList(cheapest.months)} : les prix sont ${Math.round((1 - cheapest.multiplier) * 100)} % sous la saison standard. Les plus chers sont ${monthList(priciest.months)} (+${Math.round((priciest.multiplier - 1) * 100)} %).` },
-              { q: "Faut-il payer une caution ?", a: `0 € avec l'option Franchise Zéro (8 €/jour), sinon ${DEFAULT_STANDARD_DEPOSIT_EUR} € en espèces ou carte de débit, rendus au retour. On paie ${acompte} % en ligne et le reste à la remise des clés.` },
+              { q: "Faut-il payer une caution ?", a: `0 € avec l'option Franchise Zéro (10 €/jour), sinon ${DEFAULT_STANDARD_DEPOSIT_EUR} € en espèces ou carte de débit, rendus au retour. On paie ${acompte} % en ligne et le reste à la remise des clés.` },
           ]
         : [
               { q: "How much does it cost to rent a car in Morocco?", a: `With ZwinCar, from €${cats[0].fromEur} per day for a city car (${cats[0].cheapest}) in standard season. A week costs €${week.totalEur} with the 10% discount from 7 days.` },

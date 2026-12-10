@@ -116,11 +116,11 @@ test("devis de base : 3 jours, acompte 20 %, caution 300 €", () => {
 
 test("Franchise Zéro : caution à 0 € et option facturée par jour", () => {
     const q = quote({ upsells: ["franchise-zero"] });
-    assert.equal(q.extrasEur, 24);
-    assert.equal(q.totalEur, 114);
+    assert.equal(q.extrasEur, 30);
+    assert.equal(q.totalEur, 120);
     assert.equal(q.depositEur, 0);
-    assert.equal(q.acompteEur, 23);
-    assert.equal(q.balanceEur, 91);
+    assert.equal(q.acompteEur, 24);
+    assert.equal(q.balanceEur, 96);
 });
 
 test("remise longue durée cumulée avec la saison", () => {

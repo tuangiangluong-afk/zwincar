@@ -20,7 +20,7 @@
     "checkedAt": "2026-12-07"
   },
   {
-    "text": "option Franchise Zéro : 8 €/jour (90 MAD/jour)",
+    "text": "option Franchise Zéro : 10 €/jour (110 MAD/jour)",
     "source": "zwincar/src/lib/booking-engine.ts (moteur de réservation, source de vérité des prix et règles)",
     "checkedAt": "2026-12-07"
   },

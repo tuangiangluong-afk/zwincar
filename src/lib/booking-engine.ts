@@ -70,7 +70,7 @@ export interface UpsellDefinition {
 }
 
 export const UPSELLS: UpsellDefinition[] = [
-    { id: "franchise-zero", label: "Franchise Zéro (Zéro Caution)", priceEur: 8, priceMad: 90, type: "per_day" },
+    { id: "franchise-zero", label: "Franchise Zéro (Zéro Caution)", priceEur: 10, priceMad: 110, type: "per_day" },
     { id: "esim-maroc", label: "eSIM Maroc 20 Go 5G", priceEur: 19, priceMad: 210, type: "fixed" },
     { id: "badge-jawaz", label: "Pass Télépéage Jawaz", priceEur: 7, priceMad: 75, type: "fixed" },
     { id: "siege-bebe", label: "Siège Enfant / Rehausseur ISOFIX", priceEur: 4, priceMad: 45, type: "per_day" },

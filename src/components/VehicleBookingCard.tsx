@@ -161,8 +161,8 @@ export default function VehicleBookingCard({
     const nonFranchiseUpsellsTotalMad = UPSELL_OPTIONS
         .filter((u) => nonFranchiseUpsells.includes(u.id))
         .reduce((acc, u) => acc + (u.type === "per_day" ? u.priceMad * days : u.priceMad), 0);
-    const franchiseZeroPriceEur = days * 8;
-    const franchiseZeroPriceMad = days * 90;
+    const franchiseZeroPriceEur = days * 10;
+    const franchiseZeroPriceMad = days * 110;
 
     const whatsappHref = `https://wa.me/212720794046?text=${encodeURIComponent(
                         activeLocale === "en"
@@ -401,7 +401,7 @@ return (
                                     {t.bookingWidget.serenityDeposit}
                                 </div>
                                 <div className="text-[10px] text-slate-600 mt-0.5 leading-tight font-medium">
-                                    +{currency === "EUR" ? "8 €" : "90 MAD"}/j • {t.bookingWidget.serenityZeroBlock}
+                                    +{currency === "EUR" ? "10 €" : "110 MAD"}/j • {t.bookingWidget.serenityZeroBlock}
                                 </div>
                             </button>
                         </div>
@@ -456,7 +456,7 @@ return (
                     <>
                         {hasFranchiseZero && (
                             <div className="flex items-baseline justify-between gap-3 text-slate-700 font-medium">
-                                <span className="min-w-0 pr-1">{t.bookingWidget.serenityLabel} ({t.bookingWidget.serenityDeposit} • 8 €/j)</span>
+                                <span className="min-w-0 pr-1">{t.bookingWidget.serenityLabel} ({t.bookingWidget.serenityDeposit} • 10 €/j)</span>
                                 <span className="font-semibold text-[#C9572C] font-mono whitespace-nowrap shrink-0">
                                     +{currency === "EUR" ? `${franchiseZeroPriceEur} €` : `${franchiseZeroPriceMad} MAD`}
                                 </span>
