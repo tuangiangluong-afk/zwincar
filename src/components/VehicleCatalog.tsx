@@ -124,14 +124,20 @@ export default function VehicleCatalog({
 
     const [pickupDate, setPickupDate] = useState(defaultPickupObj.toISOString().split("T")[0]);
     const [returnDate, setReturnDate] = useState(defaultReturnObj.toISOString().split("T")[0]);
+    const [pickupTime, setPickupTime] = useState("11:00");
+    const [returnTime, setReturnTime] = useState("11:00");
 
     useEffect(() => {
         if (typeof window !== "undefined") {
             const params = new URLSearchParams(window.location.search);
             const p = params.get("pickupDate");
             const r = params.get("returnDate");
+            const pt = params.get("pickupTime");
+            const rt = params.get("returnTime");
             if (p) setPickupDate(p);
             if (r) setReturnDate(r);
+            if (pt && /^([01]\d|2[0-3]):[0-5]\d$/.test(pt)) setPickupTime(pt);
+            if (rt && /^([01]\d|2[0-3]):[0-5]\d$/.test(rt)) setReturnTime(rt);
         }
     }, []);
 
@@ -483,6 +489,8 @@ export default function VehicleCatalog({
                     pickupHubSlug={currentHub.slug}
                     pickupDate={pickupDate}
                     returnDate={returnDate}
+                    pickupTime={pickupTime}
+                    returnTime={returnTime}
                     days={days}
                     selectedUpsells={selectedUpsells}
                     vendorUpsellsEur={vendorUpsellsEur}

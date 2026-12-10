@@ -105,22 +105,22 @@ export async function POST(request: NextRequest) {
         fr: {
             change: `Complément modification — ${record.rental.vehicleName}`,
             deposit: `Acompte réservation — ${record.rental.vehicleName}`,
-            desc: `${record.ref} · ${record.rental.hubName} du ${record.rental.pickupDate} au ${record.rental.returnDate} (${record.quote.days} j).`,
+            desc: `${record.ref} · ${record.rental.hubName} du ${record.rental.pickupDate} (${record.rental.pickupTime}) au ${record.rental.returnDate} (${record.rental.returnTime}) — ${record.quote.days} j.`,
         },
         en: {
             change: `Modification balance — ${record.rental.vehicleName}`,
             deposit: `Booking deposit — ${record.rental.vehicleName}`,
-            desc: `${record.ref} · ${record.rental.hubName} from ${record.rental.pickupDate} to ${record.rental.returnDate} (${record.quote.days} days).`,
+            desc: `${record.ref} · ${record.rental.hubName} from ${record.rental.pickupDate} (${record.rental.pickupTime}) to ${record.rental.returnDate} (${record.rental.returnTime}) — ${record.quote.days} days.`,
         },
         es: {
             change: `Suplemento de modificación — ${record.rental.vehicleName}`,
             deposit: `Señal de reserva — ${record.rental.vehicleName}`,
-            desc: `${record.ref} · ${record.rental.hubName} del ${record.rental.pickupDate} al ${record.rental.returnDate} (${record.quote.days} días).`,
+            desc: `${record.ref} · ${record.rental.hubName} del ${record.rental.pickupDate} (${record.rental.pickupTime}) al ${record.rental.returnDate} (${record.rental.returnTime}) — ${record.quote.days} días.`,
         },
         nl: {
             change: `Wijzigingssaldo — ${record.rental.vehicleName}`,
             deposit: `Aanbetaling reservering — ${record.rental.vehicleName}`,
-            desc: `${record.ref} · ${record.rental.hubName} van ${record.rental.pickupDate} tot ${record.rental.returnDate} (${record.quote.days} dagen).`,
+            desc: `${record.ref} · ${record.rental.hubName} van ${record.rental.pickupDate} (${record.rental.pickupTime}) tot ${record.rental.returnDate} (${record.rental.returnTime}) — ${record.quote.days} dagen.`,
         },
     }[locale];
 

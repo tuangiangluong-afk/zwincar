@@ -14,7 +14,7 @@ const EMAIL_I18N: Record<
         lead: (car: string, hub: string, code: string) => string;
         vehicle: string;
         dates: string;
-        datesVal: (p: string, r: string, d: number) => string;
+        datesVal: (p: string, r: string, d: number, pt?: string, rt?: string) => string;
         pickup: string;
         meetingPoint: string;
         defaultMeeting: string;
@@ -39,7 +39,7 @@ const EMAIL_I18N: Record<
             `Votre réservation pour le véhicule <strong>${car}</strong> à <strong>${hub} (${code})</strong> est définitivement validée. Vous recevez le modèle réservé (ou un équivalent de même catégorie, sinon surclassement offert).`,
         vehicle: "Véhicule :",
         dates: "Dates :",
-        datesVal: (p, r, d) => `Du ${p} au ${r} (${d} jours)`,
+        datesVal: (p, r, d, pt, rt) => `Du ${p}${pt ? ` (${pt})` : ""} au ${r}${rt ? ` (${rt})` : ""} (${d} jours)`,
         pickup: "Prise en charge :",
         meetingPoint: "Point de rendez-vous :",
         defaultMeeting: "Terminal Arrivées — consultez votre bon de réservation pour le point de rendez-vous exact",
@@ -64,7 +64,7 @@ const EMAIL_I18N: Record<
             `Your booking for <strong>${car}</strong> at <strong>${hub} (${code})</strong> is confirmed. You get the booked model (or a same-category equivalent, otherwise a free upgrade).`,
         vehicle: "Vehicle:",
         dates: "Dates:",
-        datesVal: (p, r, d) => `From ${p} to ${r} (${d} days)`,
+        datesVal: (p, r, d, pt, rt) => `From ${p}${pt ? ` (${pt})` : ""} to ${r}${rt ? ` (${rt})` : ""} (${d} days)`,
         pickup: "Pick-up location:",
         meetingPoint: "Meeting point:",
         defaultMeeting: "Terminal Arrivals — check your booking voucher for the exact meeting point",
@@ -89,7 +89,7 @@ const EMAIL_I18N: Record<
             `Su reserva para el vehículo <strong>${car}</strong> en <strong>${hub} (${code})</strong> está confirmada. Recibirá el modelo reservado (o un equivalente de la misma categoría, si no una mejora gratis).`,
         vehicle: "Vehículo:",
         dates: "Fechas:",
-        datesVal: (p, r, d) => `Del ${p} al ${r} (${d} días)`,
+        datesVal: (p, r, d, pt, rt) => `Del ${p}${pt ? ` (${pt})` : ""} al ${r}${rt ? ` (${rt})` : ""} (${d} días)`,
         pickup: "Lugar de recogida:",
         meetingPoint: "Punto de encuentro:",
         defaultMeeting: "Terminal Llegadas — consulte su voucher para el punto de encuentro exacto",
@@ -114,7 +114,7 @@ const EMAIL_I18N: Record<
             `Uw reservering voor het voertuig <strong>${car}</strong> in <strong>${hub} (${code})</strong> is bevestigd. U krijgt het geboekte model (of gelijkwaardig in dezelfde categorie, anders een gratis upgrade).`,
         vehicle: "Voertuig:",
         dates: "Data:",
-        datesVal: (p, r, d) => `Van ${p} tot ${r} (${d} dagen)`,
+        datesVal: (p, r, d, pt, rt) => `Van ${p}${pt ? ` (${pt})` : ""} tot ${r}${rt ? ` (${rt})` : ""} (${d} dagen)`,
         pickup: "Ophaallocatie:",
         meetingPoint: "Ontmoetingspunt:",
         defaultMeeting: "Terminal Aankomsthal — raadpleeg uw voucher voor het exacte ontmoetingspunt",
@@ -174,7 +174,9 @@ export async function POST(request: NextRequest) {
         const airportCode = record.rental.airportCode;
         const meetingPointDetail = record.rental.meetingPointDetail;
         const pickupDate = record.rental.pickupDate;
+        const pickupTime = record.rental.pickupTime;
         const returnDate = record.rental.returnDate;
+        const returnTime = record.rental.returnTime;
         const days = record.rental.days;
         const depositAcompteEur = record.paidEur > 0 ? record.paidEur : record.quote.acompteEur;
         const balanceOnSiteEur = record.quote.balanceEur;
@@ -229,7 +231,7 @@ export async function POST(request: NextRequest) {
                         
                         <div class="recap-box">
                             <div class="row"><span><strong>${t.vehicle}</strong></span><span>${localizedCar}</span></div>
-                            <div class="row"><span><strong>${t.dates}</strong></span><span>${t.datesVal(pickupDate || "", returnDate || "", days || 1)}</span></div>
+                            <div class="row"><span><strong>${t.dates}</strong></span><span>${t.datesVal(pickupDate || "", returnDate || "", days || 1, pickupTime, returnTime)}</span></div>
                             <div class="row"><span><strong>${t.pickup}</strong></span><span>${hubName} (${airportCode})</span></div>
                             <div class="row"><span><strong>${t.meetingPoint}</strong></span><span>${localizedMeeting}</span></div>
                             <div class="row" style="border-top: 1px solid #ECE5D9; padding-top: 8px; margin-top: 8px;">

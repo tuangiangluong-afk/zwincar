@@ -611,7 +611,9 @@ export default function BookingVoucherPage() {
                                         <div className="font-bold text-slate-900">
                                             {rental.hubName} — {rental.airportCode}
                                         </div>
-                                        <div className="text-slate-500">{rental.pickupDate}</div>
+                                        <div className="text-slate-500">
+                                            {rental.pickupDate} {rental.pickupTime ? `• ${rental.pickupTime}` : ""}
+                                        </div>
                                     </div>
 
                                     <div className="p-3 rounded-xl bg-[#FAF7F2] border border-[#E7DFD5] space-y-1">
@@ -621,7 +623,9 @@ export default function BookingVoucherPage() {
                                         <div className="font-bold text-slate-900">
                                             {rental.hubName} — {rental.airportCode}
                                         </div>
-                                        <div className="text-slate-500">{rental.returnDate}</div>
+                                        <div className="text-slate-500">
+                                            {rental.returnDate} {rental.returnTime ? `• ${rental.returnTime}` : ""}
+                                        </div>
                                     </div>
                                 </div>
 

@@ -76,7 +76,17 @@ export function BookingCheckoutModal({
     const [email, setEmail] = useState("");
     const [flightNumber, setFlightNumber] = useState("");
     const [notes, setNotes] = useState("");
+    const [pickupTimeState, setPickupTimeState] = useState(pickupTime);
+    const [returnTimeState, setReturnTimeState] = useState(returnTime);
     const [isSubmitting, setIsSubmitting] = useState(false);
+
+    useEffect(() => {
+        setPickupTimeState(pickupTime);
+    }, [pickupTime]);
+
+    useEffect(() => {
+        setReturnTimeState(returnTime);
+    }, [returnTime]);
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
     const [reviews, setReviews] = useState<ReviewSummary | null>(null);
 
@@ -140,9 +150,9 @@ export function BookingCheckoutModal({
                     pickupHub: currentHub.slug,
                     returnHub: currentHub.slug,
                     pickupDate,
-                    pickupTime,
+                    pickupTime: pickupTimeState,
                     returnDate,
-                    returnTime,
+                    returnTime: returnTimeState,
                     upsells: selectedUpsells,
                     currency,
                     locale,
@@ -369,9 +379,39 @@ export function BookingCheckoutModal({
                                         </span>
                                     </div>
                                 </div>
-                                <div className="flex items-center justify-between text-[11px] text-slate-600 font-medium">
-                                    <span>{t.checkoutModal.fromDate} <strong>{pickupDate}</strong></span>
-                                    <span>{t.checkoutModal.toDate} <strong>{returnDate}</strong></span>
+                                <div className="grid grid-cols-2 gap-2 text-[11px] text-slate-600 font-medium">
+                                    <div>
+                                        <span>{t.checkoutModal.fromDate} <strong>{pickupDate}</strong></span>
+                                        <select
+                                            value={pickupTimeState}
+                                            onChange={(e) => setPickupTimeState(e.target.value)}
+                                            aria-label="Pickup time"
+                                            className="ml-1.5 bg-white border border-slate-200 rounded-md px-1.5 py-0.5 text-[11px] font-mono font-bold text-slate-800 cursor-pointer"
+                                        >
+                                            {Array.from({ length: 48 }, (_, i) => {
+                                                const h = String(Math.floor(i / 2)).padStart(2, "0");
+                                                const m = i % 2 === 0 ? "00" : "30";
+                                                const v = `${h}:${m}`;
+                                                return <option key={v} value={v}>{v}</option>;
+                                            })}
+                                        </select>
+                                    </div>
+                                    <div className="text-right">
+                                        <span>{t.checkoutModal.toDate} <strong>{returnDate}</strong></span>
+                                        <select
+                                            value={returnTimeState}
+                                            onChange={(e) => setReturnTimeState(e.target.value)}
+                                            aria-label="Return time"
+                                            className="ml-1.5 bg-white border border-slate-200 rounded-md px-1.5 py-0.5 text-[11px] font-mono font-bold text-slate-800 cursor-pointer"
+                                        >
+                                            {Array.from({ length: 48 }, (_, i) => {
+                                                const h = String(Math.floor(i / 2)).padStart(2, "0");
+                                                const m = i % 2 === 0 ? "00" : "30";
+                                                const v = `${h}:${m}`;
+                                                return <option key={v} value={v}>{v}</option>;
+                                            })}
+                                        </select>
+                                    </div>
                                 </div>
                             </div>
 
