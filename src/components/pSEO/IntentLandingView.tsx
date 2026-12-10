@@ -18,7 +18,7 @@ import {
     Check,
 } from "lucide-react";
 import { CityHub, VehicleModel, MOROCCAN_HUBS, VEHICLE_FLEET, getLocalizedAirportName } from "@/lib/morocco-data";
-import { PurchaseIntent, PURCHASE_INTENTS } from "@/lib/intent-data";
+import { PurchaseIntent, PURCHASE_INTENTS, fillIntentText, intentCopyForHub, isPartnerOnlyHub, NATIONAL_NO_DEPOSIT_PATHS } from "@/lib/intent-data";
 import { PointOfService, getPosForHub } from "@/lib/pos-data";
 import { Locale, getTranslation } from "@/lib/i18n";
 import { BookingCheckoutModal } from "@/components/BookingCheckoutModal";
@@ -60,8 +60,17 @@ export default function IntentLandingView({ hub, intent, locale }: IntentLanding
         setIsCheckoutOpen(true);
     };
 
-    const formatText = (text: string) => {
-        return text.replace(/\{hub\}/g, hub.name);
+    // Villes en affiliation : texte honnête (la caution dépend du partenaire), pas nos garanties.
+    const copy = intentCopyForHub(intent, hub.slug);
+    const isPartnerNoDeposit = intent.id === "sans-caution" && isPartnerOnlyHub(hub.slug);
+
+    const formatText = (text: string) => fillIntentText(text, hub.name, locale);
+
+    const nationalNoDepositLabel: Record<Locale, string> = {
+        fr: "Location voiture Maroc sans caution : le guide complet",
+        en: "Car rental in Morocco without deposit: the full guide",
+        es: "Alquiler de coche en Marruecos sin fianza: la guía completa",
+        nl: "Auto huren in Marokko zonder borg: de complete gids",
     };
 
     const getLocalizedHubUrl = (targetHubSlug: string) => {
@@ -108,12 +117,20 @@ export default function IntentLandingView({ hub, intent, locale }: IntentLanding
                         </div>
 
                         <h1 className="text-3xl md:text-5xl font-black text-slate-900 tracking-tight leading-tight mb-4">
-                            {formatText(intent.headline[locale])}
+                            {formatText(copy.headline[locale])}
                         </h1>
 
                         <p className="text-base md:text-lg text-slate-600 leading-relaxed mb-6">
-                            {formatText(intent.intro[locale])}
+                            {formatText(copy.intro[locale])}
                         </p>
+
+                        {intent.id === "sans-caution" && (
+                            <p className="mb-6 text-sm">
+                                <Link href={NATIONAL_NO_DEPOSIT_PATHS[locale]} className="font-semibold text-[#C9572C] underline underline-offset-2">
+                                    {nationalNoDepositLabel[locale]}
+                                </Link>
+                            </p>
+                        )}
 
                         <div className="flex flex-wrap items-center gap-2.5 text-xs font-semibold text-slate-700">
                             <div className="flex items-center gap-1.5 bg-white border border-[#E7DFD5] px-3.5 py-1.5 rounded-xl shadow-2xs">
@@ -264,6 +281,7 @@ export default function IntentLandingView({ hub, intent, locale }: IntentLanding
             </section>
 
             {/* Deep Forensic Analysis & Information Gain (Anti-Doorway) */}
+            {!isPartnerNoDeposit && (
             <section className="py-12 bg-white border-y border-[#E7DFD5]">
                 <div className="container mx-auto px-4 max-w-6xl">
                     <div className="max-w-3xl mb-8">
@@ -306,6 +324,7 @@ export default function IntentLandingView({ hub, intent, locale }: IntentLanding
                     </div>
                 </div>
             </section>
+            )}
 
             {/* Local Physical Points of Service (POS) & Meeting Points */}
             <section className="py-12">
@@ -367,7 +386,7 @@ export default function IntentLandingView({ hub, intent, locale }: IntentLanding
                     </div>
 
                     <div className="space-y-4">
-                        {intent.faqs.map((faq, idx) => (
+                        {copy.faqs.map((faq, idx) => (
                             <div key={idx} className="p-5 rounded-2xl bg-[#FAF7F2] border border-[#E7DFD5] space-y-2">
                                 <h3 className="font-bold text-slate-900 text-sm sm:text-base">
                                     {formatText(faq.q[locale])}

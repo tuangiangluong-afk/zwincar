@@ -6,6 +6,7 @@ import Logo from "@/components/Logo";
 import { MOROCCAN_HUBS, VEHICLE_FLEET, SOCIAL_LINKS } from "@/lib/morocco-data";
 import { ShieldCheck, MessageCircle, Facebook, Instagram, Youtube } from "lucide-react";
 import { Locale } from "@/lib/i18n";
+import { NATIONAL_NO_DEPOSIT_PATHS } from "@/lib/intent-data";
 
 interface FooterProps {
     config?: any;
@@ -32,7 +33,7 @@ export default function Footer({ config, locale: propLocale }: FooterProps = {})
             vehiclesTitle: "Véhicules Recommandés",
             transparencyTitle: "Transparence & Guides",
             guidesLink: "Guides & Conseils Routiers",
-            zeroCautionLink: "Option 0€ Caution",
+            zeroCautionLink: "Location voiture Maroc sans caution",
             vendorSpace: "Espace Loueur Partenaire",
             vendorJoin: "Rejoindre le Réseau ZwinCar",
             terms: "Conditions Générales",
@@ -50,7 +51,7 @@ export default function Footer({ config, locale: propLocale }: FooterProps = {})
             vehiclesTitle: "Recommended Fleet",
             transparencyTitle: "Transparency & Guides",
             guidesLink: "Morocco Driving Guides & Tips",
-            zeroCautionLink: "€0 Deposit Option",
+            zeroCautionLink: "Car rental Morocco without deposit",
             vendorSpace: "Partner Fleet Portal",
             vendorJoin: "Join the ZwinCar Network",
             terms: "Terms & Conditions",
@@ -68,7 +69,7 @@ export default function Footer({ config, locale: propLocale }: FooterProps = {})
             vehiclesTitle: "Vehículos Recomendados",
             transparencyTitle: "Transparencia y Guías",
             guidesLink: "Guías y Consejos de Conducción",
-            zeroCautionLink: "Opción 0€ Fianza",
+            zeroCautionLink: "Alquiler coche Marruecos sin fianza",
             vendorSpace: "Portal de Socios Locales",
             vendorJoin: "Unirse a la Red ZwinCar",
             terms: "Términos y Condiciones",
@@ -86,7 +87,7 @@ export default function Footer({ config, locale: propLocale }: FooterProps = {})
             vehiclesTitle: "Aanbevolen Voertuigen",
             transparencyTitle: "Transparantie & Gidsen",
             guidesLink: "Reisgidsen & Verkeersadvies",
-            zeroCautionLink: "Optie €0 Borg",
+            zeroCautionLink: "Auto huren Marokko zonder borg",
             vendorSpace: "Partner Verhuurportaal",
             vendorJoin: "Word Partner van ZwinCar",
             terms: "Algemene Voorwaarden",
@@ -244,7 +245,7 @@ export default function Footer({ config, locale: propLocale }: FooterProps = {})
                             </li>
                             <li>
                                 <Link
-                                    href={activeLocale === "fr" ? "/#zero-caution" : `/${activeLocale}#zero-caution`}
+                                    href={NATIONAL_NO_DEPOSIT_PATHS[activeLocale]}
                                     className="hover:text-white transition"
                                 >
                                     {t.zeroCautionLink}

@@ -3,7 +3,7 @@ import { isHubInAffiliateFallback } from "./affiliate.ts";
 import type { Metadata } from "next";
 import { MOROCCAN_HUBS, VEHICLE_FLEET } from "./morocco-data.ts";
 import type { CityHub, VehicleModel } from "./morocco-data.ts";
-import { PURCHASE_INTENTS, getPurchaseIntent } from "./intent-data.ts";
+import { PURCHASE_INTENTS, getPurchaseIntent, fillIntentText, intentCopyForHub } from "./intent-data.ts";
 import type { PurchaseIntent } from "./intent-data.ts";
 import { getTranslation, getHreflangAlternates } from "./i18n.ts";
 import type { Locale } from "./i18n.ts";
@@ -49,10 +49,9 @@ export function getLocalizedMetadata(
     );
 
     if (intent) {
-        const title = clampTitle(intent.titles[locale].replace(/\{hub\}/g, hub.name));
-        const description = clampDescription(
-            intent.metaDescriptions[locale].replace(/\{hub\}/g, hub.name)
-        );
+        const copy = intentCopyForHub(intent, hub.slug);
+        const title = clampTitle(fillIntentText(copy.titles[locale], hub.name, locale));
+        const description = clampDescription(fillIntentText(copy.metaDescriptions[locale], hub.name, locale));
 
         return {
             title,

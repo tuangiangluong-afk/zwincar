@@ -2,7 +2,13 @@
  * ZwinCar.com — Matrice d'Intentions pSEO & Contenu "Info Gain" Authentique
  * Spécifiquement conçu pour contrer les Doorway Pages et répondre aux intentions réelles
  * relevées sur Reddit (r/Morocco), forums de voyage et PAA Google.
+ *
+ * Les chiffres ({zeroEur}, {depositEur}, {fromEur}…) ne sont jamais écrits en dur : ils sortent du
+ * moteur de réservation et du catalogue via fillIntentText, pour ne jamais diverger des vrais prix.
  */
+import { UPSELLS, DEFAULT_STANDARD_DEPOSIT_EUR, MAD_PER_EUR } from "./booking-engine.ts";
+import { VEHICLE_FLEET } from "./morocco-data.ts";
+import { DEFAULT_HUB_DISTRIBUTION } from "./affiliate.ts";
 
 export interface PurchaseIntent {
     id: string; // Ex: "sans-caution"
@@ -76,119 +82,135 @@ export const PURCHASE_INTENTS: PurchaseIntent[] = [
             es: "sin-fianza",
             nl: "zonder-borg",
         },
+        // Les mots exacts des recherches (« sans caution », « no deposit », « sin fianza », « zonder borg »)
+        // + « carte de crédit », qui ramène déjà des clics (Search Console, déc. 2026).
         titles: {
-            fr: "Location Voiture {hub} Sans Caution CB | ZwinCar",
-            en: "Car Rental {hub} No Credit Card Deposit | ZwinCar",
-            es: "Alquiler Coche {hub} Sin Fianza Tarjeta | ZwinCar",
-            nl: "Autoverhuur {hub} Zonder Creditcard Borg | ZwinCar",
+            fr: "Location Voiture {hub} Sans Caution ni CB | ZwinCar",
+            en: "Car Rental {hub} No Deposit, No Credit Card | ZwinCar",
+            es: "Alquiler Coche {hub} Sin Fianza ni Tarjeta | ZwinCar",
+            nl: "Auto Huren {hub} Zonder Borg of Creditcard | ZwinCar",
         },
         metaDescriptions: {
-            fr: "Louez une voiture à {hub} sans bloquer 1 500 € sur votre carte. Cartes de débit (Revolut, N26, Visa) et espèces acceptées. Restitution sans stress.",
-            en: "Rent a car in {hub} without a €1,500 credit card block. Debit cards (Revolut, Monzo, Wise, Visa) & cash accepted. Fast airport delivery.",
-            es: "Alquile un coche en {hub} sin bloqueo de 1.500 € en tarjeta de crédito. Tarjetas de débito y efectivo aceptados. Entrega rápida en aeropuerto.",
-            nl: "Huur een auto in {hub} zonder €1.500 creditcard blokkade. Betaalpassen (Revolut, N26, Visa Debit) en contant geaccepteerd. Vlotte levering.",
+            fr: "Caution 0 € à {hub} avec la Franchise Zéro ({zeroEur} €/jour), sinon {depositEur} € en espèces ou carte de débit. Aucune carte de crédit. Dès {fromEur} €/jour ({fromMad} MAD).",
+            en: "€0 deposit in {hub} with Zero Excess (€{zeroEur}/day), otherwise €{depositEur} in cash or debit card. No credit card needed. From €{fromEur}/day ({fromMad} MAD).",
+            es: "Fianza de 0 € en {hub} con la Franquicia Cero ({zeroEur} €/día); si no, {depositEur} € en efectivo o débito. Sin tarjeta de crédito. Desde {fromEur} €/día ({fromMad} MAD).",
+            nl: "€ 0 borg in {hub} met Nul Eigen Risico (€ {zeroEur}/dag), anders € {depositEur} contant of met betaalpas. Geen creditcard nodig. Vanaf € {fromEur}/dag ({fromMad} MAD).",
         },
         badge: {
-            fr: "Zéro Empreinte Bancaire Abusive",
-            en: "Zero Credit Card Block",
-            es: "Sin Bloqueo de Tarjeta",
-            nl: "Geen Creditcard Blokkade",
+            fr: "Sans caution",
+            en: "No deposit",
+            es: "Sin fianza",
+            nl: "Zonder borg",
         },
         headline: {
-            fr: "Louez à {hub} sans risquer 1 500 € bloqués au comptoir",
-            en: "Rent in {hub} without a €1,500 deposit hold",
-            es: "Alquile en {hub} sin bloqueo de 1.500 €",
-            nl: "Huur in {hub} zonder €1.500 borg blokkade",
+            fr: "Location voiture à {hub} sans caution : 0 € avec la Franchise Zéro",
+            en: "Car rental in {hub} with no deposit: €0 with Zero Excess",
+            es: "Alquiler de coche en {hub} sin fianza: 0 € con la Franquicia Cero",
+            nl: "Auto huren in {hub} zonder borg: € 0 met Nul Eigen Risico",
         },
         intro: {
-            fr: "Le piège n°1 à l'arrivée au Maroc : les courtiers low-cost imposent une carte de CRÉDIT physique et bloquent 1 500 € à 2 500 € sur votre plafond de vacances. ZwinCar casse cette pratique avec des agences locales vérifiées : formule 0 € caution ou dépôt modéré de 300 € en cash/débit rendu en main propre.",
-            en: "The #1 tourist trap in Morocco: airport car hire desks require a physical CREDIT card and freeze €1,500 to €2,500 on your travel budget. ZwinCar changes the game with vetted local partners: choose between Zero Deposit or a light €300 cash/debit deposit returned immediately on return.",
-            es: "La trampa nº 1 al llegar a Marruecos: las agencias tradicionales exigen tarjeta de CRÉDITO y bloquean de 1.500 € a 2.500 € en su cuenta. ZwinCar ofrece agencias locales verificadas: opción Cero Fianza o depósito flexible de 300 € en efectivo/débito devuelto al instante.",
-            nl: "De grootste valkuil in Marokko: autoverhuurders op de luchthaven eisen een fysieke CREDITCARD en blokkeren €1.500 tot €2.500. ZwinCar biedt geverifieerde lokale partners: kies voor 0 € borg of een lichte borg van €300 in contanten/betaalpas, direct terugbetaald.",
+            fr: "Oui, vous pouvez louer à {hub} sans caution : elle est de 0 € avec l'option Franchise Zéro ({zeroEur} €/jour, {zeroMad} MAD). Sans l'option, la caution est de {depositEur} € ({depositMad} MAD) en espèces ou carte de débit, rendue au retour du véhicule. Aucune carte de crédit n'est exigée, à aucune étape. Prix dès {fromEur} €/jour ({fromMad} MAD), kilométrage illimité.",
+            en: "Yes, you can rent a car in {hub} with no deposit: it is €0 with the Zero Excess option (€{zeroEur}/day, {zeroMad} MAD). Without the option, the deposit is €{depositEur} ({depositMad} MAD) in cash or by debit card, returned when you bring the car back. No credit card is required at any step. Prices from €{fromEur}/day ({fromMad} MAD), unlimited mileage.",
+            es: "Sí, puede alquilar en {hub} sin fianza: es de 0 € con la opción Franquicia Cero ({zeroEur} €/día, {zeroMad} MAD). Sin la opción, la fianza es de {depositEur} € ({depositMad} MAD) en efectivo o con tarjeta de débito, devuelta al entregar el coche. No se exige tarjeta de crédito en ningún momento. Desde {fromEur} €/día ({fromMad} MAD), kilometraje ilimitado.",
+            nl: "Ja, u kunt in {hub} een auto huren zonder borg: met de optie Nul Eigen Risico (€ {zeroEur}/dag, {zeroMad} MAD) is de borg € 0. Zonder de optie is de borg € {depositEur} ({depositMad} MAD) contant of met betaalpas, terug bij het inleveren van de auto. Er is op geen enkel moment een creditcard nodig. Vanaf € {fromEur}/dag ({fromMad} MAD), onbeperkt aantal kilometers.",
         },
         analysisTitle: {
-            fr: "Pourquoi l'aéroport de {hub} refuse votre carte de débit ?",
-            en: "Why airport desks in {hub} reject European debit cards",
-            es: "¿Por qué el aeropuerto de {hub} rechaza su tarjeta de débito?",
-            nl: "Waarom traditionele verhuurders in {hub} uw debetkaart weigeren",
+            fr: "Pourquoi les comptoirs de {hub} demandent une carte de crédit",
+            en: "Why rental desks in {hub} ask for a credit card",
+            es: "Por qué los mostradores de {hub} piden tarjeta de crédito",
+            nl: "Waarom verhuurbalies in {hub} om een creditcard vragen",
         },
         analysisPoints: [
             {
                 title: {
-                    fr: "Le traquenard du mot 'DÉBIT' sur la carte",
+                    fr: "Le piège de la mention « DEBIT » sur la carte",
                     en: "The 'DEBIT' label trap at the counter",
-                    es: "La trampa de la palabra 'DÉBITO' en su tarjeta",
-                    nl: "De 'DEBIT' kaart valkuil aan de balie",
+                    es: "La trampa de la palabra «DÉBITO» en la tarjeta",
+                    nl: "De 'DEBIT'-valkuil aan de balie",
                 },
                 desc: {
-                    fr: "85% des cartes françaises (Revolut, BoursoBank, N26, Visa Classic) portent la mention DÉBIT. Les terminaux des grands loueurs bloquent volontairement l'empreinte pour vous forcer à payer 25 € à 40 €/jour d'assurance locale non remboursable.",
-                    en: "Most European cards (Revolut, Monzo, Wise, Chase, N26) are debit cards. Airport desks refuse pre-authorizations on them, forcing you to buy their mandatory daily waiver at €25-€40/day.",
-                    es: "La mayoría de tarjetas europeas son de débito. Las compañías de alquiler rechazan la preautorización para obligarle a contratar su seguro propio por 25 € a 40 € diarios.",
-                    nl: "De meeste Europese bankpassen zijn debetkaarten. Verhuurders weigeren pre-autorisaties om u te dwingen een dure lokale verzekering van €25-€40 per dag af te sluiten.",
+                    fr: "Beaucoup de cartes européennes (Revolut, N26, Wise, cartes Visa et Mastercard de débit) ne permettent pas l'empreinte de caution que les comptoirs classiques exigent sur une carte de crédit au nom du conducteur. Chez ZwinCar, la caution n'est jamais une empreinte : 0 € avec la Franchise Zéro, sinon un dépôt en espèces ou par carte de débit.",
+                    en: "Many European cards (Revolut, N26, Wise, Visa and Mastercard debit cards) cannot carry the deposit hold that classic desks require on a credit card in the driver's name. At ZwinCar the deposit is never a card hold: €0 with Zero Excess, otherwise a cash or debit-card deposit.",
+                    es: "Muchas tarjetas europeas (Revolut, N26, Wise, tarjetas Visa y Mastercard de débito) no admiten la retención de fianza que los mostradores clásicos exigen en una tarjeta de crédito a nombre del conductor. En ZwinCar la fianza nunca es una retención: 0 € con la Franquicia Cero o, si no, un depósito en efectivo o con tarjeta de débito.",
+                    nl: "Veel Europese kaarten (Revolut, N26, Wise, Visa- en Mastercard-betaalpassen) kunnen de borgblokkade niet dragen die klassieke balies op een creditcard op naam van de bestuurder eisen. Bij ZwinCar is de borg nooit een blokkade: € 0 met Nul Eigen Risico, anders een borg contant of met betaalpas.",
                 },
             },
             {
                 title: {
-                    fr: "Restitution en espèces : inspection vidéo en 5 minutes",
-                    en: "Cash deposit returned on the spot with video walkaround",
-                    es: "Devolución en efectivo: inspección en video de 5 minutos",
-                    nl: "Borg ter plekke contant terug na 5 minuten video-inspectie",
+                    fr: "Ce que couvre la Franchise Zéro, et ce qu'elle ne couvre pas",
+                    en: "What Zero Excess covers, and what it does not",
+                    es: "Qué cubre la Franquicia Cero y qué no",
+                    nl: "Wat Nul Eigen Risico dekt, en wat niet",
                 },
                 desc: {
-                    fr: "Avec nos agences partenaires à {hub}, l'état des lieux d'entrée se fait par vidéo sur smartphone. Au retour, le dépôt de 300 € (ou 0 € si option Franchise Zéro) vous est remis immédiatement en main propre sans délai bancaire de 3 semaines.",
-                    en: "With our local partners in {hub}, the check-in is recorded on smartphone video. On return, your €300 deposit (or €0 with Zero Excess option) is handed right back to you in cash or unblocked immediately.",
-                    es: "Con nuestros socios locales en {hub}, la inspección se graba en vídeo. Al devolver el vehículo, su depósito de 300 € (o 0 € con Franquicia Cero) se entrega en mano inmediatamente.",
-                    nl: "Bij onze lokale partners in {hub} wordt de beginstaat op video vastgelegd. Bij inlevering ontvangt u uw borg van €300 (of €0 bij Nul-Eigen-Risico) direct contant terug.",
+                    fr: "Avec la Franchise Zéro, la caution tombe à 0 €. Les dégâts causés hors route goudronnée ne sont pas couverts : restez sur l'asphalte et les pistes d'accès autorisées pour votre modèle. Le carburant se rend au même niveau qu'au départ.",
+                    en: "With Zero Excess the deposit drops to €0. Damage caused off paved roads is not covered: stay on asphalt and the access tracks allowed for your model. Fuel goes back at the same level as at pickup.",
+                    es: "Con la Franquicia Cero la fianza baja a 0 €. Los daños causados fuera de carreteras asfaltadas no están cubiertos: circule por asfalto y por las pistas de acceso autorizadas para su modelo. El combustible se devuelve al mismo nivel que en la recogida.",
+                    nl: "Met Nul Eigen Risico zakt de borg naar € 0. Schade buiten verharde wegen is niet gedekt: blijf op asfalt en op de toegangswegen die voor uw model zijn toegestaan. De brandstof gaat terug op hetzelfde niveau als bij ophalen.",
                 },
             },
             {
                 title: {
-                    fr: "Cartes bancaires testées et 100% acceptées",
-                    en: "Tested and 100% accepted payment cards",
-                    es: "Tarjetas bancarias probadas y 100% aceptadas",
-                    nl: "Geteste en 100% geaccepteerde betaalkaarten",
+                    fr: "Moyens de paiement acceptés",
+                    en: "Accepted payment methods",
+                    es: "Medios de pago aceptados",
+                    nl: "Geaccepteerde betaalmiddelen",
                 },
                 desc: {
-                    fr: "Revolut, N26, Wise, Fortuneo, BoursoBank, BNP, Société Générale, Visa, Mastercard, ainsi que les règlements en Dirhams (MAD) et Euros (€).",
-                    en: "Revolut, Monzo, Wise, Chase, Barclays, N26, Visa, Mastercard, plus cash payments in Moroccan Dirhams (MAD) and Euros (€).",
-                    es: "Revolut, N26, Wise, Santander, BBVA, CaixaBank, Visa, Mastercard y pagos en efectivo en Dirhams (MAD) y Euros (€).",
-                    nl: "Revolut, N26, Wise, ING, Rabobank, ABN AMRO, Visa, Mastercard en contante betalingen in Dirham (MAD) en Euro (€).",
+                    fr: "Acompte de 20 % en ligne par carte (Stripe, débit accepté). Solde à la remise des clés en espèces (dirhams ou euros) ou par carte de débit. Caution éventuelle de {depositEur} € en espèces ou par carte de débit.",
+                    en: "20% down-payment online by card (Stripe, debit accepted). Balance at key handover in cash (dirhams or euros) or by debit card. Optional €{depositEur} deposit in cash or by debit card.",
+                    es: "Anticipo del 20 % online con tarjeta (Stripe, débito aceptado). Saldo al recoger las llaves en efectivo (dírhams o euros) o con tarjeta de débito. Fianza eventual de {depositEur} € en efectivo o con débito.",
+                    nl: "20% aanbetaling online per kaart (Stripe, betaalpas geaccepteerd). Restbedrag bij de sleuteloverdracht contant (dirham of euro) of met betaalpas. Eventuele borg van € {depositEur} contant of met betaalpas.",
                 },
             },
         ],
         practicalAdvice: {
-            fr: "Conseil terrain : photographiez toujours les jantes, le bas de caisse et le niveau de carburant au départ sur le parking {hub}. Notre agent local signe le bon numérique avec vous en 5 minutes.",
-            en: "Local tip: always take clear photos of the rims, lower bumper, and fuel gauge at pick-up at {hub} airport. Our local representative completes the digital form with you in 5 minutes.",
-            es: "Consejo local: tome fotos claras de las llantas, bajos y nivel de gasolina al retirar en el aparcamiento de {hub}. Nuestro agente firma el contrato digital con usted en 5 minutos.",
-            nl: "Lokale tip: maak altijd duidelijke foto's van de velgen, onderkant en brandstofstand bij het ophalen op de parkeerplaats in {hub}. Onze vertegenwoordiger regelt dit binnen 5 minuten met u.",
+            fr: "Conseil terrain : avant de partir, filmez le tour complet de la voiture (jantes, pare-chocs, pare-brise, jauge et compteur) et vérifiez que chaque rayure existante figure sur l'état des lieux signé avec l'agent à {hub}.",
+            en: "Local tip: before driving off, film a full walk-around of the car (rims, bumpers, windscreen, fuel gauge and odometer) and check that every existing scratch is on the handover sheet you sign with the agent in {hub}.",
+            es: "Consejo local: antes de salir, grabe un vídeo de toda la vuelta al coche (llantas, parachoques, parabrisas, nivel de combustible y cuentakilómetros) y compruebe que cada arañazo existente figura en el acta firmada con el agente en {hub}.",
+            nl: "Lokale tip: film vóór vertrek de hele auto rondom (velgen, bumpers, voorruit, brandstofmeter en kilometerteller) en controleer dat elke bestaande kras op het overdrachtsformulier staat dat u met de medewerker in {hub} tekent.",
         },
         faqs: [
             {
                 q: {
-                    fr: "Puis-je louer à {hub} sans aucune carte bancaire de crédit ?",
-                    en: "Can I rent a car in {hub} without a credit card?",
-                    es: "¿Puedo alquilar un coche en {hub} sin tarjeta de crédito?",
-                    nl: "Kan ik een auto huren in {hub} zonder creditcard?",
+                    fr: "Peut-on louer une voiture à {hub} sans caution ?",
+                    en: "Can I rent a car in {hub} with no deposit?",
+                    es: "¿Se puede alquilar un coche en {hub} sin fianza?",
+                    nl: "Kan ik in {hub} een auto huren zonder borg?",
                 },
                 a: {
-                    fr: "Oui, à 100%. Vous réservez en ligne avec un simple acompte Stripe (toutes cartes acceptées), et vous choisissez sur place entre la formule Franchise Zéro (0 € de caution) ou un dépôt modéré de 300 € en espèces ou carte de débit, rendu immédiatement au retour.",
-                    en: "Yes, 100%. You book online with a small Stripe down-payment (any card accepted), and on-site you choose between Zero Excess (0 € deposit) or a light €300 deposit in cash or debit card, returned immediately on drop-off.",
-                    es: "Sí, 100%. Reserva online con un anticipo por Stripe y elige en destino entre Franquicia Cero (0 € de fianza) o un depósito de 300 € en efectivo o débito, reembolsado de inmediato.",
-                    nl: "Ja, 100%. U reserveert online met een kleine aanbetaling via Stripe en kiest ter plekke tussen Nul Eigen Risico (0 € borg) of een borg van €300 contant of per pin, direct geretourneerd bij inlevering.",
+                    fr: "Oui. Avec l'option Franchise Zéro ({zeroEur} €/jour), la caution est de 0 €. Sans l'option, elle est de {depositEur} € en espèces ou carte de débit, rendue au retour du véhicule.",
+                    en: "Yes. With the Zero Excess option (€{zeroEur}/day) the deposit is €0. Without it, the deposit is €{depositEur} in cash or by debit card, returned when you bring the car back.",
+                    es: "Sí. Con la opción Franquicia Cero ({zeroEur} €/día) la fianza es de 0 €. Sin ella, es de {depositEur} € en efectivo o con tarjeta de débito, devuelta al entregar el coche.",
+                    nl: "Ja. Met de optie Nul Eigen Risico (€ {zeroEur}/dag) is de borg € 0. Zonder de optie is de borg € {depositEur} contant of met betaalpas, terug bij het inleveren.",
                 },
             },
             {
                 q: {
-                    fr: "Comment est restituée la caution en cas de dépôt espèces ?",
-                    en: "How is the cash security deposit refunded?",
-                    es: "¿Cómo se devuelve la fianza si pago en efectivo?",
-                    nl: "Hoe wordt de contante borg terugbetaald?",
+                    fr: "Faut-il une carte de crédit pour louer à {hub} ?",
+                    en: "Do I need a credit card to rent a car in {hub}?",
+                    es: "¿Necesito tarjeta de crédito para alquilar en {hub}?",
+                    nl: "Heb ik een creditcard nodig om in {hub} te huren?",
                 },
                 a: {
-                    fr: "En main propre, immédiatement à l'aéroport ou à votre hébergement dès que l'agent a vérifié le niveau d'essence (same-to-same) et fait le tour rapide du véhicule avec vous. Zéro délai de virement bancaire.",
-                    en: "Directly in cash, on the spot at the airport or your accommodation as soon as the agent checks the fuel level (same-to-same) and does a quick 2-minute visual check. No 3-week bank delays.",
-                    es: "En mano, inmediatamente en el aeropuerto o su hotel tras revisar el nivel de gasolina y el estado del vehículo en 2 minutos. Sin esperas bancarias.",
-                    nl: "Direct contant in uw hand, ter plekke op de luchthaven of bij uw riad nadat het brandstofniveau is gecontroleerd en een snelle controle is uitgevoerd.",
+                    fr: "Non. L'acompte de 20 % se paie en ligne avec n'importe quelle carte, débit compris. Le solde se règle à la remise des clés en espèces ou par carte de débit.",
+                    en: "No. The 20% down-payment is paid online with any card, debit included. The balance is paid at key handover in cash or by debit card.",
+                    es: "No. El anticipo del 20 % se paga online con cualquier tarjeta, también de débito. El saldo se abona al recoger las llaves en efectivo o con tarjeta de débito.",
+                    nl: "Nee. De aanbetaling van 20% betaalt u online met elke kaart, ook een betaalpas. Het restbedrag betaalt u bij de sleuteloverdracht contant of met betaalpas.",
+                },
+            },
+            {
+                q: {
+                    fr: "Combien coûte une location sans caution à {hub} ?",
+                    en: "How much does a no-deposit rental cost in {hub}?",
+                    es: "¿Cuánto cuesta un alquiler sin fianza en {hub}?",
+                    nl: "Wat kost huren zonder borg in {hub}?",
+                },
+                a: {
+                    fr: "Le prix de la voiture (dès {fromEur} €/jour en saison standard) plus {zeroEur} €/jour pour la Franchise Zéro, soit dès {fromZeroEur} €/jour avec 0 € de caution. Remise de 10 % dès 7 jours.",
+                    en: "The car price (from €{fromEur}/day in standard season) plus €{zeroEur}/day for Zero Excess, so from €{fromZeroEur}/day with a €0 deposit. 10% off from 7 days.",
+                    es: "El precio del coche (desde {fromEur} €/día en temporada estándar) más {zeroEur} €/día de Franquicia Cero, es decir, desde {fromZeroEur} €/día con 0 € de fianza. 10 % de descuento desde 7 días.",
+                    nl: "De autoprijs (vanaf € {fromEur}/dag in het standaardseizoen) plus € {zeroEur}/dag voor Nul Eigen Risico, dus vanaf € {fromZeroEur}/dag met € 0 borg. 10% korting vanaf 7 dagen.",
                 },
             },
         ],
@@ -598,3 +620,115 @@ export function getPurchaseIntent(idOrSlug: string): PurchaseIntent | undefined 
             intent.slugs.nl === idOrSlug
     );
 }
+
+type IntentLocale = "fr" | "en" | "es" | "nl";
+
+const zeroExcess = UPSELLS.find((u) => u.id === "franchise-zero")!;
+const cheapest = VEHICLE_FLEET.reduce((a, b) => (b.dailyPriceEur < a.dailyPriceEur ? b : a));
+
+/** Chiffres officiels injectés dans les textes d'intention (même source que les devis). */
+export const NO_DEPOSIT_FIGURES = {
+    zeroEur: zeroExcess.priceEur,
+    zeroMad: zeroExcess.priceMad,
+    depositEur: DEFAULT_STANDARD_DEPOSIT_EUR,
+    depositMad: DEFAULT_STANDARD_DEPOSIT_EUR * MAD_PER_EUR,
+    fromEur: cheapest.dailyPriceEur,
+    fromMad: cheapest.dailyPriceMad,
+    fromZeroEur: cheapest.dailyPriceEur + zeroExcess.priceEur,
+    cheapestName: cheapest.name,
+};
+
+function formatNumber(n: number, locale: IntentLocale): string {
+    return n.toLocaleString(locale === "en" ? "en-GB" : locale === "nl" ? "nl-NL" : locale === "es" ? "es-ES" : "fr-FR").replace(/\u202f|\u00a0/g, " ");
+}
+
+/** Remplace {hub} et les chiffres officiels dans un texte d'intention. */
+export function fillIntentText(text: string, hubName: string, locale: IntentLocale = "fr"): string {
+    return text
+        .replace(/\{hub\}/g, hubName)
+        .replace(/\{(zeroEur|zeroMad|depositEur|depositMad|fromEur|fromMad|fromZeroEur)\}/g, (_, k: keyof typeof NO_DEPOSIT_FIGURES) =>
+            formatNumber(NO_DEPOSIT_FIGURES[k] as number, locale)
+        );
+}
+
+/** Villes servies uniquement par des partenaires : nos conditions (caution 0 €) ne s'y appliquent pas. */
+export function isPartnerOnlyHub(hubSlug: string): boolean {
+    return DEFAULT_HUB_DISTRIBUTION[hubSlug] === "affiliate";
+}
+
+type IntentCopy = Pick<PurchaseIntent, "titles" | "metaDescriptions" | "headline" | "intro" | "faqs">;
+
+/**
+ * Pages « sans caution » des villes en affiliation : même URL (elles ramènent déjà des clics),
+ * mais un texte honnête : les conditions de caution sont celles du partenaire, à vérifier avant de payer.
+ */
+const PARTNER_NO_DEPOSIT: IntentCopy = {
+    titles: {
+        fr: "Location Voiture {hub} Sans Caution ? Nos Conseils",
+        en: "Car Rental {hub} No Deposit: What to Check First",
+        es: "Alquiler Coche {hub} Sin Fianza: Qué Comprobar",
+        nl: "Auto Huren {hub} Zonder Borg: Wat Te Controleren",
+    },
+    metaDescriptions: {
+        fr: "À {hub}, ZwinCar passe par des loueurs partenaires : la caution dépend du partenaire. Les questions à poser avant de payer, et nos villes à 0 € de caution.",
+        en: "In {hub}, ZwinCar works through partner agencies, so the deposit depends on the partner. What to ask before paying, and our cities with a €0 deposit.",
+        es: "En {hub}, ZwinCar trabaja con agencias asociadas: la fianza depende del socio. Qué preguntar antes de pagar y nuestras ciudades con fianza de 0 €.",
+        nl: "In {hub} werkt ZwinCar met partnerverhuurders: de borg hangt af van de partner. Wat u vóór betaling vraagt, en onze steden met € 0 borg.",
+    },
+    headline: {
+        fr: "Location voiture à {hub} sans caution : ce qu'il faut vérifier",
+        en: "Car rental in {hub} with no deposit: what to check first",
+        es: "Alquiler de coche en {hub} sin fianza: qué comprobar antes",
+        nl: "Auto huren in {hub} zonder borg: wat u eerst controleert",
+    },
+    intro: {
+        fr: "À {hub}, ZwinCar n'a pas encore d'agence en direct : la location passe par des loueurs partenaires, et la caution dépend de leurs conditions. Avant de payer, demandez par écrit le montant de la caution, s'il s'agit d'une empreinte de carte de crédit, d'un dépôt en espèces ou d'un chèque. La caution à 0 € avec la Franchise Zéro ({zeroEur} €/jour) est garantie dans nos 7 villes en direct : Marrakech, Agadir, Casablanca, Tanger, Fès, Rabat et Ouarzazate.",
+        en: "ZwinCar has no direct agency in {hub} yet: rentals go through partner agencies, and the deposit depends on their terms. Before paying, ask in writing for the deposit amount and whether it is a credit-card hold, a cash deposit or a cheque. The €0 deposit with Zero Excess (€{zeroEur}/day) is guaranteed in our 7 direct cities: Marrakech, Agadir, Casablanca, Tangier, Fès, Rabat and Ouarzazate.",
+        es: "ZwinCar aún no tiene agencia propia en {hub}: el alquiler pasa por agencias asociadas y la fianza depende de sus condiciones. Antes de pagar, pida por escrito el importe de la fianza y si es una retención en tarjeta de crédito, un depósito en efectivo o un cheque. La fianza de 0 € con la Franquicia Cero ({zeroEur} €/día) está garantizada en nuestras 7 ciudades directas: Marrakech, Agadir, Casablanca, Tánger, Fez, Rabat y Ouarzazate.",
+        nl: "ZwinCar heeft in {hub} nog geen eigen vestiging: u huurt via partnerverhuurders, en de borg hangt af van hun voorwaarden. Vraag vóór betaling schriftelijk naar het borgbedrag en of het een creditcardblokkade, een contante borg of een cheque is. De borg van € 0 met Nul Eigen Risico (€ {zeroEur}/dag) is gegarandeerd in onze 7 eigen steden: Marrakech, Agadir, Casablanca, Tanger, Fès, Rabat en Ouarzazate.",
+    },
+    faqs: [
+        {
+            q: {
+                fr: "Peut-on louer une voiture à {hub} sans caution ?",
+                en: "Can I rent a car in {hub} with no deposit?",
+                es: "¿Se puede alquilar un coche en {hub} sin fianza?",
+                nl: "Kan ik in {hub} een auto huren zonder borg?",
+            },
+            a: {
+                fr: "Cela dépend du loueur partenaire. À {hub}, ZwinCar ne fixe pas lui-même la caution : demandez-en le montant et la forme par écrit avant de payer. La caution à 0 € est garantie dans nos 7 villes en direct.",
+                en: "It depends on the partner agency. In {hub}, ZwinCar does not set the deposit itself: ask for its amount and form in writing before paying. The €0 deposit is guaranteed in our 7 direct cities.",
+                es: "Depende de la agencia asociada. En {hub}, ZwinCar no fija la fianza: pida su importe y forma por escrito antes de pagar. La fianza de 0 € está garantizada en nuestras 7 ciudades directas.",
+                nl: "Dat hangt af van de partnerverhuurder. In {hub} bepaalt ZwinCar de borg niet zelf: vraag het bedrag en de vorm schriftelijk op vóór betaling. De borg van € 0 is gegarandeerd in onze 7 eigen steden.",
+            },
+        },
+        {
+            q: {
+                fr: "Que demander à un loueur qui annonce « sans caution » ?",
+                en: "What should I ask an agency advertising 'no deposit'?",
+                es: "¿Qué preguntar a una agencia que anuncia «sin fianza»?",
+                nl: "Wat vraag ik aan een verhuurder die 'zonder borg' adverteert?",
+            },
+            a: {
+                fr: "Trois choses, par écrit : le montant exact de la caution (0 DH ?), s'il y a une empreinte de carte, un dépôt en espèces ou un chèque à laisser, et ce que l'assurance exclut (pneus, vitres, bas de caisse, pistes).",
+                en: "Three things, in writing: the exact deposit amount (0 MAD?), whether a card hold, cash deposit or cheque is required, and what the insurance excludes (tyres, glass, underbody, dirt tracks).",
+                es: "Tres cosas, por escrito: el importe exacto de la fianza (¿0 MAD?), si hay retención en tarjeta, depósito en efectivo o cheque, y qué excluye el seguro (neumáticos, cristales, bajos, pistas).",
+                nl: "Drie dingen, schriftelijk: het exacte borgbedrag (0 MAD?), of er een kaartblokkade, contante borg of cheque nodig is, en wat de verzekering uitsluit (banden, ruiten, onderkant, onverharde wegen).",
+            },
+        },
+    ],
+};
+
+/** Texte effectif d'une page d'intention pour un hub (variante honnête pour les villes partenaires). */
+export function intentCopyForHub(intent: PurchaseIntent, hubSlug: string): IntentCopy {
+    if (intent.id === "sans-caution" && isPartnerOnlyHub(hubSlug)) return PARTNER_NO_DEPOSIT;
+    return intent;
+}
+
+/** URL de la page nationale « Maroc sans caution » par langue. */
+export const NATIONAL_NO_DEPOSIT_PATHS: Record<IntentLocale, string> = {
+    fr: "/location-voiture-maroc-sans-caution",
+    en: "/en/car-rental-morocco-no-deposit",
+    es: "/es/alquiler-coche-marruecos-sin-fianza",
+    nl: "/nl/auto-huren-marokko-zonder-borg",
+};

@@ -6,7 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { MessageCircle, Globe, Menu, X, ShieldCheck, ChevronDown, ShieldAlert, BookOpen, FileText } from "lucide-react";
 import Logo from "@/components/Logo";
 import { MOROCCAN_HUBS } from "@/lib/morocco-data";
-import { PURCHASE_INTENTS } from "@/lib/intent-data";
+import { PURCHASE_INTENTS, NATIONAL_NO_DEPOSIT_PATHS } from "@/lib/intent-data";
 import { SosModal } from "@/components/SosModal";
 import { BookingLookupModal } from "@/components/BookingLookupModal";
 import { Locale, getTranslation } from "@/lib/i18n";
@@ -50,7 +50,7 @@ export default function Header({ locale: propLocale, localeAlternates }: HeaderP
 
     const homeHref = currentLocale === "fr" ? "/" : `/${currentLocale}`;
     const catalogHref = `${homeHref}#vehicle-catalog`;
-    const zeroCautionHref = `${homeHref}#zero-caution`;
+    const zeroCautionHref = NATIONAL_NO_DEPOSIT_PATHS[currentLocale];
     const guidesHref = currentLocale === "fr" ? "/guides" : `/${currentLocale}/guides`;
 
     const handleLocaleSwitch = (newLocale: Locale) => {

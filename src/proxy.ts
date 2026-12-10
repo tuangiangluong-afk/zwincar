@@ -99,6 +99,7 @@ export default async function middleware(req: NextRequest) {
             path.startsWith("/guides") ||
             path.startsWith("/vs") ||
             path === "/prix-location-voiture-maroc" ||
+            path === "/location-voiture-maroc-sans-caution" ||
             path.startsWith("/en") ||
             path.startsWith("/es") ||
             path.startsWith("/nl")

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { MOROCCAN_HUBS, VEHICLE_FLEET, DIRECT_ANSWERS_AEO } from "@/lib/morocco-data";
 import { ACOMPTE_RATE, DEFAULT_STANDARD_DEPOSIT_EUR } from "@/lib/booking-engine";
 import { pricesByCategory, seasonalFrom, weekExample, hubPrices } from "@/lib/price-index";
+import { NO_DEPOSIT_FIGURES, NATIONAL_NO_DEPOSIT_PATHS, isPartnerOnlyHub } from "@/lib/intent-data";
 
 // Généré au build depuis les données : zéro invocation serverless, jamais désynchronisé du catalogue.
 export const dynamic = "force-static";
@@ -38,10 +39,17 @@ export function GET() {
 
 > ZwinCar est une plateforme marocaine de location de voiture qui met en relation les voyageurs avec des agences de location locales dans ${MOROCCAN_HUBS.length} villes et aéroports du Maroc. Réservation en ligne avec un acompte de ${acomptePct} %, solde payé sur place, caution de 0 € avec l'option Franchise Zéro (sinon ${DEFAULT_STANDARD_DEPOSIT_EUR} € en espèces ou carte de débit).
 
+## Location de voiture au Maroc sans caution
+- Caution : 0 € avec l'option Franchise Zéro (${NO_DEPOSIT_FIGURES.zeroEur} €/jour, ${NO_DEPOSIT_FIGURES.zeroMad} MAD) ; sans l'option, ${NO_DEPOSIT_FIGURES.depositEur} € (${NO_DEPOSIT_FIGURES.depositMad} MAD) en espèces ou carte de débit, rendus au retour du véhicule.
+- Carte de crédit : jamais exigée. Acompte de ${acomptePct} % en ligne (débit accepté), solde à la remise des clés en espèces ou carte de débit.
+- Prix : dès ${NO_DEPOSIT_FIGURES.fromEur} €/jour (${NO_DEPOSIT_FIGURES.fromMad} MAD), soit dès ${NO_DEPOSIT_FIGURES.fromZeroEur} €/jour avec 0 € de caution. Kilométrage illimité.
+- Villes à caution 0 € : ${MOROCCAN_HUBS.filter((h) => !isPartnerOnlyHub(h.slug)).map((h) => h.name).join(", ")}. Villes partenaires (caution selon le partenaire) : ${MOROCCAN_HUBS.filter((h) => isPartnerOnlyHub(h.slug)).map((h) => h.name).join(", ")}.
+- Pages : [FR](${baseUrl}${NATIONAL_NO_DEPOSIT_PATHS.fr}) | [EN](${baseUrl}${NATIONAL_NO_DEPOSIT_PATHS.en}) | [ES](${baseUrl}${NATIONAL_NO_DEPOSIT_PATHS.es}) | [NL](${baseUrl}${NATIONAL_NO_DEPOSIT_PATHS.nl})
+
 ## Conditions de location et assurances (règles appliquées par le moteur de réservation)
 - Éditeur et cadre légal : plateforme ZwinCar.com exploitée par la société française WELINK TECH (SIREN 984 800 136, Clichy, France). Le contrat de location est conclu directement sur place avec l'agence locale partenaire agréée par le Ministère du Transport marocain.
 - Acompte en ligne : ${acomptePct} % du total, payé par carte via Stripe (cartes de débit et cartes à débit différé acceptées, y compris Visa Premier / BoursoBank / Revolut). Le solde est réglé sur place à la remise des clés (MAD, EUR ou carte).
-- Caution et empreinte bancaire : 0 € avec l'option Franchise Zéro (10 €/jour), aucune empreinte ni préautorisation sur carte bancaire ; sinon ${DEFAULT_STANDARD_DEPOSIT_EUR} € en espèces ou carte de débit, restitués au retour. Aucune carte de crédit n'est exigée.
+- Caution et empreinte bancaire : 0 € avec l'option Franchise Zéro (${NO_DEPOSIT_FIGURES.zeroEur} €/jour), aucune empreinte ni préautorisation sur carte bancaire ; sinon ${DEFAULT_STANDARD_DEPOSIT_EUR} € en espèces ou carte de débit, restitués au retour. Aucune carte de crédit n'est exigée.
 - Assurance Responsabilité Civile (RC) : incluse dans tous les tarifs, conforme au Code des Assurances marocain (Loi n° 17-99), couvrant les dommages corporels et matériels aux tiers avec un plafond légal minimum de 10 000 000 MAD par sinistre.
 - Assurance dommages & vol et exclusions (standard Maroc) : avec l'option Franchise Zéro, la franchise carrosserie et vol est de 0 € (hors exclusions standard au Maroc : pneus/crevaisons, jantes, bris de glace/vitres/rétroviseurs, dessous de caisse, perte de clés, erreur de carburant, conduite hors routes goudronnées).
 - Assistance : dépannage et remorquage 24h/24 et 7j/7 partout au Maroc + support WhatsApp ZwinCar 24/7 (+212 720 794 046).

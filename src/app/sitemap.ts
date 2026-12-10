@@ -1,6 +1,6 @@
 import { MetadataRoute } from "next";
 import { MOROCCAN_HUBS, VEHICLE_FLEET } from "@/lib/morocco-data";
-import { PURCHASE_INTENTS } from "@/lib/intent-data";
+import { PURCHASE_INTENTS, NATIONAL_NO_DEPOSIT_PATHS } from "@/lib/intent-data";
 import { MOROCCO_GUIDES } from "@/data/morocco-guides";
 import { MOROCCO_GUIDES_EN } from "@/data/morocco-guides-en";
 import { SUPPORTED_LOCALES } from "@/lib/i18n";
@@ -71,6 +71,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
             changeFrequency: "monthly",
             priority: 0.7,
         },
+        // Pages nationales « location voiture Maroc sans caution » (requêtes qui ramènent le plus de clics).
+        ...Object.values(NATIONAL_NO_DEPOSIT_PATHS).map((p) => ({
+            url: `${baseUrl}${p}`,
+            lastModified: now,
+            changeFrequency: "weekly" as const,
+            priority: 0.95,
+        })),
         {
             url: `${baseUrl}/prix-location-voiture-maroc`,
             lastModified: now,

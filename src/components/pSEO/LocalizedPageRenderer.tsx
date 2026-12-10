@@ -4,7 +4,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import SchemaJSON from "@/components/SchemaJSON";
 import { MOROCCAN_HUBS, VEHICLE_FLEET, CityHub, VehicleModel } from "@/lib/morocco-data";
-import { PURCHASE_INTENTS, PurchaseIntent } from "@/lib/intent-data";
+import { PURCHASE_INTENTS, PurchaseIntent, fillIntentText, intentCopyForHub } from "@/lib/intent-data";
 import { Locale, getTranslation } from "@/lib/i18n";
 import IntentLandingView from "@/components/pSEO/IntentLandingView";
 import VehicleBookingCard from "@/components/VehicleBookingCard";
@@ -52,9 +52,9 @@ export default async function LocalizedPageRenderer({
                 <SchemaJSON
                     type="AutoRental"
                     hub={hub}
-                    faqs={intent.faqs.map((f) => ({
-                        q: f.q[locale].replace(/\{hub\}/g, hub.name),
-                        a: f.a[locale].replace(/\{hub\}/g, hub.name),
+                    faqs={intentCopyForHub(intent, hub.slug).faqs.map((f) => ({
+                        q: fillIntentText(f.q[locale], hub.name, locale),
+                        a: fillIntentText(f.a[locale], hub.name, locale),
                     }))}
                     breadcrumbItems={[
                         { name: locale === "fr" ? "Accueil" : "Home", item: "https://zwincar.com" },

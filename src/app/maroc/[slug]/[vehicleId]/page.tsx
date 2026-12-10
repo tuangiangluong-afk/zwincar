@@ -5,7 +5,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import SchemaJSON from "@/components/SchemaJSON";
 import { VEHICLE_FLEET, MOROCCAN_HUBS, VehicleModel, CityHub } from "@/lib/morocco-data";
-import { PURCHASE_INTENTS, getPurchaseIntent } from "@/lib/intent-data";
+import { PURCHASE_INTENTS, getPurchaseIntent, fillIntentText, intentCopyForHub } from "@/lib/intent-data";
 import { clampTitle, clampDescription } from "@/lib/seo-meta";
 import VehicleBookingCard from "@/components/VehicleBookingCard";
 import IntentLandingView from "@/components/pSEO/IntentLandingView";
@@ -68,8 +68,9 @@ export async function generateMetadata({ params }: CityVehiclePageProps): Promis
     // 1. Check if it's an Intent
     const intent = getPurchaseIntent(vehicleId);
     if (intent) {
-        const title = clampTitle(intent.titles.fr.replace(/\{hub\}/g, hub.name));
-        const description = clampDescription(intent.metaDescriptions.fr.replace(/\{hub\}/g, hub.name));
+        const copy = intentCopyForHub(intent, hub.slug);
+        const title = clampTitle(fillIntentText(copy.titles.fr, hub.name, "fr"));
+        const description = clampDescription(fillIntentText(copy.metaDescriptions.fr, hub.name, "fr"));
 
         return {
             title,
@@ -154,9 +155,9 @@ export default async function CityVehicleDetailPage({ params }: CityVehiclePageP
                 <SchemaJSON
                     type="AutoRental"
                     hub={hub}
-                    faqs={intent.faqs.map((f) => ({
-                        q: f.q.fr.replace(/\{hub\}/g, hub.name),
-                        a: f.a.fr.replace(/\{hub\}/g, hub.name),
+                    faqs={intentCopyForHub(intent, hub.slug).faqs.map((f) => ({
+                        q: fillIntentText(f.q.fr, hub.name, "fr"),
+                        a: fillIntentText(f.a.fr, hub.name, "fr"),
                     }))}
                     breadcrumbItems={[
                         { name: "Accueil", item: "https://zwincar.com" },
