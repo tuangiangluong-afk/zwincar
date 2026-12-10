@@ -37,9 +37,9 @@ Règle : tout chiffre, prix, délai ou condition ZwinCar d'un guide doit figurer
 - basse saison (janvier et février) : -10 % sur le tarif standard
 - catégorie Citadine : dès 26 €/jour en saison standard (Hyundai Grand i10)
 - catégorie Compacte : dès 32 €/jour en saison standard (Dacia Sandero Stepway)
-- catégorie SUV & 4x4 : dès 52 €/jour en saison standard (Volkswagen T-Roc R-Line Automatique)
 - catégorie Familiale & 7 Places : dès 52 €/jour en saison standard (Dacia Jogger (7 Places))
-- catégorie Premium : dès 65 €/jour en saison standard (Volkswagen Golf 8 Automatique)
+- catégorie SUV & 4x4 : dès 58 €/jour en saison standard (Dacia Duster Prestige 4x4)
+- catégorie Premium : dès 82 €/jour en saison standard (Volkswagen Golf 8 Automatique)
 
 ### conducteur
 - conducteur âgé d'au moins 21 ans, permis détenu depuis au moins 1 an
@@ -75,14 +75,14 @@ Règle : tout chiffre, prix, délai ou condition ZwinCar d'un guide doit figurer
 - Dacia Jogger (7 Places) : Familiale & 7 Places, 7 places, boîte manuelle, Essence, dès 52 €/jour (570 MAD) en saison standard
 - Hyundai Staria (9 Places) : Familiale & 7 Places, 9 places, boîte automatique, Diesel, dès 115 €/jour (1265 MAD) en saison standard
 - Toyota Hilux 4x4 Double Cabine : SUV & 4x4, 5 places, boîte automatique, Diesel, dès 95 €/jour (1045 MAD) en saison standard
-- Volkswagen Golf 8 Automatique : Premium, 5 places, boîte automatique, Essence, dès 65 €/jour (715 MAD) en saison standard
+- Volkswagen Golf 8 Automatique : Premium, 5 places, boîte automatique, Essence, dès 82 €/jour (900 MAD) en saison standard
 - Dacia Logan 3 Berline : Citadine, 5 places, boîte manuelle, Diesel, dès 26 €/jour (285 MAD) en saison standard
 - Fiat 500 Cabriolet Automatique : Citadine, 4 places, boîte automatique, Essence, dès 39 €/jour (430 MAD) en saison standard
-- Volkswagen T-Roc R-Line Automatique : SUV & 4x4, 5 places, boîte automatique, Diesel, dès 52 €/jour (570 MAD) en saison standard
-- Audi A3 Sportback S-Line Automatique : Premium, 5 places, boîte automatique, Diesel, dès 69 €/jour (760 MAD) en saison standard
-- Audi Q3 Sportback Black Edition : Premium, 5 places, boîte automatique, Diesel, dès 89 €/jour (980 MAD) en saison standard
-- Mercedes-Benz CLA Coupé AMG Line : Premium, 5 places, boîte automatique, Diesel, dès 98 €/jour (1080 MAD) en saison standard
-- Porsche Macan PDK Automatique : Premium, 5 places, boîte automatique, Essence, dès 175 €/jour (1925 MAD) en saison standard
+- Volkswagen T-Roc R-Line Automatique : SUV & 4x4, 5 places, boîte automatique, Diesel, dès 69 €/jour (760 MAD) en saison standard
+- Audi A3 Sportback S-Line Automatique : Premium, 5 places, boîte automatique, Diesel, dès 89 €/jour (980 MAD) en saison standard
+- Audi Q3 Sportback Black Edition : Premium, 5 places, boîte automatique, Diesel, dès 109 €/jour (1200 MAD) en saison standard
+- Mercedes-Benz CLA Coupé AMG Line : Premium, 5 places, boîte automatique, Diesel, dès 125 €/jour (1375 MAD) en saison standard
+- Porsche Macan PDK Automatique : Premium, 5 places, boîte automatique, Essence, dès 210 €/jour (2310 MAD) en saison standard
 
 ### villes
 - Marrakech : prise en charge à l'aéroport Marrakech Menara (RAK), à 5 km du centre

@@ -110,17 +110,17 @@
     "checkedAt": "2026-12-07"
   },
   {
-    "text": "catégorie SUV & 4x4 : dès 52 €/jour en saison standard (Volkswagen T-Roc R-Line Automatique)",
-    "source": "zwincar/src/lib/morocco-data.ts (catalogue VEHICLE_FLEET) + zwincar/src/lib/booking-engine.ts (moteur de réservation, source de vérité des prix et règles)",
-    "checkedAt": "2026-12-07"
-  },
-  {
     "text": "catégorie Familiale & 7 Places : dès 52 €/jour en saison standard (Dacia Jogger (7 Places))",
     "source": "zwincar/src/lib/morocco-data.ts (catalogue VEHICLE_FLEET) + zwincar/src/lib/booking-engine.ts (moteur de réservation, source de vérité des prix et règles)",
     "checkedAt": "2026-12-07"
   },
   {
-    "text": "catégorie Premium : dès 65 €/jour en saison standard (Volkswagen Golf 8 Automatique)",
+    "text": "catégorie SUV & 4x4 : dès 58 €/jour en saison standard (Dacia Duster Prestige 4x4)",
+    "source": "zwincar/src/lib/morocco-data.ts (catalogue VEHICLE_FLEET) + zwincar/src/lib/booking-engine.ts (moteur de réservation, source de vérité des prix et règles)",
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "text": "catégorie Premium : dès 82 €/jour en saison standard (Volkswagen Golf 8 Automatique)",
     "source": "zwincar/src/lib/morocco-data.ts (catalogue VEHICLE_FLEET) + zwincar/src/lib/booking-engine.ts (moteur de réservation, source de vérité des prix et règles)",
     "checkedAt": "2026-12-07"
   },
@@ -260,7 +260,7 @@
     "checkedAt": "2026-12-07"
   },
   {
-    "text": "Volkswagen Golf 8 Automatique : Premium, 5 places, boîte automatique, Essence, dès 65 €/jour (715 MAD) en saison standard",
+    "text": "Volkswagen Golf 8 Automatique : Premium, 5 places, boîte automatique, Essence, dès 82 €/jour (900 MAD) en saison standard",
     "source": "zwincar/src/lib/morocco-data.ts (catalogue VEHICLE_FLEET)",
     "checkedAt": "2026-12-07"
   },
@@ -275,27 +275,27 @@
     "checkedAt": "2026-12-07"
   },
   {
-    "text": "Volkswagen T-Roc R-Line Automatique : SUV & 4x4, 5 places, boîte automatique, Diesel, dès 52 €/jour (570 MAD) en saison standard",
+    "text": "Volkswagen T-Roc R-Line Automatique : SUV & 4x4, 5 places, boîte automatique, Diesel, dès 69 €/jour (760 MAD) en saison standard",
     "source": "zwincar/src/lib/morocco-data.ts (catalogue VEHICLE_FLEET)",
     "checkedAt": "2026-12-07"
   },
   {
-    "text": "Audi A3 Sportback S-Line Automatique : Premium, 5 places, boîte automatique, Diesel, dès 69 €/jour (760 MAD) en saison standard",
+    "text": "Audi A3 Sportback S-Line Automatique : Premium, 5 places, boîte automatique, Diesel, dès 89 €/jour (980 MAD) en saison standard",
     "source": "zwincar/src/lib/morocco-data.ts (catalogue VEHICLE_FLEET)",
     "checkedAt": "2026-12-07"
   },
   {
-    "text": "Audi Q3 Sportback Black Edition : Premium, 5 places, boîte automatique, Diesel, dès 89 €/jour (980 MAD) en saison standard",
+    "text": "Audi Q3 Sportback Black Edition : Premium, 5 places, boîte automatique, Diesel, dès 109 €/jour (1200 MAD) en saison standard",
     "source": "zwincar/src/lib/morocco-data.ts (catalogue VEHICLE_FLEET)",
     "checkedAt": "2026-12-07"
   },
   {
-    "text": "Mercedes-Benz CLA Coupé AMG Line : Premium, 5 places, boîte automatique, Diesel, dès 98 €/jour (1080 MAD) en saison standard",
+    "text": "Mercedes-Benz CLA Coupé AMG Line : Premium, 5 places, boîte automatique, Diesel, dès 125 €/jour (1375 MAD) en saison standard",
     "source": "zwincar/src/lib/morocco-data.ts (catalogue VEHICLE_FLEET)",
     "checkedAt": "2026-12-07"
   },
   {
-    "text": "Porsche Macan PDK Automatique : Premium, 5 places, boîte automatique, Essence, dès 175 €/jour (1925 MAD) en saison standard",
+    "text": "Porsche Macan PDK Automatique : Premium, 5 places, boîte automatique, Essence, dès 210 €/jour (2310 MAD) en saison standard",
     "source": "zwincar/src/lib/morocco-data.ts (catalogue VEHICLE_FLEET)",
     "checkedAt": "2026-12-07"
   },
