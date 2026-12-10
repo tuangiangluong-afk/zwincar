@@ -375,6 +375,11 @@ export default function AdminDashboardPage() {
                                             <span className="text-[10px] text-slate-400 block mt-0.5">
                                                 {new Date(b.createdAt).toLocaleDateString("fr-FR")}
                                             </span>
+                                            {b.source && (
+                                                <span className="inline-block mt-1 px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-bold">
+                                                    {b.source}
+                                                </span>
+                                            )}
                                         </td>
                                         <td className="py-3.5 px-4">
                                             <span className="font-bold text-slate-900 block">{b.clientName}</span>

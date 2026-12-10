@@ -23,6 +23,7 @@ import {
 import { VehicleModel, CityHub, MOROCCAN_HUBS, getLocalizedAirportName } from "@/lib/morocco-data";
 import { Locale, getTranslation } from "@/lib/i18n";
 import { trackBeginCheckout, trackFunnelStep, trackLead } from "@/lib/gtm";
+import { getAttribution } from "@/lib/attribution";
 import { buildAffiliateRentalUrl } from "@/lib/affiliate";
 
 interface BookingCheckoutModalProps {
@@ -157,6 +158,7 @@ export function BookingCheckoutModal({
                     currency,
                     locale,
                     client: { fullName, email, phone, flightNumber, notes },
+                    attribution: getAttribution(),
                 }),
             });
 

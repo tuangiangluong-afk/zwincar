@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { captureAttribution } from "@/lib/attribution";
 
 interface BeforeInstallPromptEvent extends Event {
     prompt: () => Promise<void>;
@@ -31,6 +32,8 @@ export default function PwaRegistrar() {
 
     useEffect(() => {
         if (typeof window === "undefined") return;
+
+        captureAttribution();
 
         if ("serviceWorker" in navigator && process.env.NODE_ENV === "production") {
             navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => undefined);

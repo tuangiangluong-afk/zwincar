@@ -1032,6 +1032,14 @@ export interface BookingRecord {
         passportFile?: string;
     };
     stripeSessionId?: string;
+    attribution?: {
+        source: string;
+        referrer?: string;
+        utmSource?: string;
+        utmMedium?: string;
+        utmCampaign?: string;
+        landingPage?: string;
+    };
     /** Complément à encaisser après une modification de dates (calculé serveur). */
     pendingPayment?: { kind: "acompte" | "change"; amountEur: number; createdAt: string };
     /** Avis laissé par le client via le lien du voucher : vérifié par construction (dossier réel terminé). */
@@ -1278,6 +1286,14 @@ export interface CreateBookingInput {
     currency: Currency;
     locale: Locale;
     client: { fullName: string; email: string; phone: string; flightNumber?: string; notes?: string };
+    attribution?: {
+        source: string;
+        referrer?: string;
+        utmSource?: string;
+        utmMedium?: string;
+        utmCampaign?: string;
+        landingPage?: string;
+    };
 }
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
@@ -1339,6 +1355,24 @@ export function validateCreateBooking(input: unknown): ValidationResult<CreateBo
 
     if (errors.length > 0) return { ok: false, errors };
 
+    let attribution: CreateBookingInput["attribution"];
+    if (body.attribution && typeof body.attribution === "object") {
+        const a = body.attribution as Record<string, unknown>;
+        const clean = (v: unknown, max: number) =>
+            typeof v === "string" && v.trim() ? v.trim().slice(0, max) : undefined;
+        const source = clean(a.source, 80);
+        if (source) {
+            attribution = {
+                source,
+                referrer: clean(a.referrer, 300),
+                utmSource: clean(a.utmSource, 80),
+                utmMedium: clean(a.utmMedium, 80),
+                utmCampaign: clean(a.utmCampaign, 120),
+                landingPage: clean(a.landingPage, 200),
+            };
+        }
+    }
+
     return {
         ok: true,
         value: {
@@ -1353,6 +1387,7 @@ export function validateCreateBooking(input: unknown): ValidationResult<CreateBo
             driverAge: body.driverAge === undefined ? undefined : driverAge,
             currency,
             locale,
+            attribution,
             client: {
                 fullName,
                 email,

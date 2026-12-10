@@ -142,6 +142,7 @@ export async function POST(request: NextRequest) {
                                             `• Acompte payé (Stripe) : ${updated.paidEur} €`,
                                             `• Solde sur place : ${updated.quote.balanceMad} MAD (~${updated.quote.balanceEur} €)`,
                                             `• Caution : ${updated.quote.hasZeroDeposit ? "0 € (Franchise Zéro)" : "300 € (Standard)"}`,
+                                            `• Source : ${updated.attribution?.source || "Direct"}${updated.attribution?.landingPage ? ` (Landing : ${updated.attribution.landingPage})` : ""}`,
                                             ``,
                                             `Ouvrir le Back-Office pour envoyer au loueur : ${siteOrigin}/admin`,
                                         ].join("\n"),

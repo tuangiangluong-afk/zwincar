@@ -104,6 +104,7 @@ export async function POST(request: Request) {
         },
         quote,
         paidEur: 0,
+        attribution: input.attribution,
         events: [{ at: now, type: "booking_created", actor: "client" }],
         lifecycleSent: [],
     };
@@ -146,6 +147,7 @@ export async function POST(request: Request) {
                         `• Dates : Du ${record.rental.pickupDate} (${record.rental.pickupTime}) au ${record.rental.returnDate} (${record.rental.returnTime}) — ${record.rental.days} j`,
                         `• Total : ${quote.totalEur} € (Acompte ${quote.acompteEur} € / Solde ${quote.balanceMad} MAD)`,
                         `• Option : ${quote.hasZeroDeposit ? "Franchise Zéro (0 € caution)" : "Standard (300 € caution)"}`,
+                        `• Source : ${record.attribution?.source || "Direct"}${record.attribution?.landingPage ? ` (Landing : ${record.attribution.landingPage})` : ""}${record.attribution?.referrer ? ` | Ref : ${record.attribution.referrer}` : ""}`,
                         ``,
                         `Dossier : ${origin}/admin`,
                     ].join("\n"),

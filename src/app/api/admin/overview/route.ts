@@ -82,6 +82,8 @@ export async function GET(request: Request) {
             hasZeroDeposit: b.quote.hasZeroDeposit,
             kycVerified: b.kyc?.verified ?? false,
             missing: b.status === "confirmed" ? readiness(b).missing : [],
+            source: b.attribution?.source || "Direct",
+            landingPage: b.attribution?.landingPage || null,
             createdAt: b.createdAt,
             accessToken: b.accessToken,
         }));
