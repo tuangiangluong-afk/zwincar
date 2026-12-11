@@ -45,7 +45,6 @@ type Copy = {
     guidesTitle: string;
     guides: { href: string; label: string }[];
     cta: string;
-    ctaHref: string;
     cityLabel: (name: string) => string;
 };
 
@@ -86,14 +85,14 @@ const COPY: Record<Locale, Copy> = {
         checks: [
             "Faites confirmer par écrit : 0 DH de caution, aucune empreinte bancaire, aucun dépôt en espèces.",
             "Méfiez-vous du « sans caution » qui se transforme en chèque de garantie ou en dépôt en espèces à l'arrivée.",
-            "Demandez ce que l'assurance exclut. Chez ZwinCar, les dégâts causés hors route goudronnée ne sont pas couverts par la Franchise Zéro.",
+            "Demandez ce que l'assurance exclut. Chez ZwinCar, la Franchise Zéro exclut pneus, jantes, vitres, dessous de caisse, perte des clés, erreur de carburant et hors route.",
             "Filmez le tour complet de la voiture au départ (jantes, pare-chocs, pare-brise, jauge, compteur) et vérifiez que chaque rayure figure sur l'état des lieux.",
         ],
         faqTitle: "Questions fréquentes",
         faqs: [
             {
                 q: "Peut-on louer une voiture au Maroc sans caution ?",
-                a: "Oui. Chez ZwinCar, la caution est de 0 € avec l'option Franchise Zéro ({zeroEur} €/jour). Sans l'option, elle est de {depositEur} € en espèces ou carte de débit, rendue au retour du véhicule.",
+                a: "Oui. Dans les 7 villes où ZwinCar loue en direct, la caution est de 0 € avec l'option Franchise Zéro ({zeroEur} €/jour). Sans cette option, elle est de {depositEur} € en espèces ou carte de débit, rendue au retour. Dans les villes desservies par un partenaire, le montant dépend du loueur.",
             },
             {
                 q: "Peut-on louer une voiture au Maroc sans carte de crédit ?",
@@ -105,7 +104,7 @@ const COPY: Record<Locale, Copy> = {
             },
             {
                 q: "Qu'est-ce que la Franchise Zéro ne couvre pas ?",
-                a: "Les dégâts causés hors route goudronnée. Le carburant se rend aussi au même niveau qu'au départ.",
+                a: "Selon nos CGV : pneus et crevaisons, jantes, bris de glace (vitres et rétroviseurs), dessous de caisse, perte des clés, erreur de carburant et dégâts causés hors route goudronnée.",
             },
             {
                 q: "Dans quelles villes la caution est-elle de 0 € ?",
@@ -118,8 +117,7 @@ const COPY: Record<Locale, Copy> = {
             { href: "/guides/arnaque-caution-restitution-voiture-maroc", label: "Arnaques à la caution : comment les éviter" },
             { href: "/prix-location-voiture-maroc", label: "Prix d'une location de voiture au Maroc" },
         ],
-        cta: "Voir les voitures et les prix",
-        ctaHref: "/",
+        cta: "Choisissez votre ville d'arrivée pour voir les voitures et le devis avec 0 € de caution :",
         cityLabel: (name) => `Location voiture ${name} sans caution`,
     },
     en: {
@@ -158,14 +156,14 @@ const COPY: Record<Locale, Copy> = {
         checks: [
             "Get it in writing: 0 MAD deposit, no card hold, no cash deposit.",
             "Watch out for a 'no deposit' offer that turns into a guarantee cheque or a cash deposit on arrival.",
-            "Ask what the insurance excludes. At ZwinCar, damage caused off paved roads is not covered by Zero Excess.",
+            "Ask what the insurance excludes. At ZwinCar, Zero Excess excludes tyres, rims, glass, underbody, lost keys, wrong fuel and off-road damage.",
             "Film a full walk-around of the car at pickup (rims, bumpers, windscreen, fuel gauge, odometer) and check every existing scratch is on the handover sheet.",
         ],
         faqTitle: "Frequently asked questions",
         faqs: [
             {
                 q: "Can I rent a car in Morocco without a deposit?",
-                a: "Yes. At ZwinCar the deposit is €0 with the Zero Excess option (€{zeroEur}/day). Without it, the deposit is €{depositEur} in cash or by debit card, returned when you bring the car back.",
+                a: "Yes. In the 7 cities where ZwinCar rents directly, the deposit is €0 with the Zero Excess option (€{zeroEur}/day). Without it, the deposit is €{depositEur} in cash or by debit card, returned at drop-off. In cities served by a partner, the amount depends on the agency.",
             },
             {
                 q: "Can I rent a car in Morocco without a credit card?",
@@ -177,7 +175,7 @@ const COPY: Record<Locale, Copy> = {
             },
             {
                 q: "What does Zero Excess not cover?",
-                a: "Damage caused off paved roads. Fuel also goes back at the same level as at pickup.",
+                a: "Per our T&Cs: tyres and punctures, rims, glass (windows and mirrors), underbody, lost keys, wrong fuel, and damage caused off paved roads.",
             },
             {
                 q: "In which cities is the deposit €0?",
@@ -190,8 +188,7 @@ const COPY: Record<Locale, Copy> = {
             { href: "/en/guides/car-rental-deposit-damage-scams-morocco", label: "Deposit and damage scams: how to avoid them" },
             { href: "/en/car-rental-prices-morocco", label: "Car rental prices in Morocco" },
         ],
-        cta: "See cars and prices",
-        ctaHref: "/en",
+        cta: "Pick your arrival city to see cars and a quote with a €0 deposit:",
         cityLabel: (name) => `Car rental ${name} no deposit`,
     },
     es: {
@@ -230,14 +227,14 @@ const COPY: Record<Locale, Copy> = {
         checks: [
             "Pida por escrito: 0 MAD de fianza, sin retención en tarjeta, sin depósito en efectivo.",
             "Desconfíe del «sin fianza» que se convierte en un cheque de garantía o un depósito en efectivo al llegar.",
-            "Pregunte qué excluye el seguro. En ZwinCar, los daños fuera de carreteras asfaltadas no están cubiertos por la Franquicia Cero.",
+            "Pregunte qué excluye el seguro. En ZwinCar, la Franquicia Cero excluye neumáticos, llantas, lunas, bajos, pérdida de llaves, error de combustible y fuera de asfalto.",
             "Grabe en vídeo toda la vuelta al coche al recogerlo (llantas, parachoques, parabrisas, combustible, cuentakilómetros) y compruebe que cada arañazo figura en el acta.",
         ],
         faqTitle: "Preguntas frecuentes",
         faqs: [
             {
                 q: "¿Se puede alquilar un coche en Marruecos sin fianza?",
-                a: "Sí. En ZwinCar la fianza es de 0 € con la opción Franquicia Cero ({zeroEur} €/día). Sin ella, es de {depositEur} € en efectivo o con tarjeta de débito, devuelta al entregar el coche.",
+                a: "Sí. En las 7 ciudades donde ZwinCar alquila directamente, la fianza es de 0 € con la opción Franquicia Cero ({zeroEur} €/día). Sin ella, es de {depositEur} € en efectivo o con tarjeta de débito, devuelta al entregar el coche. En las ciudades atendidas por un socio, el importe depende de la agencia.",
             },
             {
                 q: "¿Se puede alquilar un coche en Marruecos sin tarjeta de crédito?",
@@ -249,7 +246,7 @@ const COPY: Record<Locale, Copy> = {
             },
             {
                 q: "¿Qué no cubre la Franquicia Cero?",
-                a: "Los daños causados fuera de carreteras asfaltadas. El combustible se devuelve además al mismo nivel que en la recogida.",
+                a: "Según nuestras CGV: neumáticos y pinchazos, llantas, lunas (cristales y retrovisores), bajos, pérdida de llaves, error de combustible y daños fuera de carreteras asfaltadas.",
             },
             {
                 q: "¿En qué ciudades la fianza es de 0 €?",
@@ -262,8 +259,7 @@ const COPY: Record<Locale, Copy> = {
             { href: "/es/guides/estafas-fianza-danos-falsos-alquiler-coche-marruecos", label: "Estafas con la fianza: cómo evitarlas" },
             { href: "/es/guides/pagar-alquiler-coche-marruecos-efectivo-tarjeta-euros-dirhams", label: "Pagar en efectivo, con tarjeta, en euros o dírhams" },
         ],
-        cta: "Ver coches y precios",
-        ctaHref: "/es",
+        cta: "Elija su ciudad de llegada para ver los coches y un presupuesto con 0 € de fianza:",
         cityLabel: (name) => `Alquiler coche ${name} sin fianza`,
     },
     nl: {
@@ -302,14 +298,14 @@ const COPY: Record<Locale, Copy> = {
         checks: [
             "Laat schriftelijk bevestigen: 0 MAD borg, geen kaartblokkade, geen contante borg.",
             "Pas op voor 'zonder borg' dat bij aankomst verandert in een garantiecheque of contante borg.",
-            "Vraag wat de verzekering uitsluit. Bij ZwinCar is schade buiten verharde wegen niet gedekt door Nul Eigen Risico.",
+            "Vraag wat de verzekering uitsluit. Bij ZwinCar sluit Nul Eigen Risico banden, velgen, ruiten, onderkant, verloren sleutels, verkeerde brandstof en onverhard uit.",
             "Film bij het ophalen de hele auto rondom (velgen, bumpers, voorruit, brandstof, kilometerteller) en controleer dat elke kras op het overdrachtsformulier staat.",
         ],
         faqTitle: "Veelgestelde vragen",
         faqs: [
             {
                 q: "Kan ik in Marokko een auto huren zonder borg?",
-                a: "Ja. Bij ZwinCar is de borg € 0 met de optie Nul Eigen Risico (€ {zeroEur}/dag). Zonder de optie is de borg € {depositEur} contant of met betaalpas, terug bij het inleveren.",
+                a: "Ja. In de 7 steden waar ZwinCar rechtstreeks verhuurt, is de borg € 0 met de optie Nul Eigen Risico (€ {zeroEur}/dag). Zonder de optie is de borg € {depositEur} contant of met betaalpas, terug bij het inleveren. In steden met een partner hangt het bedrag af van de verhuurder.",
             },
             {
                 q: "Kan ik in Marokko een auto huren zonder creditcard?",
@@ -321,7 +317,7 @@ const COPY: Record<Locale, Copy> = {
             },
             {
                 q: "Wat dekt Nul Eigen Risico niet?",
-                a: "Schade buiten verharde wegen. De brandstof gaat bovendien terug op hetzelfde niveau als bij ophalen.",
+                a: "Volgens onze voorwaarden: banden en lekke banden, velgen, glasschade (ruiten en spiegels), onderkant, verloren sleutels, verkeerde brandstof en schade buiten verharde wegen.",
             },
             {
                 q: "In welke steden is de borg € 0?",
@@ -333,8 +329,7 @@ const COPY: Record<Locale, Copy> = {
             { href: "/nl/guides/auto-huren-marokko-zonder-creditcard-2026", label: "Auto huren in Marokko zonder creditcard" },
             { href: "/nl/guides/borgfraude-valse-schade-autohuur-marokko-voorkomen", label: "Borgfraude en valse schade voorkomen" },
         ],
-        cta: "Bekijk auto's en prijzen",
-        ctaHref: "/nl",
+        cta: "Kies uw aankomststad voor de auto's en een offerte met € 0 borg:",
         cityLabel: (name) => `Auto huren ${name} zonder borg`,
     },
 };
@@ -484,14 +479,20 @@ export default function NoDepositPage({ locale }: { locale: Locale }) {
                     </ul>
                 </section>
 
-                <div>
-                    <Link
-                        href={c.ctaHref}
-                        className="inline-flex items-center rounded-xl bg-[#C9572C] px-5 py-3 text-sm font-bold text-white hover:opacity-90"
-                    >
-                        {c.cta}
-                    </Link>
-                </div>
+                <section className="rounded-2xl bg-white border border-[#E7DFD5] p-5 space-y-3">
+                    <p className="font-bold text-slate-900">{c.cta}</p>
+                    <div className="flex flex-wrap gap-2">
+                        {directHubs.map((h) => (
+                            <Link
+                                key={h.slug}
+                                href={`${cityHref(locale, h.slug)}#vehicles`}
+                                className="inline-flex items-center rounded-xl bg-[#C9572C] px-4 py-2.5 text-sm font-bold text-white hover:opacity-90"
+                            >
+                                {h.name} ({h.airportCode})
+                            </Link>
+                        ))}
+                    </div>
+                </section>
             </main>
             <Footer locale={locale} />
         </div>

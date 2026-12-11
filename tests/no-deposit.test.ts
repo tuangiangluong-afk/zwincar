@@ -100,3 +100,30 @@ test("national no-deposit pages exist in 4 languages and are in the sitemap and 
         assert.ok(page.includes(`h1: "${h1}"`), h1);
     }
 });
+
+test("T&Cs state the Zero-Excess price and exclusions, and no page sells glass or tyre cover", () => {
+    const cgv = read("src/components/CGVClientView.tsx");
+    for (const needle of [
+        `${ZERO_EUR} €/jour`, "pneus et crevaisons", "dessous de caisse", "hors routes goudronnées",
+        `€${ZERO_EUR}/day`, "tyres and punctures", "underbody", "off paved roads",
+        `${ZERO_EUR} €/día`, "neumáticos y pinchazos",
+        `€ ${ZERO_EUR}/dag`, "banden en lekke banden",
+    ]) {
+        assert.ok(cgv.includes(needle), `CGV : « ${needle} » manquant`);
+    }
+    const sources = ["src/lib/i18n.ts", "src/lib/morocco-data.ts", "src/components/CGVClientView.tsx"].map(read).join("\n");
+    assert.doesNotMatch(sources, /Rachat total|Full Waiver|glass & tire waiver|bris de glace et pneus|Cobertura total de da|Volledige dekking voor krassen|100% (couvert|protected|cubierto|gedekt)/i);
+});
+
+test("no-deposit pages lead to a real quote: future dates, Zero Excess preselected, partners via affiliate", () => {
+    const view = read("src/components/pSEO/IntentLandingView.tsx");
+    assert.doesNotMatch(view, /useState\("20\d\d-\d\d-\d\d"\)/, "dates codées en dur");
+    assert.match(view, /selectedUpsells = \["franchise-zero"/);
+    assert.match(view, /isPartnerOnlyHub\(hub\.slug\)\) setIsAffiliateOpen\(true\)/);
+    const page = read("src/components/NoDepositPage.tsx");
+    assert.match(page, /cityHref\(locale, h\.slug\)\}#vehicles/);
+    // La 1re réponse de la FAQ nationale borne l'offre aux villes en direct (une IA peut la citer seule).
+    for (const scoped of ["Dans les 7 villes où ZwinCar loue en direct", "In the 7 cities where ZwinCar rents directly", "En las 7 ciudades donde ZwinCar alquila directamente", "In de 7 steden waar ZwinCar rechtstreeks verhuurt"]) {
+        assert.ok(page.includes(scoped), scoped);
+    }
+});

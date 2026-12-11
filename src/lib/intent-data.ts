@@ -143,10 +143,10 @@ export const PURCHASE_INTENTS: PurchaseIntent[] = [
                     nl: "Wat Nul Eigen Risico dekt, en wat niet",
                 },
                 desc: {
-                    fr: "Avec la Franchise Zéro, la caution tombe à 0 €. Les dégâts causés hors route goudronnée ne sont pas couverts : restez sur l'asphalte et les pistes d'accès autorisées pour votre modèle. Le carburant se rend au même niveau qu'au départ.",
-                    en: "With Zero Excess the deposit drops to €0. Damage caused off paved roads is not covered: stay on asphalt and the access tracks allowed for your model. Fuel goes back at the same level as at pickup.",
-                    es: "Con la Franquicia Cero la fianza baja a 0 €. Los daños causados fuera de carreteras asfaltadas no están cubiertos: circule por asfalto y por las pistas de acceso autorizadas para su modelo. El combustible se devuelve al mismo nivel que en la recogida.",
-                    nl: "Met Nul Eigen Risico zakt de borg naar € 0. Schade buiten verharde wegen is niet gedekt: blijf op asfalt en op de toegangswegen die voor uw model zijn toegestaan. De brandstof gaat terug op hetzelfde niveau als bij ophalen.",
+                    fr: "Avec la Franchise Zéro, la caution tombe à 0 € et la franchise carrosserie et vol aussi. Restent exclus (CGV) : pneus et crevaisons, jantes, vitres et rétroviseurs, dessous de caisse, perte des clés, erreur de carburant et dégâts hors route goudronnée.",
+                    en: "With Zero Excess the deposit and the bodywork and theft excess drop to €0. Still excluded (T&Cs): tyres and punctures, rims, windows and mirrors, underbody, lost keys, wrong fuel and damage off paved roads.",
+                    es: "Con la Franquicia Cero la fianza y la franquicia por carrocería y robo bajan a 0 €. Siguen excluidos (CGV): neumáticos y pinchazos, llantas, cristales y retrovisores, bajos, pérdida de llaves, error de combustible y daños fuera del asfalto.",
+                    nl: "Met Nul Eigen Risico zakken de borg en het eigen risico voor carrosserie en diefstal naar € 0. Blijven uitgesloten (voorwaarden): banden en lekke banden, velgen, ruiten en spiegels, onderkant, verloren sleutels, verkeerde brandstof en schade buiten verharde wegen.",
                 },
             },
             {

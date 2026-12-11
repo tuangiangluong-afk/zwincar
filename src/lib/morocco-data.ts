@@ -118,10 +118,10 @@ export interface UpsellOption {
 export const UPSELL_OPTIONS: UpsellOption[] = [
     {
         id: "franchise-zero",
-        name: "Pack Sérénité : Zéro Caution (0 €) & Rachat Total",
-        nameEn: "Serenity Pack: Zero Deposit (€0) & Full Waiver",
-        tagline: "Caution 0 € absolue (au lieu de 300 €) • Rachat franchise rayures, bris de glace et pneus",
-        taglineEn: "Strict €0 deposit (instead of €300) • Full scratch, glass & tire waiver",
+        name: "Pack Sérénité : Zéro Caution (0 €) & Franchise Zéro",
+        nameEn: "Serenity Pack: Zero Deposit (€0) & Zero Excess",
+        tagline: "Caution 0 € (au lieu de 300 €) • Franchise carrosserie et vol à 0 € (hors pneus, jantes, vitres, dessous de caisse, hors route)",
+        taglineEn: "€0 deposit (instead of €300) • €0 excess for bodywork and theft (excl. tyres, rims, glass, underbody, off-road)",
         description: "Zéro euro de dépôt de garantie (ni cash, ni CB). Remise des clés express sans blocage bancaire.",
         descriptionEn: "Zero deposit required (no cash, no credit card block). Express key delivery at airport.",
         priceEur: 10,

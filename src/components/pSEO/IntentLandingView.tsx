@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import {
     ShieldCheck,
@@ -17,11 +17,12 @@ import {
     Fuel,
     Check,
 } from "lucide-react";
-import { CityHub, VehicleModel, MOROCCAN_HUBS, VEHICLE_FLEET, getLocalizedAirportName } from "@/lib/morocco-data";
+import { CityHub, VehicleModel, MOROCCAN_HUBS, VEHICLE_FLEET, UPSELL_OPTIONS, getLocalizedAirportName } from "@/lib/morocco-data";
 import { PurchaseIntent, PURCHASE_INTENTS, fillIntentText, intentCopyForHub, isPartnerOnlyHub, NATIONAL_NO_DEPOSIT_PATHS } from "@/lib/intent-data";
 import { PointOfService, getPosForHub } from "@/lib/pos-data";
 import { Locale, getTranslation } from "@/lib/i18n";
 import { BookingCheckoutModal } from "@/components/BookingCheckoutModal";
+import { AffiliateExitDrawer } from "@/components/AffiliateExitDrawer";
 
 interface IntentLandingViewProps {
     hub: CityHub;
@@ -37,9 +38,37 @@ export default function IntentLandingView({ hub, intent, locale }: IntentLanding
     const [selectedVehicle, setSelectedVehicle] = useState<VehicleModel | null>(null);
     const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
     const [currency, setCurrency] = useState<"EUR" | "MAD">("EUR");
-    const [pickupDate, setPickupDate] = useState("2026-11-15");
-    const [returnDate, setReturnDate] = useState("2026-11-21");
-    const days = 6;
+    // Mêmes règles que le catalogue des pages ville : dates à venir (J+2 → J+5) ou reprises de l'URL,
+    // Franchise Zéro pré-cochée (une page « sans caution » doit mener à un devis à 0 € de caution).
+    const today = new Date();
+    const isoIn = (n: number) => new Date(today.getTime() + n * 86_400_000).toISOString().split("T")[0];
+    const [pickupDate, setPickupDate] = useState(isoIn(2));
+    const [returnDate, setReturnDate] = useState(isoIn(5));
+    const [pickupTime, setPickupTime] = useState("11:00");
+    const [returnTime, setReturnTime] = useState("11:00");
+    useEffect(() => {
+        const params = new URLSearchParams(window.location.search);
+        const p = params.get("pickupDate");
+        const r = params.get("returnDate");
+        const pt = params.get("pickupTime");
+        const rt = params.get("returnTime");
+        if (p && /^\d{4}-\d{2}-\d{2}$/.test(p)) setPickupDate(p);
+        if (r && /^\d{4}-\d{2}-\d{2}$/.test(r)) setReturnDate(r);
+        if (pt && /^([01]\d|2[0-3]):[0-5]\d$/.test(pt)) setPickupTime(pt);
+        if (rt && /^([01]\d|2[0-3]):[0-5]\d$/.test(rt)) setReturnTime(rt);
+    }, []);
+    const days = Math.max(1, Math.ceil(Math.abs(new Date(returnDate).getTime() - new Date(pickupDate).getTime()) / 86_400_000));
+
+    const selectedUpsells = ["franchise-zero", "conducteur-additionnel"];
+    let platformUpsellsEur = 0;
+    let vendorUpsellsEur = 0;
+    for (const id of selectedUpsells) {
+        const item = UPSELL_OPTIONS.find((u) => u.id === id);
+        if (!item) continue;
+        const cost = item.type === "per_day" ? item.priceEur * days : item.priceEur;
+        if (item.provider === "platform") platformUpsellsEur += cost;
+        else vendorUpsellsEur += cost;
+    }
 
     // Filter vehicles according to intent
     const filteredVehicles = VEHICLE_FLEET.filter((v) => {
@@ -55,9 +84,12 @@ export default function IntentLandingView({ hub, intent, locale }: IntentLanding
         }
     });
 
+    // Ville sans agence signée : pas de réservation directe (l'API la refuse), on passe par le partenaire.
+    const [isAffiliateOpen, setIsAffiliateOpen] = useState(false);
     const handleOpenCheckout = (vehicle: VehicleModel) => {
         setSelectedVehicle(vehicle);
-        setIsCheckoutOpen(true);
+        if (isPartnerOnlyHub(hub.slug)) setIsAffiliateOpen(true);
+        else setIsCheckoutOpen(true);
     };
 
     // Villes en affiliation : texte honnête (la caution dépend du partenaire), pas nos garanties.
@@ -151,7 +183,7 @@ export default function IntentLandingView({ hub, intent, locale }: IntentLanding
             </section>
 
             {/* Curated Vehicles Grid Matching the Intent */}
-            <section className="py-12">
+            <section id="vehicles" className="py-12 scroll-mt-20">
                 <div className="container mx-auto px-4 max-w-6xl">
                     <div className="flex items-baseline justify-between mb-8 pb-4 border-b border-slate-200">
                         <div>
@@ -448,7 +480,19 @@ export default function IntentLandingView({ hub, intent, locale }: IntentLanding
             </section>
 
             {/* Checkout Modal when user clicks "Réserver" */}
-            {selectedVehicle && (
+            {selectedVehicle && isPartnerOnlyHub(hub.slug) && (
+                <AffiliateExitDrawer
+                    isOpen={isAffiliateOpen}
+                    onClose={() => setIsAffiliateOpen(false)}
+                    vehicle={selectedVehicle}
+                    hub={hub}
+                    pickupDate={pickupDate}
+                    returnDate={returnDate}
+                    locale={locale}
+                />
+            )}
+
+            {selectedVehicle && !isPartnerOnlyHub(hub.slug) && (
                 <BookingCheckoutModal
                     isOpen={isCheckoutOpen}
                     onClose={() => setIsCheckoutOpen(false)}
@@ -456,17 +500,20 @@ export default function IntentLandingView({ hub, intent, locale }: IntentLanding
                     pickupHubSlug={hub.slug}
                     pickupDate={pickupDate}
                     returnDate={returnDate}
+                    pickupTime={pickupTime}
+                    returnTime={returnTime}
                     days={days}
-                    selectedUpsells={["conducteur-additionnel"]}
-                    vendorUpsellsEur={0}
-                    vendorUpsellsMad={0}
-                    platformUpsellsEur={0}
-                    platformUpsellsMad={0}
-                    depositAcompteEur={Math.round(selectedVehicle.dailyPriceEur * days * 0.2)}
-                    depositAcompteMad={Math.round(selectedVehicle.dailyPriceMad * days * 0.2)}
-                    balanceOnSiteEur={Math.round(selectedVehicle.dailyPriceEur * days * 0.8)}
-                    balanceOnSiteMad={Math.round(selectedVehicle.dailyPriceMad * days * 0.8)}
+                    selectedUpsells={selectedUpsells}
+                    vendorUpsellsEur={vendorUpsellsEur}
+                    vendorUpsellsMad={vendorUpsellsEur * 11}
+                    platformUpsellsEur={platformUpsellsEur}
+                    platformUpsellsMad={platformUpsellsEur * 11}
+                    depositAcompteEur={Math.round((selectedVehicle.dailyPriceEur * days + vendorUpsellsEur) * 0.2) + platformUpsellsEur}
+                    depositAcompteMad={(Math.round((selectedVehicle.dailyPriceEur * days + vendorUpsellsEur) * 0.2) + platformUpsellsEur) * 11}
+                    balanceOnSiteEur={selectedVehicle.dailyPriceEur * days + vendorUpsellsEur - Math.round((selectedVehicle.dailyPriceEur * days + vendorUpsellsEur) * 0.2)}
+                    balanceOnSiteMad={(selectedVehicle.dailyPriceEur * days + vendorUpsellsEur - Math.round((selectedVehicle.dailyPriceEur * days + vendorUpsellsEur) * 0.2)) * 11}
                     currency={currency}
+                    locale={locale}
                 />
             )}
         </div>

@@ -111,7 +111,7 @@ export function buildFacts(): Fact[] {
     const tracksOk = VEHICLE_FLEET.filter((v) => v.pistePolicy !== "Asphalte uniquement").map((v) => v.name);
     add("location", `routes goudronnées uniquement : ${asphaltOnly.join(", ")}`, SRC.fleet);
     add("location", `pistes d'accès aux hébergements autorisées : ${tracksOk.join(", ")}`, SRC.fleet);
-    add("location", "les dommages hors route goudronnée ne sont pas couverts par la Franchise Zéro", `${SRC.fleet} + https://zwincar.com/llms.txt`);
+    add("location", "la Franchise Zéro ramène à 0 € la franchise carrosserie et vol ; exclusions : pneus et crevaisons, jantes, bris de glace (vitres et rétroviseurs), dessous de caisse, perte des clés, erreur de carburant, dommages hors route goudronnée", "https://zwincar.com/cgv (zwincar/src/components/CGVClientView.tsx)");
     add(
         "location",
         "le modèle réservé ; s'il est indisponible, un équivalent de même catégorie et même boîte, sinon un surclassement gratuit",

@@ -195,8 +195,8 @@
     "checkedAt": "2026-12-07"
   },
   {
-    "text": "les dommages hors route goudronnée ne sont pas couverts par la Franchise Zéro",
-    "source": "zwincar/src/lib/morocco-data.ts (catalogue VEHICLE_FLEET) + https://zwincar.com/llms.txt",
+    "text": "la Franchise Zéro ramène à 0 € la franchise carrosserie et vol ; exclusions : pneus et crevaisons, jantes, bris de glace (vitres et rétroviseurs), dessous de caisse, perte des clés, erreur de carburant, dommages hors route goudronnée",
+    "source": "https://zwincar.com/cgv (zwincar/src/components/CGVClientView.tsx)",
     "checkedAt": "2026-12-07"
   },
   {

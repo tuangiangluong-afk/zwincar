@@ -60,7 +60,7 @@ Règle : tout chiffre, prix, délai ou condition ZwinCar d'un guide doit figurer
 - kilométrage illimité, aucun kilomètre facturé au retour
 - routes goudronnées uniquement : Renault Clio 5 Automatique, Peugeot 208 PureTech, Hyundai Grand i10, Hyundai Accent 1.6 CRDi, Hyundai Staria (9 Places), Volkswagen Golf 8 Automatique, Fiat 500 Cabriolet Automatique, Audi A3 Sportback S-Line Automatique, Mercedes-Benz CLA Coupé AMG Line, Porsche Macan PDK Automatique
 - pistes d'accès aux hébergements autorisées : Dacia Sandero Stepway, Dacia Duster Prestige 4x4, Hyundai Tucson BVA Luxe, Toyota Land Cruiser Prado TX (7 Places), Dacia Jogger (7 Places), Toyota Hilux 4x4 Double Cabine, Dacia Logan 3 Berline, Volkswagen T-Roc R-Line Automatique, Audi Q3 Sportback Black Edition
-- les dommages hors route goudronnée ne sont pas couverts par la Franchise Zéro
+- la Franchise Zéro ramène à 0 € la franchise carrosserie et vol ; exclusions : pneus et crevaisons, jantes, bris de glace (vitres et rétroviseurs), dessous de caisse, perte des clés, erreur de carburant, dommages hors route goudronnée
 - le modèle réservé ; s'il est indisponible, un équivalent de même catégorie et même boîte, sinon un surclassement gratuit
 
 ### flotte
