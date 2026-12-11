@@ -58,7 +58,7 @@ Règle : tout chiffre, prix, délai ou condition ZwinCar d'un guide doit figurer
 - durée maximale d'une location en ligne : 90 jours
 - carburant : restitution au même niveau qu'au départ
 - kilométrage illimité, aucun kilomètre facturé au retour
-- routes goudronnées uniquement : Renault Clio 5 Automatique, Peugeot 208 PureTech, Hyundai Grand i10, Hyundai Accent 1.6 CRDi, Hyundai Staria (9 Places), Volkswagen Golf 8 Automatique, Fiat 500 Cabriolet Automatique, Audi A3 Sportback S-Line Automatique, Mercedes-Benz CLA Coupé AMG Line, Porsche Macan PDK Automatique
+- routes goudronnées uniquement : Renault Clio 5 Automatique, Peugeot 208 PureTech, Hyundai Grand i10, Hyundai Accent 1.6 CRDi, Hyundai Staria (9 Places), Volkswagen Golf 8 Automatique, Fiat 500 Cabriolet Automatique, Audi A3 Sportback S-Line Automatique, Mercedes-Benz CLA Coupé AMG Line, Porsche Macan PDK Automatique, Hyundai i20 Automatique, Cupra Leon Automatique, Mercedes-Benz Classe A AMG Line, Volkswagen Touareg R-Line Automatique, BMW Série 4 Cabriolet M Sport, Audi Q8 Black Edition
 - pistes d'accès aux hébergements autorisées : Dacia Sandero Stepway, Dacia Duster Prestige 4x4, Hyundai Tucson BVA Luxe, Toyota Land Cruiser Prado TX (7 Places), Dacia Jogger (7 Places), Toyota Hilux 4x4 Double Cabine, Dacia Logan 3 Berline, Volkswagen T-Roc R-Line Automatique, Audi Q3 Sportback Black Edition
 - la Franchise Zéro ramène à 0 € la franchise carrosserie et vol ; exclusions : pneus et crevaisons, jantes, bris de glace (vitres et rétroviseurs), dessous de caisse, perte des clés, erreur de carburant, dommages hors route goudronnée
 - le modèle réservé ; s'il est indisponible, un équivalent de même catégorie et même boîte, sinon un surclassement gratuit
@@ -83,6 +83,12 @@ Règle : tout chiffre, prix, délai ou condition ZwinCar d'un guide doit figurer
 - Audi Q3 Sportback Black Edition : Premium, 5 places, boîte automatique, Diesel, dès 109 €/jour (1200 MAD) en saison standard
 - Mercedes-Benz CLA Coupé AMG Line : Premium, 5 places, boîte automatique, Diesel, dès 125 €/jour (1375 MAD) en saison standard
 - Porsche Macan PDK Automatique : Premium, 5 places, boîte automatique, Essence, dès 210 €/jour (2310 MAD) en saison standard
+- Hyundai i20 Automatique : Citadine, 5 places, boîte automatique, Essence, dès 38 €/jour (420 MAD) en saison standard
+- Cupra Leon Automatique : Premium, 5 places, boîte automatique, Essence, dès 85 €/jour (935 MAD) en saison standard
+- Mercedes-Benz Classe A AMG Line : Premium, 5 places, boîte automatique, Diesel, dès 115 €/jour (1265 MAD) en saison standard
+- Volkswagen Touareg R-Line Automatique : SUV & 4x4, 5 places, boîte automatique, Diesel, dès 165 €/jour (1815 MAD) en saison standard
+- BMW Série 4 Cabriolet M Sport : Premium, 4 places, boîte automatique, Diesel, dès 175 €/jour (1925 MAD) en saison standard
+- Audi Q8 Black Edition : Premium, 5 places, boîte automatique, Diesel, dès 240 €/jour (2640 MAD) en saison standard
 
 ### villes
 - Marrakech : prise en charge à l'aéroport Marrakech Menara (RAK), à 5 km du centre
