@@ -1687,7 +1687,7 @@ export const VEHICLE_FLEET: VehicleModel[] = [
         brand: "Hyundai",
         model: "i20",
         category: "Citadine",
-        categoryEn: "City Car",
+        categoryEn: "City",
         seats: 5,
         doors: 5,
         transmission: "Automatique",
