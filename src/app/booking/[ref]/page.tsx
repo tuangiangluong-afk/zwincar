@@ -712,7 +712,7 @@ export default function BookingVoucherPage() {
                         </div>
                     </div>
 
-                    {/* LIVE FLIGHT TRACKER & RADAR GUARANTEE */}
+                    {/* N° DE VOL : transmis au loueur, lien Flightradar24 (aucun suivi automatique) */}
                     <div className="rounded-3xl bg-white border border-[#ECE5D9] p-6 sm:p-8 shadow-sm space-y-4">
                         <div className="flex items-center justify-between">
                             <div className="flex items-center gap-3">
@@ -777,9 +777,18 @@ export default function BookingVoucherPage() {
                         <div className="rounded-2xl bg-blue-50/60 border border-blue-200/80 p-4 space-y-2 text-xs text-blue-950">
                             <div className="flex items-center justify-between font-bold">
                                 <span>{t.voucher.flightRadarStatus}</span>
-                                <span className="text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-full text-[11px] font-bold">
-                                    {t.voucher.flightRadarOnTime}
-                                </span>
+                                {client.flightNumber ? (
+                                    <a
+                                        href={`https://www.flightradar24.com/data/flights/${client.flightNumber.toLowerCase()}`}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="text-blue-700 underline underline-offset-2 text-[11px] font-bold"
+                                    >
+                                        {t.voucher.flightRadarOnTime}
+                                    </a>
+                                ) : (
+                                    <span className="text-slate-500 text-[11px]">—</span>
+                                )}
                             </div>
                             <p className="text-slate-600 leading-relaxed text-[11px]">
                                 {t.voucher.flightGuaranteeDesc}

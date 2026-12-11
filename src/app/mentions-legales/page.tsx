@@ -78,7 +78,7 @@ export default function MentionsLegales() {
                     <div className="rounded-3xl border border-[#E7DFD5] bg-white p-6 sm:p-8 shadow-xs">
                         <h2 className="mb-4 text-xl font-bold text-slate-900">5. Données Personnelles (RGPD & CNDP Maroc)</h2>
                         <p className="text-sm text-slate-600 leading-relaxed mb-3">
-                            Les données renseignées lors d&apos;une réservation (nom, coordonnées WhatsApp, email, numéro de vol) sont traitées conformément aux dispositions légales afin de garantir la mise à disposition du véhicule et le suivi en direct des vols à l&apos;arrivée.
+                            Les données renseignées lors d&apos;une réservation (nom, coordonnées WhatsApp, email, numéro de vol) sont traitées conformément aux dispositions légales afin de garantir la mise à disposition du véhicule et d&apos;organiser l&apos;accueil à l&apos;arrivée.
                         </p>
                         <p className="text-sm text-slate-600 leading-relaxed">
                             Conformément à la réglementation, vous bénéficiez d&apos;un droit d&apos;accès, de rectification et d&apos;effacement de vos données personnelles sur simple demande à hello@zwincar.com.

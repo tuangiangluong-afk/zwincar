@@ -135,7 +135,7 @@ export const VS_COMPETITORS: VsComparison[] = [
                 label: { fr: "Retard d'avion à l'arrivée", en: "Flight delays at arrival", es: "Retrasos de vuelo a la llegada", nl: "Vluchtvertraging bij aankomst" },
                 competitorValue: { fr: "Risque de « No-Show » ou frais d'attente", en: "Risk of cancellation or after-hours fee", es: "Riesgo de cancelación por 'No-Show'", nl: "Risico op no-show of toeslag na sluitingstijd" },
                 competitorStatus: "warning",
-                zwincarValue: { fr: "Suivi en direct FlightRadar24, 0€ de frais", en: "Live FlightRadar24 tracking, €0 extra fee", es: "Seguimiento en directo FlightRadar24, 0€ recargo", nl: "Live FlightRadar24 tracking, €0 toeslag" },
+                zwincarValue: { fr: "N° de vol transmis au loueur, retard signalé sur WhatsApp 24/7", en: "Flight number shared with the agency, delays reported on WhatsApp 24/7", es: "Nº de vuelo enviado a la agencia, retrasos por WhatsApp 24/7", nl: "Vluchtnummer gedeeld met de verhuurder, vertraging melden via WhatsApp 24/7" },
                 zwincarHighlight: true,
             },
         ],
@@ -258,10 +258,10 @@ export const VS_COMPETITORS: VsComparison[] = [
             nl: "Bureauvergelijking 2026",
         },
         keyTakeaway: {
-            fr: "BSP Auto est un courtier historique réputé en Europe, mais son modèle montre ses limites au Maroc : il transmet votre réservation à des franchisés d'aéroport qui exigent une carte de crédit avec 1 200 € à 2 000 € de caution. Si votre vol a 2 heures de retard, le service client téléphonique parisien est fermé, et l'agence locale peut annuler votre dossier pour non-présentation. ZwinCar suit votre vol en direct et un agent d'astreinte vous attend personnellement avec vos clés.",
-            en: "BSP Auto is a legacy French broker, but its model fails travelers in Morocco: it resells stock from airport franchisees who freeze €1,200 to €2,000 on credit cards. If your flight is delayed by 2 hours, BSP's Paris phone lines are closed, risking a 'no-show' cancellation. ZwinCar monitors your flight live via radar and keeps your agent waiting at the gate.",
-            es: "BSP Auto es un intermediario clásico. En Marruecos revende vehículos de franquicias que exigen tarjeta de crédito con 1.200 € a 2.000 € de bloqueo. Si el vuelo se retrasa, su centralita en París está cerrada. ZwinCar rastrea su vuelo en tiempo real y garantiza la entrega sin sobrecostes.",
-            nl: "BSP Auto is een traditionele tussenpersoon. In Marokko stuurt het boekingen door naar baliebedrijven die € 1.200 tot € 2.000 blokkeren op een creditcard. Bij vluchtvertraging is de Franse klantenservice gesloten. ZwinCar volgt uw vlucht live en zorgt dat de agent op u wacht.",
+            fr: "BSP Auto est un courtier historique réputé en Europe, mais son modèle montre ses limites au Maroc : il transmet votre réservation à des franchisés d'aéroport qui exigent une carte de crédit avec 1 200 € à 2 000 € de caution. Si votre vol a 2 heures de retard, le service client téléphonique parisien est fermé, et l'agence locale peut annuler votre dossier pour non-présentation. Chez ZwinCar, votre n° de vol est transmis au loueur et le support WhatsApp répond 24/7 : en cas de retard, la remise des clés est décalée.",
+            en: "BSP Auto is a legacy French broker, but its model fails travelers in Morocco: it resells stock from airport franchisees who freeze €1,200 to €2,000 on credit cards. If your flight is delayed by 2 hours, BSP's Paris phone lines are closed, risking a 'no-show' cancellation. At ZwinCar, your flight number is shared with the rental agency and WhatsApp support answers 24/7: if you are delayed, the key handover is moved.",
+            es: "BSP Auto es un intermediario clásico. En Marruecos revende vehículos de franquicias que exigen tarjeta de crédito con 1.200 € a 2.000 € de bloqueo. Si el vuelo se retrasa, su centralita en París está cerrada. En ZwinCar, su nº de vuelo se envía a la agencia y el soporte WhatsApp responde 24/7: si se retrasa, movemos la entrega de llaves.",
+            nl: "BSP Auto is een traditionele tussenpersoon. In Marokko stuurt het boekingen door naar baliebedrijven die € 1.200 tot € 2.000 blokkeren op een creditcard. Bij vluchtvertraging is de Franse klantenservice gesloten. Bij ZwinCar gaat uw vluchtnummer naar de verhuurder en antwoordt de WhatsApp-support 24/7: bij vertraging verschuiven we de sleuteloverdracht.",
         },
         tableHeaders: {
             criteria: { fr: "Critère de Comparaison", en: "Comparison Factor", es: "Criterio de Comparación", nl: "Vergelijkingscriterium" },
@@ -287,7 +287,7 @@ export const VS_COMPETITORS: VsComparison[] = [
                 label: { fr: "Retard de vol après 20h", en: "Flight delays after 8 PM", es: "Retrasos de vuelo después de las 20h", nl: "Vluchtvertraging na 20:00 uur" },
                 competitorValue: { fr: "Service client fermé, risque de no-show", en: "Call center closed, cancellation risk", es: "Atención telefónica cerrada, riesgo de no-show", nl: "Helpdesk gesloten, risico op no-show" },
                 competitorStatus: "bad",
-                zwincarValue: { fr: "Suivi en direct FlightRadar, agent d'astreinte H24", en: "Live FlightRadar tracking, on-duty agent 24/7", es: "Seguimiento FlightRadar, agente de guardia 24/7", nl: "Live vluchtvolging, 24/7 agent aanwezig" },
+                zwincarValue: { fr: "N° de vol transmis au loueur, support WhatsApp 24/7", en: "Flight number shared with the agency, WhatsApp support 24/7", es: "Nº de vuelo enviado a la agencia, soporte WhatsApp 24/7", nl: "Vluchtnummer gedeeld met de verhuurder, WhatsApp-support 24/7" },
                 zwincarHighlight: true,
             },
             {
@@ -344,10 +344,10 @@ export const VS_COMPETITORS: VsComparison[] = [
                     nl: "Kan ik mijn boeking aanpassen bij vluchtvertraging?",
                 },
                 a: {
-                    fr: "Chez BSP Auto, toute modification passe par leur centrale d'appel en France, fermée le soir. Chez ZwinCar, nous suivons votre numéro de vol en direct sur FlightRadar24 : même avec 3 heures de retard à 1h du matin, notre agent vous attend avec le sourire et sans frais supplémentaires.",
-                    en: "With BSP Auto, modifications require contacting their French office during business hours. At ZwinCar, we track your flight number in real time: even if your plane arrives at 1 AM with a 3-hour delay, your agent is at the terminal waiting with your keys at no extra charge.",
-                    es: "En BSP Auto cualquier cambio depende del horario de oficina en Francia. En ZwinCar seguimos su vuelo en directo: aunque aterrice de madrugada con retraso, el agente le espera con las llaves sin recargo.",
-                    nl: "Bij BSP Auto moet u bellen naar Frankrijk tijdens kantooruren. ZwinCar volgt uw vluchtnummer live via radar: zelfs bij uren vertraging 's nachts staat de agent kosteloos voor u klaar.",
+                    fr: "Chez BSP Auto, toute modification passe par leur centrale d'appel en France, fermée le soir. Chez ZwinCar, votre numéro de vol est transmis au loueur, et le support WhatsApp répond 24/7 : en cas de retard, prévenez-nous et la remise des clés est décalée.",
+                    en: "With BSP Auto, modifications require contacting their French office during business hours. At ZwinCar, your flight number is shared with the rental agency and WhatsApp support answers 24/7: if you are delayed, tell us and the key handover is moved.",
+                    es: "En BSP Auto cualquier cambio depende del horario de oficina en Francia. En ZwinCar su nº de vuelo se envía a la agencia y el soporte WhatsApp responde 24/7: si se retrasa, avísenos y movemos la entrega de llaves.",
+                    nl: "Bij BSP Auto moet u bellen naar Frankrijk tijdens kantooruren. Bij ZwinCar gaat uw vluchtnummer naar de verhuurder en antwoordt de WhatsApp-support 24/7: bij vertraging laat u het ons weten en verschuiven we de sleuteloverdracht.",
                 },
             },
             {

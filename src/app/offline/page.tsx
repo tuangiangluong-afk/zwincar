@@ -43,7 +43,7 @@ export default function OfflinePage() {
                         <strong>Navigation GPS Hors Ligne :</strong> Si vous n&apos;avez pas de forfait data international, pensez à utiliser Google Maps en téléchargeant la zone Maroc en mode hors-ligne, ou installez l&apos;application gratuite Maps.me ou Organic Maps avec la carte du Maroc déjà enregistrée.
                     </li>
                     <li>
-                        <strong>Vol Retardé ou Arrivée Décalée :</strong> Grâce au numéro de vol renseigné dans votre réservation, votre agent local suit l&apos;atterrissage réel de votre avion sur FlightRadar24 et maintient votre véhicule sans surcoût même en cas de retard de plusieurs heures.
+                        <strong>Vol Retardé ou Arrivée Décalée :</strong> Votre numéro de vol est transmis au loueur. Prévenez-nous sur WhatsApp avec votre nouvel horaire pour décaler la remise des clés.
                     </li>
                     <li>
                         <strong>Numéros d&apos;Urgence Maroc (Appels GSM gratuits sans data) :</strong>

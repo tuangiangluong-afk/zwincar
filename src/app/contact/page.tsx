@@ -66,7 +66,7 @@ const CONTACT_I18N: Record<
         title: "Une question ? Notre équipe vous répond immédiatement.",
         subtitle: "Pour une réservation en cours, une modification d'horaire de vol ou une demande de devis sur mesure, contactez nos équipes locales à Marrakech, Casablanca, Agadir, Tanger et Fès.",
         whatsappTitle: "WhatsApp Concierge VIP",
-        whatsappDesc: "Réponse en moins de 5 min. Idéal pour suivi de vol et remise des clés.",
+        whatsappDesc: "Disponible 24/7. Idéal pour un retard de vol et la remise des clés.",
         whatsappCta: "Écrire sur WhatsApp",
         sosTitle: "SOS & Urgence 24/7",
         sosDesc: "Assistance panne, accrochage ou question urgente sur route au Maroc.",
@@ -103,7 +103,7 @@ const CONTACT_I18N: Record<
         faqs: [
             {
                 q: "Mon vol a du retard, que faire ?",
-                a: "Rien à faire ! Notre agent suit votre vol en direct sur FlightRadar24 et vous attend au parking quel que soit le retard sans frais additionnel.",
+                a: "Prévenez-nous sur WhatsApp (24/7) avec votre nouvel horaire d'arrivée : nous décalons la remise des clés avec le loueur. Indiquez aussi votre n° de vol dans votre réservation, il lui est transmis.",
             },
             {
                 q: "Puis-je payer en espèces ou carte de débit ?",
@@ -120,7 +120,7 @@ const CONTACT_I18N: Record<
         title: "Have a question? Our team replies right away.",
         subtitle: "For an ongoing booking, flight schedule update, or tailored quote, reach out to our local airport teams in Marrakech, Casablanca, Agadir, Tangier, and Fez.",
         whatsappTitle: "WhatsApp Concierge VIP",
-        whatsappDesc: "Reply in under 5 min. Ideal for real-time flight tracking & parking handoff.",
+        whatsappDesc: "Available 24/7. Ideal for a flight delay and the key handover.",
         whatsappCta: "Chat on WhatsApp",
         sosTitle: "SOS Emergency 24/7",
         sosDesc: "Breakdown support, accident report, or roadside assistance anywhere in Morocco.",
@@ -157,7 +157,7 @@ const CONTACT_I18N: Record<
         faqs: [
             {
                 q: "My flight is delayed, what should I do?",
-                a: "Nothing! Our team tracks your flight in real time on FlightRadar24. Your car will be waiting for you regardless of delay, at no extra charge.",
+                a: "Message us on WhatsApp (24/7) with your new arrival time and we will move the key handover with the rental agency. Also add your flight number to your booking: it is shared with the agency.",
             },
             {
                 q: "Can I pay with debit card or cash?",
@@ -174,7 +174,7 @@ const CONTACT_I18N: Record<
         title: "¿Alguna duda? Nuestro equipo le responde de inmediato.",
         subtitle: "Para una reserva activa, cambio de vuelo o presupuesto a medida, contacte con nuestros equipos locales en Marrakech, Casablanca, Agadir, Tánger y Fez.",
         whatsappTitle: "WhatsApp Concierge VIP",
-        whatsappDesc: "Respuesta en menos de 5 min. Ideal para seguimiento de vuelo y entrega de llaves.",
+        whatsappDesc: "Disponible 24/7. Ideal para un retraso de vuelo y la entrega de llaves.",
         whatsappCta: "Escribir por WhatsApp",
         sosTitle: "SOS y Emergencias 24/7",
         sosDesc: "Asistencia en carretera, avería o consulta urgente en cualquier punto de Marruecos.",
@@ -211,7 +211,7 @@ const CONTACT_I18N: Record<
         faqs: [
             {
                 q: "¿Mi vuelo se retrasa, qué debo hacer?",
-                a: "¡Nada! Nuestro equipo monitoriza su vuelo en directo en FlightRadar24. Le esperaremos sin coste adicional.",
+                a: "Avísenos por WhatsApp (24/7) con su nueva hora de llegada y movemos la entrega de llaves con la agencia. Añada también su nº de vuelo a la reserva: se envía a la agencia.",
             },
             {
                 q: "¿Puedo pagar con tarjeta de débito o efectivo?",
@@ -228,7 +228,7 @@ const CONTACT_I18N: Record<
         title: "Een vraag? Ons team antwoordt direct.",
         subtitle: "Voor een lopende boeking, vluchtwijziging of offerte op maat, neem contact op met onze lokale teams in Marrakech, Casablanca, Agadir, Tanger en Fez.",
         whatsappTitle: "WhatsApp Conciërge VIP",
-        whatsappDesc: "Reactie binnen 5 min. Ideaal voor realtime vluchtmonitoring & sleuteloverdracht.",
+        whatsappDesc: "24/7 bereikbaar. Ideaal bij vluchtvertraging en voor de sleuteloverdracht.",
         whatsappCta: "Chat op WhatsApp",
         sosTitle: "SOS Nooddienst 24/7",
         sosDesc: "Pechhulp, schadeafhandeling of dringende assistentie onderweg in Marokko.",
@@ -265,7 +265,7 @@ const CONTACT_I18N: Record<
         faqs: [
             {
                 q: "Mijn vlucht heeft vertraging, wat moet ik doen?",
-                a: "Niets! Ons team volgt uw vlucht live via FlightRadar24 en wacht op u zonder extra kosten.",
+                a: "Stuur ons een WhatsApp (24/7) met uw nieuwe aankomsttijd, dan verschuiven we de sleuteloverdracht met de verhuurder. Zet ook uw vluchtnummer in uw boeking: dat gaat naar de verhuurder.",
             },
             {
                 q: "Kan ik betalen met debetkaart of contant?",

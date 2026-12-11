@@ -326,19 +326,19 @@ export default function HomePage({ locale = "fr" }: HomePageProps = {}) {
                             {
                                 step: "02",
                                 title: isEn
-                                    ? "5-minute key handover"
+                                    ? "Key handover at arrivals"
                                     : isEs
-                                    ? "Entrega de llaves en 5 min"
+                                    ? "Entrega de llaves a la llegada"
                                     : isNl
-                                    ? "Sleuteloverdracht in 5 min"
-                                    : "Remise des clés en 5 min",
+                                    ? "Sleuteloverdracht bij aankomst"
+                                    : "Remise des clés à l'arrivée",
                                 body: isEn
-                                    ? "Your flight is tracked live. Meet your local agent at arrivals, inspect the car together on smartphone and skip the terminal queues."
+                                    ? "Your flight number goes to the rental agency. Meet your local agent at arrivals, inspect the car together and skip the terminal queues."
                                     : isEs
-                                    ? "Seguimos su vuelo en directo. Encuentre a su agente a la salida de llegadas, revise el coche en móvil y evite colas en mostrador."
+                                    ? "Su nº de vuelo se envía a la agencia. Encuentre a su agente a la salida de llegadas, revisen juntos el coche y evite colas en mostrador."
                                     : isNl
-                                    ? "Uw vlucht wordt live gevolgd. Ontmoet de lokale agent bij aankomst, doe de snelle inspectie en sla de balierij over."
-                                    : "Votre vol est suivi en direct. Retrouvez l'agent à la sortie du terminal, faites le tour du véhicule sur mobile et évitez la queue au guichet.",
+                                    ? "Uw vluchtnummer gaat naar de verhuurder. Ontmoet de lokale agent bij aankomst, inspecteer samen de auto en sla de balierij over."
+                                    : "Votre n° de vol est transmis au loueur. Retrouvez l'agent à la sortie du terminal, faites le tour du véhicule ensemble et évitez la queue au guichet.",
                             },
                             {
                                 step: "03",

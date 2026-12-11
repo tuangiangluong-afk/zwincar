@@ -127,3 +127,12 @@ test("no-deposit pages lead to a real quote: future dates, Zero Excess preselect
         assert.ok(page.includes(scoped), scoped);
     }
 });
+
+test("no page claims automatic flight tracking or a delay guarantee", () => {
+    const files = [
+        "src/lib/i18n.ts", "src/lib/vs-data.ts", "src/components/HomePage.tsx", "src/components/pSEO/LocalizedPageRenderer.tsx",
+        "src/app/contact/page.tsx", "src/app/offline/page.tsx", "src/app/mentions-legales/page.tsx",
+    ];
+    const claim = /suit votre vol|suivi (en direct|de vol|de retard)|vol est suivi|tracks? your flight|flight is tracked|tracked live|live flight|flight tracking|delay (monitoring|guarantee)|garantie retard|sigue su vuelo|seguimos su vuelo|monitoriza su vuelo|seguimiento de (vuelo|retrasos)|volgt uw vlucht|live gevolgd|monitors your flight|rastrea su vuelo|surveille votre vol|monitor(ing)? (your )?flight|vluchtvolging|vluchtmonitoring|vertragingsgarantie|À l'heure • |On Time • /i;
+    for (const f of files) assert.doesNotMatch(read(f), claim, f);
+});
