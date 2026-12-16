@@ -103,6 +103,14 @@ export async function GET(request: Request) {
         sourceStats.set(sKey, sEntry);
     }
 
+    const withConversion = <T extends { paidCount: number; leadsCount: number }>(rows: T[]) =>
+        rows
+            .sort((a, b) => b.paidCount - a.paidCount || b.leadsCount - a.leadsCount)
+            .map((r) => ({
+                ...r,
+                conversionPct: r.leadsCount > 0 ? Math.round((r.paidCount / r.leadsCount) * 100) : 0,
+            }));
+
     const analytics = {
         paidCount,
         leadsCount: allBookings.length,
@@ -113,9 +121,9 @@ export async function GET(request: Request) {
         zeroDepositRatePct: paidCount > 0 ? Math.round((zeroDepositPaidCount / paidCount) * 100) : 0,
         paidPerDay30d: Math.round((paidLast30 / 30) * 100) / 100,
         leadsPerDay30d: Math.round((leadsLast30 / 30) * 100) / 100,
-        topHubs: [...hubStats.values()].sort((a, b) => b.paidCount - a.paidCount || b.leadsCount - a.leadsCount),
-        topVehicles: [...vehicleStats.values()].sort((a, b) => b.paidCount - a.paidCount || b.leadsCount - a.leadsCount).slice(0, 8),
-        topSources: [...sourceStats.values()].sort((a, b) => b.paidCount - a.paidCount || b.leadsCount - a.leadsCount),
+        topHubs: withConversion([...hubStats.values()]),
+        topVehicles: withConversion([...vehicleStats.values()]).slice(0, 8),
+        topSources: withConversion([...sourceStats.values()]),
     };
 
     // Format bookings list for table view (triées par date décroissante)

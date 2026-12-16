@@ -313,83 +313,81 @@ export default function AdminDashboardPage() {
                     </div>
 
                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                        {/* Top Villes */}
-                        <div className="rounded-2xl bg-white border border-slate-200 p-5 shadow-2xs">
-                            <h3 className="text-xs font-black uppercase tracking-wider text-slate-900 mb-3">
-                                Résas par ville
-                            </h3>
-                            <div className="space-y-2.5 text-xs">
-                                {(data.analytics.topHubs || []).slice(0, 6).map((h: any) => {
-                                    const max = Math.max(1, ...(data.analytics.topHubs || []).map((x: any) => x.leadsCount));
-                                    const pct = Math.round((h.leadsCount / max) * 100);
-                                    return (
-                                        <div key={h.hub}>
-                                            <div className="flex justify-between font-semibold text-slate-700 mb-1">
-                                                <span>{h.hub}</span>
-                                                <span className="font-mono text-slate-500">
-                                                    <strong className="text-slate-900">{h.paidCount}</strong> payées / {h.leadsCount} dem. · {h.gmvEur} €
-                                                </span>
-                                            </div>
-                                            <div className="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
-                                                <div className="h-full bg-[#C9572C] rounded-full" style={{ width: `${pct}%` }} />
-                                            </div>
+                        {[
+                            {
+                                title: "Résas & conversion par aéroport",
+                                barColor: "bg-[#C9572C]",
+                                rows: (data.analytics.topHubs || []).slice(0, 6).map((h: any) => ({
+                                    key: h.hub,
+                                    label: h.hub,
+                                    paidCount: h.paidCount,
+                                    leadsCount: h.leadsCount,
+                                    conversionPct: h.conversionPct ?? 0,
+                                    extra: `${h.gmvEur} €`,
+                                })),
+                            },
+                            {
+                                title: "Voitures & conversion par modèle",
+                                barColor: "bg-emerald-600",
+                                rows: (data.analytics.topVehicles || []).slice(0, 6).map((v: any) => ({
+                                    key: v.vehicleName,
+                                    label: v.vehicleName,
+                                    paidCount: v.paidCount,
+                                    leadsCount: v.leadsCount,
+                                    conversionPct: v.conversionPct ?? 0,
+                                    extra: null,
+                                })),
+                            },
+                            {
+                                title: "Sources & conversion",
+                                barColor: "bg-slate-800",
+                                rows: (data.analytics.topSources || []).slice(0, 6).map((s: any) => ({
+                                    key: s.source,
+                                    label: s.source,
+                                    paidCount: s.paidCount,
+                                    leadsCount: s.leadsCount,
+                                    conversionPct: s.conversionPct ?? 0,
+                                    extra: null,
+                                })),
+                            },
+                        ].map((card) => {
+                            const maxPaid = Math.max(0, ...card.rows.map((r: any) => r.paidCount));
+                            const maxVal = maxPaid > 0 ? maxPaid : Math.max(1, ...card.rows.map((r: any) => r.leadsCount));
+                            return (
+                                <div key={card.title} className="rounded-2xl bg-white border border-slate-200 p-5 shadow-2xs">
+                                    <h3 className="text-xs font-black uppercase tracking-wider text-slate-900 mb-3">
+                                        {card.title}
+                                    </h3>
+                                    {card.rows.length === 0 ? (
+                                        <p className="text-xs text-slate-400">Aucune donnée</p>
+                                    ) : (
+                                        <div className="space-y-2.5 text-xs">
+                                            {card.rows.map((r: any) => {
+                                                const val = maxPaid > 0 ? r.paidCount : r.leadsCount;
+                                                const pct = Math.round((val / maxVal) * 100);
+                                                return (
+                                                    <div key={r.key}>
+                                                        <div className="flex justify-between font-semibold text-slate-700 mb-1">
+                                                            <span className="truncate pr-2">{r.label}</span>
+                                                            <span className="font-mono text-slate-500 shrink-0">
+                                                                <strong className="text-slate-900">{r.paidCount}</strong>/{r.leadsCount}
+                                                                <span className={`ml-1.5 font-bold ${r.conversionPct >= 30 ? "text-emerald-700" : "text-slate-500"}`}>
+                                                                    {r.conversionPct}%
+                                                                </span>
+                                                                {r.extra ? <span className="ml-1.5 text-slate-400">· {r.extra}</span> : null}
+                                                            </span>
+                                                        </div>
+                                                        <div className="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
+                                                            <div className={`h-full ${card.barColor} rounded-full`} style={{ width: `${pct}%` }} />
+                                                        </div>
+                                                    </div>
+                                                );
+                                            })}
                                         </div>
-                                    );
-                                })}
-                            </div>
-                        </div>
-
-                        {/* Top Voitures */}
-                        <div className="rounded-2xl bg-white border border-slate-200 p-5 shadow-2xs">
-                            <h3 className="text-xs font-black uppercase tracking-wider text-slate-900 mb-3">
-                                Voitures les plus réservées
-                            </h3>
-                            <div className="space-y-2.5 text-xs">
-                                {(data.analytics.topVehicles || []).slice(0, 6).map((v: any) => {
-                                    const max = Math.max(1, ...(data.analytics.topVehicles || []).map((x: any) => x.leadsCount));
-                                    const pct = Math.round((v.leadsCount / max) * 100);
-                                    return (
-                                        <div key={v.vehicleName}>
-                                            <div className="flex justify-between font-semibold text-slate-700 mb-1">
-                                                <span className="truncate pr-2">{v.vehicleName}</span>
-                                                <span className="font-mono text-slate-500 shrink-0">
-                                                    <strong className="text-slate-900">{v.paidCount}</strong> payées / {v.leadsCount}
-                                                </span>
-                                            </div>
-                                            <div className="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
-                                                <div className="h-full bg-emerald-600 rounded-full" style={{ width: `${pct}%` }} />
-                                            </div>
-                                        </div>
-                                    );
-                                })}
-                            </div>
-                        </div>
-
-                        {/* Sources d'acquisition */}
-                        <div className="rounded-2xl bg-white border border-slate-200 p-5 shadow-2xs">
-                            <h3 className="text-xs font-black uppercase tracking-wider text-slate-900 mb-3">
-                                Sources d&rsquo;acquisition
-                            </h3>
-                            <div className="space-y-2.5 text-xs">
-                                {(data.analytics.topSources || []).slice(0, 6).map((s: any) => {
-                                    const max = Math.max(1, ...(data.analytics.topSources || []).map((x: any) => x.leadsCount));
-                                    const pct = Math.round((s.leadsCount / max) * 100);
-                                    return (
-                                        <div key={s.source}>
-                                            <div className="flex justify-between font-semibold text-slate-700 mb-1">
-                                                <span>{s.source}</span>
-                                                <span className="font-mono text-slate-500">
-                                                    <strong className="text-slate-900">{s.paidCount}</strong> payées / {s.leadsCount}
-                                                </span>
-                                            </div>
-                                            <div className="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
-                                                <div className="h-full bg-slate-800 rounded-full" style={{ width: `${pct}%` }} />
-                                            </div>
-                                        </div>
-                                    );
-                                })}
-                            </div>
-                        </div>
+                                    )}
+                                </div>
+                            );
+                        })}
                     </div>
                 </div>
             )}
