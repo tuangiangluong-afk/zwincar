@@ -16,6 +16,7 @@ import { REVIEWABLE_STATUSES, summarizeReviews, type BookingRecord, type ReviewS
 
 export interface BookingStore {
     readonly kind: "supabase" | "memory";
+    listForOverview(): Promise<BookingRecord[]>;
     create(record: BookingRecord): Promise<BookingRecord>;
     get(ref: string): Promise<BookingRecord | null>;
     save(record: BookingRecord, expectedVersion: number): Promise<BookingRecord>;
@@ -44,6 +45,7 @@ function memoryMap(): Map<string, BookingRecord> {
 
 class MemoryBookingStore implements BookingStore {
     readonly kind = "memory" as const;
+    listForOverview() { return this.list(); }
 
     async create(record: BookingRecord): Promise<BookingRecord> {
         if (memoryMap().has(record.ref)) {
@@ -156,6 +158,18 @@ class SupabaseBookingStore implements BookingStore {
         return next;
     }
 
+    // Keyset pagination stays deterministic even with a lower PostgREST row cap.
+    async listForOverview(): Promise<BookingRecord[]> {
+        return collectOverviewPages(async after => {
+            let query = this.client.from("rental_bookings")
+                .select("ref,payload").order("ref").limit(500);
+            if (after) query = query.gt("ref", after);
+            const { data, error } = await query;
+            if (error) throw new Error("Lecture des réservations impossible");
+            return data ?? [];
+        });
+    }
+
     async list(filter: { status?: string[]; from?: string; to?: string; email?: string } = {}): Promise<BookingRecord[]> {
         let query = this.client.from("rental_bookings").select("payload");
         if (filter.status?.length) query = query.in("status", filter.status);
@@ -218,5 +232,20 @@ export async function getVerifiedReviewSummary(): Promise<ReviewSummary> {
         return summary;
     } catch {
         return { count: 0, average: 0, latest: [] };
+    }
+}
+
+export async function collectOverviewPages(
+    read: (after?: string) => Promise<{ref: string; payload: BookingRecord}[]>
+) {
+    const records: BookingRecord[] = [];
+    let cursor: string | undefined;
+    while (true) {
+        const page = await read(cursor);
+        if (!page.length) return records;
+        const next = page[page.length - 1].ref;
+        if (!next || next === cursor) throw new Error("Pagination bloquée");
+        cursor = next;
+        for (const row of page) records.push(row.payload);
     }
 }

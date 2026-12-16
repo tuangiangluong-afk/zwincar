@@ -30,9 +30,10 @@ export interface UpcomingItem {
     missing: string[];
 }
 
-/** Date du jour au Maroc (UTC+1), où se font les remises de clés. */
+const calendar = new Intl.DateTimeFormat("sv-SE", { timeZone: "Africa/Casablanca" });
 export function moroccoToday(now: Date = new Date(), offsetDays = 0): string {
-    return new Date(now.getTime() + 3_600_000 + offsetDays * 86_400_000).toISOString().slice(0, 10);
+    const day = calendar.format(now);
+    return offsetDays ? new Date(Date.parse(day) + offsetDays * 86_400_000).toISOString().slice(0, 10) : day;
 }
 
 const MISSING_LABEL: Record<keyof ReadinessChecks, string> = {

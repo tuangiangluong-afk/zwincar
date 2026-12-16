@@ -75,12 +75,13 @@ export function captureAttribution(): void {
         }
 
         const data: BookingAttribution = {
-            source: classifySource(referrer ?? existing?.referrer, utmSource ?? existing?.utmSource),
-            referrer: referrer ?? existing?.referrer,
-            utmSource: utmSource ?? existing?.utmSource,
-            utmMedium: utmMedium ?? existing?.utmMedium,
-            utmCampaign: utmCampaign ?? existing?.utmCampaign,
-            landingPage: existing?.landingPage || landingPage,
+            // Une nouvelle acquisition ne doit pas hériter de la campagne précédente.
+            source: classifySource(referrer, utmSource),
+            referrer,
+            utmSource,
+            utmMedium,
+            utmCampaign,
+            landingPage,
         };
 
         const serialized = JSON.stringify(data);
