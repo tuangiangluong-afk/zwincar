@@ -286,6 +286,114 @@ export default function AdminDashboardPage() {
                 </div>
             </div>
 
+            {/* Performance & Tendances (lecture rapide) */}
+            {data?.analytics && (
+                <div className="space-y-4">
+                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div className="rounded-2xl bg-white border border-slate-200 p-4 shadow-2xs">
+                            <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Panier moyen</div>
+                            <div className="text-xl font-black text-slate-900 font-mono mt-1">{data.analytics.avgBasketEur} €</div>
+                            <div className="text-[11px] text-slate-500 mt-0.5">Durée moy. : {data.analytics.avgDays} j</div>
+                        </div>
+                        <div className="rounded-2xl bg-white border border-slate-200 p-4 shadow-2xs">
+                            <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Marge moy. (Stripe)</div>
+                            <div className="text-xl font-black text-emerald-600 font-mono mt-1">{data.analytics.avgMarginEur} €</div>
+                            <div className="text-[11px] text-slate-500 mt-0.5">Par résa payée ({data.analytics.paidCount})</div>
+                        </div>
+                        <div className="rounded-2xl bg-white border border-slate-200 p-4 shadow-2xs">
+                            <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Rythme (30 j)</div>
+                            <div className="text-xl font-black text-slate-900 font-mono mt-1">{data.analytics.paidPerDay30d} / j</div>
+                            <div className="text-[11px] text-slate-500 mt-0.5">{data.analytics.leadsPerDay30d} demandes/j</div>
+                        </div>
+                        <div className="rounded-2xl bg-white border border-slate-200 p-4 shadow-2xs">
+                            <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Conversion &amp; Options</div>
+                            <div className="text-xl font-black text-[#C9572C] font-mono mt-1">{data.analytics.conversionRatePct} %</div>
+                            <div className="text-[11px] text-slate-500 mt-0.5">Franchise Zéro : {data.analytics.zeroDepositRatePct} %</div>
+                        </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                        {/* Top Villes */}
+                        <div className="rounded-2xl bg-white border border-slate-200 p-5 shadow-2xs">
+                            <h3 className="text-xs font-black uppercase tracking-wider text-slate-900 mb-3">
+                                Résas par ville
+                            </h3>
+                            <div className="space-y-2.5 text-xs">
+                                {(data.analytics.topHubs || []).slice(0, 6).map((h: any) => {
+                                    const max = Math.max(1, ...(data.analytics.topHubs || []).map((x: any) => x.leadsCount));
+                                    const pct = Math.round((h.leadsCount / max) * 100);
+                                    return (
+                                        <div key={h.hub}>
+                                            <div className="flex justify-between font-semibold text-slate-700 mb-1">
+                                                <span>{h.hub}</span>
+                                                <span className="font-mono text-slate-500">
+                                                    <strong className="text-slate-900">{h.paidCount}</strong> payées / {h.leadsCount} dem. · {h.gmvEur} €
+                                                </span>
+                                            </div>
+                                            <div className="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
+                                                <div className="h-full bg-[#C9572C] rounded-full" style={{ width: `${pct}%` }} />
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        </div>
+
+                        {/* Top Voitures */}
+                        <div className="rounded-2xl bg-white border border-slate-200 p-5 shadow-2xs">
+                            <h3 className="text-xs font-black uppercase tracking-wider text-slate-900 mb-3">
+                                Voitures les plus réservées
+                            </h3>
+                            <div className="space-y-2.5 text-xs">
+                                {(data.analytics.topVehicles || []).slice(0, 6).map((v: any) => {
+                                    const max = Math.max(1, ...(data.analytics.topVehicles || []).map((x: any) => x.leadsCount));
+                                    const pct = Math.round((v.leadsCount / max) * 100);
+                                    return (
+                                        <div key={v.vehicleName}>
+                                            <div className="flex justify-between font-semibold text-slate-700 mb-1">
+                                                <span className="truncate pr-2">{v.vehicleName}</span>
+                                                <span className="font-mono text-slate-500 shrink-0">
+                                                    <strong className="text-slate-900">{v.paidCount}</strong> payées / {v.leadsCount}
+                                                </span>
+                                            </div>
+                                            <div className="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
+                                                <div className="h-full bg-emerald-600 rounded-full" style={{ width: `${pct}%` }} />
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        </div>
+
+                        {/* Sources d'acquisition */}
+                        <div className="rounded-2xl bg-white border border-slate-200 p-5 shadow-2xs">
+                            <h3 className="text-xs font-black uppercase tracking-wider text-slate-900 mb-3">
+                                Sources d&rsquo;acquisition
+                            </h3>
+                            <div className="space-y-2.5 text-xs">
+                                {(data.analytics.topSources || []).slice(0, 6).map((s: any) => {
+                                    const max = Math.max(1, ...(data.analytics.topSources || []).map((x: any) => x.leadsCount));
+                                    const pct = Math.round((s.leadsCount / max) * 100);
+                                    return (
+                                        <div key={s.source}>
+                                            <div className="flex justify-between font-semibold text-slate-700 mb-1">
+                                                <span>{s.source}</span>
+                                                <span className="font-mono text-slate-500">
+                                                    <strong className="text-slate-900">{s.paidCount}</strong> payées / {s.leadsCount}
+                                                </span>
+                                            </div>
+                                            <div className="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
+                                                <div className="h-full bg-slate-800 rounded-full" style={{ width: `${pct}%` }} />
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
+
             {/* Radar National des Réservations */}
             <div className="rounded-3xl bg-white border border-slate-200 overflow-hidden shadow-sm">
                 <div className="p-5 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
