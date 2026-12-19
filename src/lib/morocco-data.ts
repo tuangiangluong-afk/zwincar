@@ -21,6 +21,7 @@ export const SOCIAL_SAME_AS: string[] = [
     "https://www.facebook.com/zwincar/",
     "https://www.instagram.com/zwincar/",
     "https://www.youtube.com/@ZwinCarcom",
+    "https://www.trustpilot.com/review/zwincar.com",
 ];
 
 export interface CityHub {

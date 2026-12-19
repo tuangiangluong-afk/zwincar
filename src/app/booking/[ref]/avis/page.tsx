@@ -4,10 +4,10 @@ import { Suspense, useState } from "react";
 import { useParams, useSearchParams } from "next/navigation";
 
 const COPY = {
-    fr: { title: "Comment s'est passée votre location ?", comment: "Votre avis (facultatif)", send: "Publier mon avis", thanks: "Merci ! Votre avis vérifié est publié.", stars: "étoiles" },
-    en: { title: "How was your rental?", comment: "Your review (optional)", send: "Publish my review", thanks: "Thank you! Your verified review is live.", stars: "stars" },
-    es: { title: "¿Qué tal su alquiler?", comment: "Su opinión (opcional)", send: "Publicar mi opinión", thanks: "¡Gracias! Su opinión verificada está publicada.", stars: "estrellas" },
-    nl: { title: "Hoe was uw huur?", comment: "Uw review (optioneel)", send: "Review plaatsen", thanks: "Bedankt! Uw geverifieerde review staat online.", stars: "sterren" },
+    fr: { title: "Comment s'est passée votre location ?", comment: "Votre avis (facultatif)", send: "Publier mon avis", thanks: "Merci ! Votre avis vérifié est publié.", stars: "étoiles", tpCta: "Partager aussi sur Trustpilot", tpUrl: "https://fr.trustpilot.com/review/zwincar.com" },
+    en: { title: "How was your rental?", comment: "Your review (optional)", send: "Publish my review", thanks: "Thank you! Your verified review is live.", stars: "stars", tpCta: "Share on Trustpilot too", tpUrl: "https://www.trustpilot.com/review/zwincar.com" },
+    es: { title: "¿Qué tal su alquiler?", comment: "Su opinión (opcional)", send: "Publicar mi opinión", thanks: "¡Gracias! Su opinión verificada está publicada.", stars: "estrellas", tpCta: "Compartir también en Trustpilot", tpUrl: "https://es.trustpilot.com/review/zwincar.com" },
+    nl: { title: "Hoe was uw huur?", comment: "Uw review (optioneel)", send: "Review plaatsen", thanks: "Bedankt! Uw geverifieerde review staat online.", stars: "sterren", tpCta: "Deel ook op Trustpilot", tpUrl: "https://nl.trustpilot.com/review/zwincar.com" },
 };
 type Lang = keyof typeof COPY;
 
@@ -43,7 +43,19 @@ function ReviewForm() {
     };
 
     if (state === "done") {
-        return <p className="text-lg font-bold text-emerald-700">{t.thanks}</p>;
+        return (
+            <div className="space-y-4 text-center">
+                <p className="text-lg font-bold text-emerald-700">{t.thanks}</p>
+                <a
+                    href={t.tpUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center w-full h-11 rounded-2xl bg-[#00B67A] text-white text-sm font-black hover:opacity-95 transition"
+                >
+                    ★ {t.tpCta}
+                </a>
+            </div>
+        );
     }
 
     return (
