@@ -182,6 +182,7 @@ export async function POST(request: Request) {
                     // Extraction du corps du texte et éventuelle pièce jointe média
                     let messageBody = "";
                     let mediaAttachment: { filename: string; content: Buffer; contentType?: string } | null = null;
+                    let mediaMeta: Record<string, unknown> | undefined;
 
                     if (msg.type === "text" && msg.text?.body) {
                         messageBody = msg.text.body;
@@ -204,6 +205,12 @@ export async function POST(request: Request) {
                     ) {
                         const media = (msg.audio || msg.image || msg.video || msg.document)!;
                         mediaAttachment = await downloadMetaMedia(media, msg.type);
+                        mediaMeta = {
+                            mediaId: media.id,
+                            mediaType: msg.type,
+                            mimeType: mediaAttachment?.contentType || media.mime_type,
+                            filename: mediaAttachment?.filename || media.filename,
+                        };
                         const caption = media.caption ? ` — ${media.caption}` : "";
                         const note = mediaAttachment
                             ? `(pièce jointe : ${mediaAttachment.filename})`
@@ -221,6 +228,7 @@ export async function POST(request: Request) {
                         customerName: contactName,
                         messageId: msg.id,
                         status: "received",
+                        rawMetadata: mediaMeta,
                     });
 
                     console.info(

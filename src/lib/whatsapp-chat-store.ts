@@ -128,6 +128,7 @@ export function recordWhatsAppMessage({
     cityHub?: string;
     status?: "sent" | "delivered" | "read" | "received" | "failed";
     messageId?: string;
+    rawMetadata?: Record<string, unknown>;
 }): { thread: WhatsAppChatThread; message: WhatsAppChatMessage } {
     const store = getStore();
     const cleanId = formatWhatsAppRecipientPhone(phone);
@@ -294,6 +295,7 @@ function mergeMessageIntoThread(
         cityHub?: string;
         status?: "sent" | "delivered" | "read" | "received" | "failed";
         messageId?: string;
+        rawMetadata?: Record<string, unknown>;
     }
 ): { thread: WhatsAppChatThread; message: WhatsAppChatMessage } {
     const now = new Date().toISOString();
@@ -303,6 +305,7 @@ function mergeMessageIntoThread(
         text: params.text,
         timestamp: now,
         status: params.status,
+        ...(params.rawMetadata ? { rawMetadata: params.rawMetadata } : {}),
     };
 
     if (!existing) {
@@ -348,6 +351,7 @@ export async function recordWhatsAppMessagePersistent(params: {
     cityHub?: string;
     status?: "sent" | "delivered" | "read" | "received" | "failed";
     messageId?: string;
+    rawMetadata?: Record<string, unknown>;
 }): Promise<{ thread: WhatsAppChatThread; message: WhatsAppChatMessage; storage: "supabase" | "memory" }> {
     const cleanId = formatWhatsAppRecipientPhone(params.phone);
     const displayPhone = formatDisplayPhone(cleanId);

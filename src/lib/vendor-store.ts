@@ -141,6 +141,26 @@ if (!globalVendors.__zwincarAgencies) {
     };
     globalVendors.__zwincarAgencies.set(sandalicarAgency.id, sandalicarAgency);
 
+    // Partenaire terrain Marrakech : Imad (+212 689-518479) — livraisons hôtel/médina
+    const imadAgency: VendorAgencyRecord = {
+        id: "vnd-imad-marrakech",
+        agencyName: "Imad (Partenaire Marrakech)",
+        cityHub: "marrakech",
+        iceNumber: "",
+        rcNumber: "",
+        address: "Marrakech",
+        managerName: "Imad",
+        managerPhone: "+212689518479",
+        dispatchPhone247: "+212689518479",
+        managerEmail: "hello@zwincar.com",
+        passwordHash: sandalicarHash,
+        salt: sandalicarSalt,
+        fleetSizeEstimate: "Partenaire terrain",
+        status: "active",
+        createdAt: "2026-12-19T16:00:00Z",
+    };
+    globalVendors.__zwincarAgencies.set(imadAgency.id, imadAgency);
+
     const demoFleet: VendorVehicleRecord[] = [
         {
             id: "v-1",

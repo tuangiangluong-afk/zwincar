@@ -368,6 +368,41 @@ export function AdminWhatsAppDashboard() {
                                             {isMe ? "ZwinCar Support" : activeThread.customerName || activeThread.phone}
                                         </div>
                                         <p className="whitespace-pre-wrap">{msg.text}</p>
+                                        {typeof msg.rawMetadata?.mediaId === "string" && (() => {
+                                            const mediaUrl = `/api/admin/whatsapp/media/${encodeURIComponent(msg.rawMetadata.mediaId)}`;
+                                            const mediaType = String(msg.rawMetadata.mediaType || "");
+                                            if (mediaType === "audio") {
+                                                return (
+                                                    <audio
+                                                        controls
+                                                        preload="none"
+                                                        src={mediaUrl}
+                                                        className="mt-2 w-full max-w-[260px] h-9"
+                                                    />
+                                                );
+                                            }
+                                            if (mediaType === "image") {
+                                                return (
+                                                    <a href={mediaUrl} target="_blank" rel="noopener noreferrer" className="block mt-2">
+                                                        <img
+                                                            src={mediaUrl}
+                                                            alt="Image WhatsApp"
+                                                            className="max-w-[240px] rounded-xl border border-slate-200"
+                                                        />
+                                                    </a>
+                                                );
+                                            }
+                                            return (
+                                                <a
+                                                    href={mediaUrl}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className="inline-block mt-2 text-[11px] font-bold text-[#C9572C] underline"
+                                                >
+                                                    Télécharger {String(msg.rawMetadata.filename || "la pièce jointe")}
+                                                </a>
+                                            );
+                                        })()}
                                         <div className="flex items-center justify-end gap-1 mt-1.5 text-[9px] text-slate-400 font-mono">
                                             <span>{time}</span>
                                             {isMe && <Check size={11} className="text-emerald-600" />}
