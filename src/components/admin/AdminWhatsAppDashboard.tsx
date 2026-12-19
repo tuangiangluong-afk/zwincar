@@ -44,14 +44,46 @@ export function AdminWhatsAppDashboard() {
     const [isLoading, setIsLoading] = useState(true);
     const [isSending, setIsSending] = useState(false);
     const [statusMessage, setStatusMessage] = useState<string | null>(null);
+    const [storageMode, setStorageMode] = useState<"supabase" | "memory" | null>(null);
 
     const messagesEndRef = useRef<HTMLDivElement>(null);
+
+    // Lecture du paramètre ?phone=... (depuis les liens email d'alerte)
+    useEffect(() => {
+        if (typeof window === "undefined") return;
+        const phoneParam = new URLSearchParams(window.location.search).get("phone");
+        const clean = phoneParam?.replace(/[^0-9]/g, "");
+        if (clean) {
+            setSelectedPhone(clean);
+            setThreads((prev) => {
+                if (prev.some((t) => t.id === clean)) return prev;
+                const now = new Date().toISOString();
+                return [
+                    {
+                        id: clean,
+                        phone: `+${clean}`,
+                        customerName: `Client +${clean}`,
+                        lastMessage: "Conversation ouverte depuis le lien email",
+                        lastMessageAt: now,
+                        unreadCount: 0,
+                        messages: [],
+                        createdAt: now,
+                        updatedAt: now,
+                    },
+                    ...prev,
+                ];
+            });
+        }
+    }, []);
 
     const fetchThreads = useCallback(async () => {
         try {
             const res = await fetch("/api/admin/whatsapp/inbox", { cache: "no-store" });
             if (!res.ok) throw new Error("Erreur chargement");
             const data = await res.json();
+            if (data.storage === "supabase" || data.storage === "memory") {
+                setStorageMode(data.storage);
+            }
             if (data.success && Array.isArray(data.threads)) {
                 setThreads((prev) => {
                     if (data.threads.length === 0) return prev;
@@ -180,7 +212,11 @@ export function AdminWhatsAppDashboard() {
                             </div>
                             <div>
                                 <h2 className="text-sm font-black text-slate-900 tracking-tight">WhatsApp Studio</h2>
-                                <p className="text-[11px] font-semibold text-slate-500 font-mono">+212 7 20 79 40 46</p>
+                                <p className="text-[11px] font-semibold text-slate-500 font-mono">
+                                    +212 7 20 79 40 46
+                                    {storageMode === "supabase" && <span className="ml-1.5 text-emerald-600">● DB</span>}
+                                    {storageMode === "memory" && <span className="ml-1.5 text-amber-600">● RAM</span>}
+                                </p>
                             </div>
                         </div>
                         <div className="flex items-center gap-2">

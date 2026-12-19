@@ -9,7 +9,7 @@
  */
 
 import { NextResponse } from "next/server";
-import { recordWhatsAppMessage } from "@/lib/whatsapp-chat-store.ts";
+import { recordWhatsAppMessagePersistent } from "@/lib/whatsapp-chat-store.ts";
 import { Resend } from "resend";
 
 export const runtime = "nodejs";
@@ -213,8 +213,8 @@ export async function POST(request: Request) {
                         messageBody = `[Message type: ${msg.type}]`;
                     }
 
-                    // 1. Enregistrement persistant dans le store
-                    const { thread } = recordWhatsAppMessage({
+                    // 1. Enregistrement persistant dans Supabase (fallback mémoire si table absente)
+                    const { thread } = await recordWhatsAppMessagePersistent({
                         phone: senderPhone,
                         sender: "customer",
                         text: messageBody,

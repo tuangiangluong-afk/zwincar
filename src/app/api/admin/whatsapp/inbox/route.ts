@@ -1,7 +1,11 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { getAdminFromToken } from "@/lib/admin-auth.ts";
-import { getAllWhatsAppThreads, getWhatsAppThreadById, markWhatsAppThreadAsRead } from "@/lib/whatsapp-chat-store.ts";
+import {
+    getAllWhatsAppThreadsPersistent,
+    getWhatsAppThreadByIdPersistent,
+    markWhatsAppThreadAsReadPersistent,
+} from "@/lib/whatsapp-chat-store.ts";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -24,16 +28,17 @@ export async function GET(request: Request) {
         const phone = url.searchParams.get("phone");
 
         if (phone) {
-            markWhatsAppThreadAsRead(phone);
-            const thread = getWhatsAppThreadById(phone);
+            await markWhatsAppThreadAsReadPersistent(phone);
+            const thread = await getWhatsAppThreadByIdPersistent(phone);
             return NextResponse.json({ success: true, thread });
         }
 
-        const threads = getAllWhatsAppThreads();
+        const { threads, storage } = await getAllWhatsAppThreadsPersistent();
         const totalUnread = threads.reduce((acc, t) => acc + (t.unreadCount || 0), 0);
 
         return NextResponse.json({
             success: true,
+            storage,
             threads,
             totalUnread,
             count: threads.length,

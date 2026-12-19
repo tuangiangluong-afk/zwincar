@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { getAdminFromToken } from "@/lib/admin-auth.ts";
 import { sendWhatsAppDirectText } from "@/lib/whatsapp.ts";
-import { recordWhatsAppMessage, getWhatsAppThreadById } from "@/lib/whatsapp-chat-store.ts";
+import { recordWhatsAppMessagePersistent } from "@/lib/whatsapp-chat-store.ts";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -42,7 +42,7 @@ export async function POST(request: Request) {
 
         if (!sendResult.success) {
             // Enregistre quand même le message en statut 'failed' pour garder l'historique
-            recordWhatsAppMessage({
+            await recordWhatsAppMessagePersistent({
                 phone: cleanPhone,
                 sender: "admin",
                 text: cleanMessage,
@@ -64,8 +64,8 @@ export async function POST(request: Request) {
             );
         }
 
-        // 2. Enregistrement dans la conversation
-        const { thread, message: recordedMsg } = recordWhatsAppMessage({
+        // 2. Enregistrement persistant dans Supabase
+        const { thread, message: recordedMsg } = await recordWhatsAppMessagePersistent({
             phone: cleanPhone,
             sender: "admin",
             text: cleanMessage,

@@ -10,6 +10,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { formatWhatsAppRecipientPhone } from "./whatsapp.ts";
 
 export interface WhatsAppChatMessage {
@@ -267,5 +268,199 @@ export async function processWhatsAppInboundPayload(payload: any): Promise<{
         processedCount: recordedMessages.length,
         messages: recordedMessages,
     };
+}
+
+// ---------------------------------------------------------------------------
+// Persistance Supabase (partagée entre toutes les instances serverless Vercel)
+// ---------------------------------------------------------------------------
+
+function getSupabaseClient(): SupabaseClient | null {
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
+    const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    if (!url || !key || key === "[SENSITIVE]") return null;
+    return createClient(url, key, {
+        auth: { persistSession: false, autoRefreshToken: false },
+    });
+}
+
+function mergeMessageIntoThread(
+    existing: WhatsAppChatThread | null,
+    params: {
+        cleanId: string;
+        displayPhone: string;
+        sender: "customer" | "admin" | "system";
+        text: string;
+        customerName?: string;
+        cityHub?: string;
+        status?: "sent" | "delivered" | "read" | "received" | "failed";
+        messageId?: string;
+    }
+): { thread: WhatsAppChatThread; message: WhatsAppChatMessage } {
+    const now = new Date().toISOString();
+    const message: WhatsAppChatMessage = {
+        id: params.messageId || `msg_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
+        sender: params.sender,
+        text: params.text,
+        timestamp: now,
+        status: params.status,
+    };
+
+    if (!existing) {
+        const thread: WhatsAppChatThread = {
+            id: params.cleanId,
+            phone: params.displayPhone,
+            customerName: params.customerName || "Visiteur ZwinCar",
+            cityHub: params.cityHub || "maroc",
+            lastMessage: params.text,
+            lastMessageAt: now,
+            unreadCount: params.sender === "customer" ? 1 : 0,
+            messages: [message],
+            createdAt: now,
+            updatedAt: now,
+        };
+        return { thread, message };
+    }
+
+    const alreadyExists = params.messageId && existing.messages.some((m) => m.id === params.messageId);
+    const messages = alreadyExists ? existing.messages : [...existing.messages, message];
+
+    const thread: WhatsAppChatThread = {
+        ...existing,
+        customerName: params.customerName || existing.customerName,
+        cityHub: existing.cityHub || params.cityHub,
+        lastMessage: params.text,
+        lastMessageAt: now,
+        updatedAt: now,
+        unreadCount:
+            params.sender === "customer" && !alreadyExists
+                ? (existing.unreadCount || 0) + 1
+                : existing.unreadCount || 0,
+        messages,
+    };
+    return { thread, message };
+}
+
+export async function recordWhatsAppMessagePersistent(params: {
+    phone: string;
+    sender: "customer" | "admin" | "system";
+    text: string;
+    customerName?: string;
+    cityHub?: string;
+    status?: "sent" | "delivered" | "read" | "received" | "failed";
+    messageId?: string;
+}): Promise<{ thread: WhatsAppChatThread; message: WhatsAppChatMessage; storage: "supabase" | "memory" }> {
+    const cleanId = formatWhatsAppRecipientPhone(params.phone);
+    const displayPhone = formatDisplayPhone(cleanId);
+    const sb = getSupabaseClient();
+
+    if (sb && cleanId) {
+        try {
+            const { data: row, error: readErr } = await sb
+                .from("whatsapp_threads")
+                .select("payload")
+                .eq("id", cleanId)
+                .maybeSingle();
+
+            if (!readErr) {
+                const existing = (row?.payload as WhatsAppChatThread | undefined) ?? null;
+                const { thread, message } = mergeMessageIntoThread(existing, {
+                    cleanId,
+                    displayPhone,
+                    ...params,
+                });
+                const { error: upsertErr } = await sb
+                    .from("whatsapp_threads")
+                    .upsert({ id: cleanId, payload: thread, updated_at: thread.updatedAt }, { onConflict: "id" });
+
+                if (!upsertErr) {
+                    const mem = getStore();
+                    mem.set(cleanId, thread);
+                    return { thread, message, storage: "supabase" };
+                }
+                console.warn("⚠️ [WhatsApp Supabase upsert]:", upsertErr.message);
+            } else {
+                console.warn("⚠️ [WhatsApp Supabase read]:", readErr.message);
+            }
+        } catch (err) {
+            console.warn("⚠️ [WhatsApp Supabase fallback memory]:", err);
+        }
+    }
+
+    const res = recordWhatsAppMessage(params);
+    return { ...res, storage: "memory" };
+}
+
+export async function getAllWhatsAppThreadsPersistent(): Promise<{
+    threads: WhatsAppChatThread[];
+    storage: "supabase" | "memory";
+}> {
+    const sb = getSupabaseClient();
+    if (sb) {
+        try {
+            const { data, error } = await sb
+                .from("whatsapp_threads")
+                .select("payload")
+                .order("updated_at", { ascending: false })
+                .limit(200);
+
+            if (!error && Array.isArray(data)) {
+                const threads = data
+                    .map((r) => r.payload as WhatsAppChatThread)
+                    .filter((t): t is WhatsAppChatThread => Boolean(t?.id))
+                    .sort((a, b) => new Date(b.lastMessageAt).getTime() - new Date(a.lastMessageAt).getTime());
+                return { threads, storage: "supabase" };
+            }
+            if (error) console.warn("⚠️ [WhatsApp Supabase list]:", error.message);
+        } catch (err) {
+            console.warn("⚠️ [WhatsApp Supabase list fallback]:", err);
+        }
+    }
+    return { threads: getAllWhatsAppThreads(), storage: "memory" };
+}
+
+export async function getWhatsAppThreadByIdPersistent(phone: string): Promise<WhatsAppChatThread | null> {
+    const cleanId = formatWhatsAppRecipientPhone(phone);
+    if (!cleanId) return null;
+    const sb = getSupabaseClient();
+    if (sb) {
+        try {
+            const { data, error } = await sb
+                .from("whatsapp_threads")
+                .select("payload")
+                .eq("id", cleanId)
+                .maybeSingle();
+            if (!error && data?.payload) return data.payload as WhatsAppChatThread;
+        } catch {
+            // fallback memory
+        }
+    }
+    return getWhatsAppThreadById(cleanId);
+}
+
+export async function markWhatsAppThreadAsReadPersistent(phone: string): Promise<boolean> {
+    const cleanId = formatWhatsAppRecipientPhone(phone);
+    if (!cleanId) return false;
+    const sb = getSupabaseClient();
+    if (sb) {
+        try {
+            const { data, error } = await sb
+                .from("whatsapp_threads")
+                .select("payload")
+                .eq("id", cleanId)
+                .maybeSingle();
+            if (!error && data?.payload) {
+                const thread = { ...(data.payload as WhatsAppChatThread), unreadCount: 0 };
+                await sb
+                    .from("whatsapp_threads")
+                    .upsert({ id: cleanId, payload: thread, updated_at: thread.updatedAt }, { onConflict: "id" });
+                const mem = getStore();
+                mem.set(cleanId, thread);
+                return true;
+            }
+        } catch {
+            // fallback memory
+        }
+    }
+    return markWhatsAppThreadAsRead(cleanId);
 }
 
