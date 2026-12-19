@@ -51,6 +51,14 @@ export async function GET(request: Request) {
 // TYPES D'ÉVÉNEMENTS META
 // ---------------------------------------------------------------------------
 
+interface MetaMedia {
+    id: string;
+    mime_type?: string;
+    caption?: string;
+    filename?: string;
+    voice?: boolean;
+}
+
 interface MetaIncomingMessage {
     from: string;
     id: string;
@@ -58,11 +66,58 @@ interface MetaIncomingMessage {
     type: string;
     text?: { body: string };
     button?: { text: string; payload: string };
+    audio?: MetaMedia;
+    image?: MetaMedia;
+    video?: MetaMedia;
+    document?: MetaMedia;
+    location?: { latitude: number; longitude: number; name?: string; address?: string };
     interactive?: {
         type: string;
         button_reply?: { id: string; title: string };
         list_reply?: { id: string; title: string };
     };
+}
+
+const MAX_MEDIA_BYTES = 10 * 1024 * 1024;
+const EXT_BY_MIME: Record<string, string> = {
+    "audio/ogg": "ogg",
+    "audio/mpeg": "mp3",
+    "audio/mp4": "m4a",
+    "audio/aac": "aac",
+    "image/jpeg": "jpg",
+    "image/png": "png",
+    "image/webp": "webp",
+    "video/mp4": "mp4",
+    "application/pdf": "pdf",
+};
+
+async function downloadMetaMedia(
+    media: MetaMedia,
+    kind: string
+): Promise<{ filename: string; content: Buffer; contentType?: string } | null> {
+    const token = process.env.WHATSAPP_ACCESS_TOKEN || process.env.WHATSAPP_TOKEN;
+    if (!token || !media.id) return null;
+    try {
+        const metaRes = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(media.id)}`, {
+            headers: { Authorization: `Bearer ${token}` },
+        });
+        if (!metaRes.ok) return null;
+        const meta = (await metaRes.json()) as { url?: string; mime_type?: string; file_size?: number };
+        if (!meta.url || (meta.file_size && meta.file_size > MAX_MEDIA_BYTES)) return null;
+
+        const binRes = await fetch(meta.url, { headers: { Authorization: `Bearer ${token}` } });
+        if (!binRes.ok) return null;
+        const buf = Buffer.from(await binRes.arrayBuffer());
+        if (buf.length === 0 || buf.length > MAX_MEDIA_BYTES) return null;
+
+        const rawMime = (meta.mime_type || media.mime_type || "").split(";")[0].trim().toLowerCase();
+        const ext = EXT_BY_MIME[rawMime] || "bin";
+        const filename = media.filename || `whatsapp-${kind}-${media.id.slice(-8)}.${ext}`;
+        return { filename, content: buf, contentType: rawMime || undefined };
+    } catch (err) {
+        console.warn("⚠️ [WhatsApp Media] Échec téléchargement:", err);
+        return null;
+    }
 }
 
 interface MetaContact {
@@ -124,8 +179,10 @@ export async function POST(request: Request) {
                     const contact = contacts.find((c) => c.wa_id === senderPhone);
                     const contactName = contact?.profile?.name || "Client WhatsApp";
 
-                    // Extraction du corps du texte
+                    // Extraction du corps du texte et éventuelle pièce jointe média
                     let messageBody = "";
+                    let mediaAttachment: { filename: string; content: Buffer; contentType?: string } | null = null;
+
                     if (msg.type === "text" && msg.text?.body) {
                         messageBody = msg.text.body;
                     } else if (msg.type === "button" && msg.button?.text) {
@@ -135,6 +192,23 @@ export async function POST(request: Request) {
                             msg.interactive?.button_reply?.title ||
                             msg.interactive?.list_reply?.title ||
                             "[Réponse interactive]";
+                    } else if (msg.type === "location" && msg.location) {
+                        const { latitude, longitude, name, address } = msg.location;
+                        const label = [name, address].filter(Boolean).join(" — ");
+                        messageBody = `📍 Position partagée${label ? ` : ${label}` : ""}\nhttps://maps.google.com/?q=${latitude},${longitude}`;
+                    } else if (
+                        (msg.type === "audio" && msg.audio) ||
+                        (msg.type === "image" && msg.image) ||
+                        (msg.type === "video" && msg.video) ||
+                        (msg.type === "document" && msg.document)
+                    ) {
+                        const media = (msg.audio || msg.image || msg.video || msg.document)!;
+                        mediaAttachment = await downloadMetaMedia(media, msg.type);
+                        const caption = media.caption ? ` — ${media.caption}` : "";
+                        const note = mediaAttachment
+                            ? `(pièce jointe : ${mediaAttachment.filename})`
+                            : `(média non téléchargé, ID Meta : ${media.id})`;
+                        messageBody = `[Message type: ${msg.type}]${caption} ${note}`;
                     } else {
                         messageBody = `[Message type: ${msg.type}]`;
                     }
@@ -200,6 +274,17 @@ export async function POST(request: Request) {
                                 to: [adminEmail],
                                 subject: emailSubject,
                                 html: emailHtml,
+                                ...(mediaAttachment
+                                    ? {
+                                          attachments: [
+                                              {
+                                                  filename: mediaAttachment.filename,
+                                                  content: mediaAttachment.content,
+                                                  contentType: mediaAttachment.contentType,
+                                              },
+                                          ],
+                                      }
+                                    : {}),
                             });
                             console.info(`📧 [WhatsApp Email Alert] Notification envoyée à ${adminEmail}`);
                         } catch (emailErr) {
