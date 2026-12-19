@@ -49,21 +49,32 @@ export function AdminWhatsAppDashboard() {
 
     const fetchThreads = useCallback(async () => {
         try {
-            const res = await fetch("/api/admin/whatsapp/inbox");
+            const res = await fetch("/api/admin/whatsapp/inbox", { cache: "no-store" });
             if (!res.ok) throw new Error("Erreur chargement");
             const data = await res.json();
             if (data.success && Array.isArray(data.threads)) {
-                setThreads(data.threads);
-                if (!selectedPhone && data.threads.length > 0) {
-                    setSelectedPhone(data.threads[0].id);
-                }
+                setThreads((prev) => {
+                    if (data.threads.length === 0) return prev;
+                    const byId = new Map<string, WhatsAppChatThread>();
+                    for (const t of prev) byId.set(t.id, t);
+                    for (const t of data.threads as WhatsAppChatThread[]) {
+                        const existing = byId.get(t.id);
+                        if (!existing || t.messages.length >= existing.messages.length || t.lastMessageAt >= existing.lastMessageAt) {
+                            byId.set(t.id, t);
+                        }
+                    }
+                    return Array.from(byId.values()).sort(
+                        (a, b) => new Date(b.lastMessageAt).getTime() - new Date(a.lastMessageAt).getTime()
+                    );
+                });
+                setSelectedPhone((prev) => prev || data.threads[0]?.id || null);
             }
         } catch (e) {
             console.error("Fetch threads error:", e);
         } finally {
             setIsLoading(false);
         }
-    }, [selectedPhone]);
+    }, []);
 
     useEffect(() => {
         fetchThreads();

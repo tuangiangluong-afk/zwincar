@@ -79,28 +79,7 @@ function loadPersistedThreads(): Map<string, WhatsAppChatThread> {
         }
     }
 
-    // Données de démonstration initiales si le store est vide
-    const demoThread: WhatsAppChatThread = {
-        id: "212720794046",
-        phone: "+212 7 20 79 40 46",
-        customerName: "Mohamed R.",
-        cityHub: "marrakech",
-        lastMessage: "Bonjour ZwinCar, je souhaite des infos sur une location",
-        lastMessageAt: new Date(Date.now() - 1000 * 60 * 12).toISOString(),
-        unreadCount: 1,
-        createdAt: new Date(Date.now() - 1000 * 60 * 60 * 2).toISOString(),
-        updatedAt: new Date(Date.now() - 1000 * 60 * 12).toISOString(),
-        messages: [
-            {
-                id: "msg_demo_1",
-                sender: "customer",
-                text: "Bonjour ZwinCar, je souhaite des infos sur une location",
-                timestamp: new Date(Date.now() - 1000 * 60 * 12).toISOString(),
-                status: "received",
-            },
-        ],
-    };
-    map.set(demoThread.id, demoThread);
+    // Ne jamais injecter de faux fil de démonstration ("Mohamed R.") en production.
     return map;
 }
 
