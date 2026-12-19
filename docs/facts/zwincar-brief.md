@@ -58,8 +58,8 @@ Règle : tout chiffre, prix, délai ou condition ZwinCar d'un guide doit figurer
 - durée maximale d'une location en ligne : 90 jours
 - carburant : restitution au même niveau qu'au départ
 - kilométrage illimité, aucun kilomètre facturé au retour
-- routes goudronnées uniquement : Renault Clio 5 Automatique, Peugeot 208 PureTech, Hyundai Grand i10, Hyundai Accent 1.6 CRDi, Hyundai Staria (9 Places), Volkswagen Golf 8 Automatique, Fiat 500 Cabriolet Automatique, Audi A3 Sportback S-Line Automatique, Mercedes-Benz CLA Coupé AMG Line, Porsche Macan PDK Automatique, Hyundai i20 Automatique, Cupra Leon Automatique, Mercedes-Benz Classe A AMG Line, Volkswagen Touareg R-Line Automatique, BMW Série 4 Cabriolet M Sport, Audi Q8 Black Edition
-- pistes d'accès aux hébergements autorisées : Dacia Sandero Stepway, Dacia Duster Prestige 4x4, Hyundai Tucson BVA Luxe, Toyota Land Cruiser Prado TX (7 Places), Dacia Jogger (7 Places), Toyota Hilux 4x4 Double Cabine, Dacia Logan 3 Berline, Volkswagen T-Roc R-Line Automatique, Audi Q3 Sportback Black Edition
+- routes goudronnées uniquement : Renault Clio 5 Automatique, Peugeot 208 PureTech, Range Rover Evoque R-Dynamic Automatique, Hyundai Grand i10, Hyundai Accent 1.6 CRDi, Hyundai Staria (9 Places), Volkswagen Golf 8 Automatique, Fiat 500 Cabriolet Automatique, Audi A3 Sportback S-Line Automatique, Mercedes-Benz CLA Coupé AMG Line, Porsche Macan PDK Automatique, Hyundai i20 Automatique, Cupra Leon Automatique, Mercedes-Benz Classe A AMG Line, Volkswagen Touareg R-Line Automatique, BMW Série 4 Cabriolet M Sport, Audi Q8 Black Edition
+- pistes d'accès aux hébergements autorisées : Dacia Sandero Stepway, Dacia Duster Prestige 4x4, Hyundai Tucson BVA Luxe, Dacia Jogger (7 Places), Toyota Hilux 4x4 Double Cabine, Dacia Logan 3 Berline, Volkswagen T-Roc R-Line Automatique, Audi Q3 Sportback Black Edition
 - la Franchise Zéro ramène à 0 € la franchise carrosserie et vol ; exclusions : pneus et crevaisons, jantes, bris de glace (vitres et rétroviseurs), dessous de caisse, perte des clés, erreur de carburant, dommages hors route goudronnée
 - le modèle réservé ; s'il est indisponible, un équivalent de même catégorie et même boîte, sinon un surclassement gratuit
 
@@ -69,7 +69,7 @@ Règle : tout chiffre, prix, délai ou condition ZwinCar d'un guide doit figurer
 - Dacia Duster Prestige 4x4 : SUV & 4x4, 5 places, boîte manuelle, Diesel, dès 58 €/jour (640 MAD) en saison standard
 - Hyundai Tucson BVA Luxe : SUV & 4x4, 5 places, boîte automatique, Diesel, dès 79 €/jour (870 MAD) en saison standard
 - Peugeot 208 PureTech : Citadine, 5 places, boîte manuelle, Essence, dès 33 €/jour (360 MAD) en saison standard
-- Toyota Land Cruiser Prado TX (7 Places) : Familiale & 7 Places, 7 places, boîte automatique, Diesel, dès 139 €/jour (1530 MAD) en saison standard
+- Range Rover Evoque R-Dynamic Automatique : SUV & 4x4, 5 places, boîte automatique, Diesel, dès 179 €/jour (1970 MAD) en saison standard
 - Hyundai Grand i10 : Citadine, 5 places, boîte manuelle, Essence, dès 26 €/jour (280 MAD) en saison standard
 - Hyundai Accent 1.6 CRDi : Compacte, 5 places, boîte manuelle, Diesel, dès 35 €/jour (380 MAD) en saison standard
 - Dacia Jogger (7 Places) : Familiale & 7 Places, 7 places, boîte manuelle, Essence, dès 52 €/jour (570 MAD) en saison standard

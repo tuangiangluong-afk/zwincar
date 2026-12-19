@@ -161,6 +161,26 @@ if (!globalVendors.__zwincarAgencies) {
     };
     globalVendors.__zwincarAgencies.set(imadAgency.id, imadAgency);
 
+    // Partenaire terrain Agadir : Aga Luxury (Amine, +212 661-352758)
+    const agaLuxuryAgency: VendorAgencyRecord = {
+        id: "vnd-aga-luxury",
+        agencyName: "Aga Luxury",
+        cityHub: "agadir",
+        iceNumber: "",
+        rcNumber: "",
+        address: "Agadir",
+        managerName: "Amine",
+        managerPhone: "+212661352758",
+        dispatchPhone247: "+212661352758",
+        managerEmail: "hello@zwincar.com",
+        passwordHash: sandalicarHash,
+        salt: sandalicarSalt,
+        fleetSizeEstimate: "SUV & Luxe (Touareg, Range Rover Evoque)",
+        status: "active",
+        createdAt: "2026-12-19T20:30:00Z",
+    };
+    globalVendors.__zwincarAgencies.set(agaLuxuryAgency.id, agaLuxuryAgency);
+
     const demoFleet: VendorVehicleRecord[] = [
         {
             id: "v-1",

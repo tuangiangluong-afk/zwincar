@@ -24,7 +24,6 @@ test("rang cohérent et meilleur véhicule classé premier", () => {
 
 test("itinéraire recommandé détecté malgré un nom de modèle différent", () => {
     assert.equal(cityVehicleFit(car("dacia-duster-4x4"), hub("ouarzazate")).isItineraryPick, true);
-    assert.equal(cityVehicleFit(car("toyota-prado-tx-7places"), hub("ouarzazate")).isItineraryPick, true);
     assert.equal(cityVehicleFit(car("fiat-500-cabriolet"), hub("ouarzazate")).isItineraryPick, false);
 });
 

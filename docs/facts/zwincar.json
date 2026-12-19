@@ -185,12 +185,12 @@
     "checkedAt": "2026-12-07"
   },
   {
-    "text": "routes goudronnées uniquement : Renault Clio 5 Automatique, Peugeot 208 PureTech, Hyundai Grand i10, Hyundai Accent 1.6 CRDi, Hyundai Staria (9 Places), Volkswagen Golf 8 Automatique, Fiat 500 Cabriolet Automatique, Audi A3 Sportback S-Line Automatique, Mercedes-Benz CLA Coupé AMG Line, Porsche Macan PDK Automatique, Hyundai i20 Automatique, Cupra Leon Automatique, Mercedes-Benz Classe A AMG Line, Volkswagen Touareg R-Line Automatique, BMW Série 4 Cabriolet M Sport, Audi Q8 Black Edition",
+    "text": "routes goudronnées uniquement : Renault Clio 5 Automatique, Peugeot 208 PureTech, Range Rover Evoque R-Dynamic Automatique, Hyundai Grand i10, Hyundai Accent 1.6 CRDi, Hyundai Staria (9 Places), Volkswagen Golf 8 Automatique, Fiat 500 Cabriolet Automatique, Audi A3 Sportback S-Line Automatique, Mercedes-Benz CLA Coupé AMG Line, Porsche Macan PDK Automatique, Hyundai i20 Automatique, Cupra Leon Automatique, Mercedes-Benz Classe A AMG Line, Volkswagen Touareg R-Line Automatique, BMW Série 4 Cabriolet M Sport, Audi Q8 Black Edition",
     "source": "zwincar/src/lib/morocco-data.ts (catalogue VEHICLE_FLEET)",
     "checkedAt": "2026-12-07"
   },
   {
-    "text": "pistes d'accès aux hébergements autorisées : Dacia Sandero Stepway, Dacia Duster Prestige 4x4, Hyundai Tucson BVA Luxe, Toyota Land Cruiser Prado TX (7 Places), Dacia Jogger (7 Places), Toyota Hilux 4x4 Double Cabine, Dacia Logan 3 Berline, Volkswagen T-Roc R-Line Automatique, Audi Q3 Sportback Black Edition",
+    "text": "pistes d'accès aux hébergements autorisées : Dacia Sandero Stepway, Dacia Duster Prestige 4x4, Hyundai Tucson BVA Luxe, Dacia Jogger (7 Places), Toyota Hilux 4x4 Double Cabine, Dacia Logan 3 Berline, Volkswagen T-Roc R-Line Automatique, Audi Q3 Sportback Black Edition",
     "source": "zwincar/src/lib/morocco-data.ts (catalogue VEHICLE_FLEET)",
     "checkedAt": "2026-12-07"
   },
@@ -230,7 +230,7 @@
     "checkedAt": "2026-12-07"
   },
   {
-    "text": "Toyota Land Cruiser Prado TX (7 Places) : Familiale & 7 Places, 7 places, boîte automatique, Diesel, dès 139 €/jour (1530 MAD) en saison standard",
+    "text": "Range Rover Evoque R-Dynamic Automatique : SUV & 4x4, 5 places, boîte automatique, Diesel, dès 179 €/jour (1970 MAD) en saison standard",
     "source": "zwincar/src/lib/morocco-data.ts (catalogue VEHICLE_FLEET)",
     "checkedAt": "2026-12-07"
   },
