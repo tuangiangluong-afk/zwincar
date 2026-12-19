@@ -62,6 +62,16 @@ const nextConfig: NextConfig = {
       },
     ]),
       {
+        source: '/maroc/:slug/toyota-prado-tx-7places',
+        destination: '/maroc/:slug/volkswagen-touareg',
+        permanent: true,
+      },
+      {
+        source: '/:locale(en|es|nl)/:slug/toyota-prado-tx-7places',
+        destination: '/:locale/:slug/volkswagen-touareg',
+        permanent: true,
+      },
+      {
         source: '/conseils',
         destination: '/guides',
         permanent: true,
