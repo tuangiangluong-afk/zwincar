@@ -50,13 +50,11 @@ export function formatWhatsAppRecipientPhone(rawPhone: string, defaultCountry = 
     return cleaned;
 }
 
-/**
- * Envoie un message texte libre via Meta WhatsApp Cloud API
- */
-export async function sendWhatsAppDirectText({
-    toPhone,
-    message,
-}: SendWhatsAppTextOptions): Promise<WhatsAppSendResult> {
+async function postWhatsAppPayload(
+    toPhone: string,
+    payloadBody: Record<string, unknown>,
+    simLabel: string
+): Promise<WhatsAppSendResult> {
     const accessToken = process.env.WHATSAPP_ACCESS_TOKEN || process.env.WHATSAPP_TOKEN;
     const phoneNumberId = process.env.WHATSAPP_PHONE_NUMBER_ID;
 
@@ -67,9 +65,7 @@ export async function sendWhatsAppDirectText({
 
     // Mode simulation si les clés Meta ne sont pas configurées
     if (!accessToken || !phoneNumberId) {
-        console.info(
-            `ℹ️ [WhatsApp Simulation] Pas de clés Meta configurées — Notification vers ${recipient} :\n${message.slice(0, 120)}...`
-        );
+        console.info(`ℹ️ [WhatsApp Simulation] Pas de clés Meta configurées — Notification vers ${recipient} :\n${simLabel}`);
         return {
             success: true,
             simulated: true,
@@ -78,24 +74,18 @@ export async function sendWhatsAppDirectText({
     }
 
     try {
-        const payload = {
-            messaging_product: "whatsapp",
-            recipient_type: "individual",
-            to: recipient,
-            type: "text",
-            text: {
-                preview_url: true,
-                body: message,
-            },
-        };
-
         const res = await fetch(`${GRAPH_BASE}/${phoneNumberId}/messages`, {
             method: "POST",
             headers: {
                 Authorization: `Bearer ${accessToken}`,
                 "Content-Type": "application/json",
             },
-            body: JSON.stringify(payload),
+            body: JSON.stringify({
+                messaging_product: "whatsapp",
+                recipient_type: "individual",
+                to: recipient,
+                ...payloadBody,
+            }),
         });
 
         const data = (await res.json()) as {
@@ -124,6 +114,102 @@ export async function sendWhatsAppDirectText({
         console.error("[WhatsApp Cloud API] Exception d'envoi :", err);
         return { success: false, error: msg };
     }
+}
+
+/**
+ * Envoie un message texte libre via Meta WhatsApp Cloud API (fenêtre 24h)
+ */
+export async function sendWhatsAppDirectText({
+    toPhone,
+    message,
+}: SendWhatsAppTextOptions): Promise<WhatsAppSendResult> {
+    return postWhatsAppPayload(
+        toPhone,
+        {
+            type: "text",
+            text: {
+                preview_url: true,
+                body: message,
+            },
+        },
+        `${message.slice(0, 120)}...`
+    );
+}
+
+/**
+ * Envoie un template WhatsApp approuvé par Meta (fonctionne à froid hors fenêtre 24h).
+ */
+export async function sendWhatsAppTemplate({
+    toPhone,
+    templateName,
+    languageCode,
+    bodyParams,
+}: {
+    toPhone: string;
+    templateName: string;
+    languageCode: string;
+    bodyParams: string[];
+}): Promise<WhatsAppSendResult> {
+    return postWhatsAppPayload(
+        toPhone,
+        {
+            type: "template",
+            template: {
+                name: templateName,
+                language: { code: languageCode },
+                components: [
+                    {
+                        type: "body",
+                        parameters: bodyParams.map((text) => ({ type: "text", text })),
+                    },
+                ],
+            },
+        },
+        `[template:${templateName}:${languageCode}] ${bodyParams.join(" | ")}`
+    );
+}
+
+const TEMPLATE_LANG_BY_LOCALE: Record<string, string> = {
+    fr: "fr",
+    en: "en",
+    es: "es",
+    nl: "nl",
+};
+
+/**
+ * Confirme automatiquement la réservation au client par WhatsApp (template UTILITY zwincar_booking_confirmed).
+ */
+export async function notifyClientBookingConfirmed(booking: {
+    clientName: string;
+    clientPhone: string;
+    ref: string;
+    vehicleName: string;
+    hubName: string;
+    pickupDate: string;
+    returnDate: string;
+    balanceMad: number;
+    locale?: string;
+}): Promise<WhatsAppSendResult> {
+    if (!booking.clientPhone) {
+        return { success: false, error: "Numéro client manquant" };
+    }
+    const firstName = booking.clientName.trim().split(/\s+/)[0] || booking.clientName.trim() || "Client";
+    const formatShort = (iso: string) => iso.split("-").reverse().slice(0, 2).join("/");
+    const hubAndDates = `${booking.hubName} (${formatShort(booking.pickupDate)} - ${formatShort(booking.returnDate)})`;
+    const languageCode = TEMPLATE_LANG_BY_LOCALE[booking.locale || "fr"] || "en";
+
+    return sendWhatsAppTemplate({
+        toPhone: booking.clientPhone,
+        templateName: "zwincar_booking_confirmed",
+        languageCode,
+        bodyParams: [
+            firstName,
+            booking.ref,
+            booking.vehicleName,
+            hubAndDates,
+            `${booking.balanceMad} MAD`,
+        ],
+    });
 }
 
 /**

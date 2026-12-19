@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { getBookingStore } from "@/lib/booking-store";
-import { notifyVendorNewBooking } from "@/lib/whatsapp";
+import { notifyVendorNewBooking, notifyClientBookingConfirmed } from "@/lib/whatsapp";
 import { getVendorPhoneForHub } from "@/lib/vendor-store";
 
 export const runtime = "nodejs";
@@ -109,6 +109,23 @@ export async function POST(request: NextRequest) {
                             });
                         } catch (err) {
                             console.error("Webhook email error:", err);
+                        }
+
+                        // Confirmation instantanée par WhatsApp au client (template UTILITY approuvé par Meta)
+                        try {
+                            await notifyClientBookingConfirmed({
+                                clientName: updated.client.fullName,
+                                clientPhone: updated.client.phone,
+                                ref: updated.ref,
+                                vehicleName: updated.rental.vehicleName,
+                                hubName: updated.rental.hubName,
+                                pickupDate: updated.rental.pickupDate,
+                                returnDate: updated.rental.returnDate,
+                                balanceMad: updated.quote.balanceMad,
+                                locale: updated.locale || "fr",
+                            });
+                        } catch (err) {
+                            console.error("Webhook client WhatsApp error:", err);
                         }
 
                         // Alerte email immédiate à l'administrateur ZwinCar
