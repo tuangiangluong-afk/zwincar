@@ -555,7 +555,11 @@ export interface SendEmailResult {
     error?: string;
 }
 
-export async function sendEmail(to: string, content: EmailContent): Promise<SendEmailResult> {
+export async function sendEmail(
+    to: string,
+    content: EmailContent,
+    options?: { bcc?: string[] }
+): Promise<SendEmailResult> {
     const apiKey = process.env.RESEND_API_KEY;
     const from = process.env.RESEND_FROM_EMAIL || "ZwinCar <hello@zwincar.com>";
 
@@ -563,18 +567,23 @@ export async function sendEmail(to: string, content: EmailContent): Promise<Send
         return { success: true, simulated: true };
     }
 
+    const payload: Record<string, unknown> = {
+        from,
+        to: [to],
+        reply_to: "hello@zwincar.com",
+        subject: content.subject,
+        html: content.html,
+        text: content.text,
+    };
+    if (options?.bcc?.length) {
+        payload.bcc = options.bcc;
+    }
+
     try {
         const response = await fetch("https://api.resend.com/emails", {
             method: "POST",
             headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
-            body: JSON.stringify({
-                from,
-                to: [to],
-                reply_to: "hello@zwincar.com",
-                subject: content.subject,
-                html: content.html,
-                text: content.text,
-            }),
+            body: JSON.stringify(payload),
         });
         const data = (await response.json()) as { id?: string; message?: string };
         if (!response.ok) return { success: false, error: data?.message ?? "Erreur Resend" };

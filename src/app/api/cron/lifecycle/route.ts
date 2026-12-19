@@ -60,7 +60,23 @@ export async function GET(request: Request) {
             if (sent >= MAX_PER_RUN) break;
 
             const content = renderLifecycleEmail(email.type, record.locale, data);
-            const result = await sendEmail(record.client.email, content);
+            const trustpilotBcc = email.type === "j1_review" ? process.env.TRUSTPILOT_AFS_BCC?.trim() : "";
+            const htmlWithTrustpilot =
+                trustpilotBcc && content.html.includes("</body>")
+                    ? content.html.replace(
+                          "</body>",
+                          `<script type="application/json+trustpilot">${JSON.stringify({
+                              recipientName: record.client.fullName,
+                              recipientEmail: record.client.email,
+                              referenceId: record.ref,
+                          })}</script></body>`
+                      )
+                    : content.html;
+            const result = await sendEmail(
+                record.client.email,
+                { ...content, html: htmlWithTrustpilot },
+                trustpilotBcc ? { bcc: [trustpilotBcc] } : undefined
+            );
 
             if (result.success) {
                 updated.lifecycleSent.push(email.key);

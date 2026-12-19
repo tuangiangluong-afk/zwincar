@@ -907,10 +907,8 @@ export function planLifecycleEmails(booking: {
     });
 
     const schedule: Array<{ type: LifecycleEmailType; at: number }> = [
-        { type: "j7_prepare", at: pickupDay - 7 * DAY + 9 * 3_600_000 },
         ...(booking.hasFlightNumber ? [] : [{ type: "j3_flight" as const, at: pickupDay - 3 * DAY + 9 * 3_600_000 }]),
         { type: "j1_pickup", at: pickupDay - DAY + 9 * 3_600_000 },
-        { type: "j0_checkin", at: pickup - 2 * 3_600_000 },
         { type: "jr_return", at: dropoffDay + 8 * 3_600_000 },
         { type: "j1_review", at: dropoffDay + DAY + 11 * 3_600_000 },
         business
@@ -933,7 +931,7 @@ const LIFECYCLE_STATUSES: Record<LifecycleEmailType, BookingStatus[]> = {
     j1_pickup: ["confirmed"],
     j0_checkin: ["confirmed"],
     jr_return: ["checked_in", "confirmed"],
-    j1_review: ["completed", "checked_out"],
+    j1_review: ["completed", "checked_out", "confirmed"],
     rebook_business: ["completed", "checked_out"],
     rebook_holiday: ["completed", "checked_out"],
 };
