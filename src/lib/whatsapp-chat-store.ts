@@ -120,6 +120,7 @@ export function recordWhatsAppMessage({
     cityHub,
     status = "received",
     messageId,
+    rawMetadata,
 }: {
     phone: string;
     sender: "customer" | "admin" | "system";
@@ -167,6 +168,7 @@ export function recordWhatsAppMessage({
         text,
         timestamp: now,
         status,
+        ...(rawMetadata ? { rawMetadata } : {}),
     };
 
     thread.messages.push(message);

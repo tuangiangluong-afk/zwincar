@@ -17,24 +17,44 @@ import {
 } from "lucide-react";
 import type { WhatsAppChatThread } from "@/lib/whatsapp-chat-store";
 
-const QUICK_REPLIES = [
-    {
-        title: "Dispo & Acompte 20%",
-        text: "Bonjour ! Votre véhicule est bien disponible aux dates demandées. Vous pouvez bloquer la réservation avec l'acompte de 20% sur notre site sécurisé, et le solde de 80% se règle sur place à la remise des clés.",
-    },
-    {
-        title: "Point RDV Aéroport",
-        text: "Notre agent local vous attendra directement à la sortie du terminal avec une pancarte à votre nom et les clés. Le tour du véhicule prend 5 minutes et le solde est réglé en espèces (EUR/MAD) ou CB.",
-    },
-    {
-        title: "Caution & Carte de Débit",
-        text: "Nos loueurs acceptent 100% les cartes de débit européennes. Avec l'option Franchise Zéro, aucune caution n'est bloquée sur votre compte (sinon 300 € en espèces ou CB, restitués au retour).",
-    },
-    {
-        title: "Vol Retardé",
-        text: "Pas d'inquiétude pour votre vol : communiquez-nous votre numéro de vol et notre agent surveille l'atterrissage en direct. Votre voiture reste garantie sans aucun frais de retard.",
-    },
-];
+const QUICK_REPLIES: Record<"fr" | "en", Array<{ title: string; text: string }>> = {
+    fr: [
+        {
+            title: "Dispo & Acompte 20%",
+            text: "Bonjour ! Votre véhicule est bien disponible aux dates demandées. Vous pouvez bloquer la réservation avec l'acompte de 20% sur notre site sécurisé, et le solde se règle en espèces à la remise des clés.",
+        },
+        {
+            title: "Point RDV Aéroport",
+            text: "Notre agent local vous attendra directement à l'aéroport avec les clés. Communiquez-nous votre numéro de vol pour le suivi en direct. Le solde est réglé en espèces (MAD/EUR) à la remise.",
+        },
+        {
+            title: "Livraison Hôtel",
+            text: "Nous pouvons livrer directement à votre hôtel ou riad. Envoyez-nous simplement le nom de l'hôtel ou le lien Google Maps et l'heure souhaitée.",
+        },
+        {
+            title: "Caution & Débit",
+            text: "Nos loueurs acceptent les cartes de débit européennes. Avec l'option Franchise Zéro, aucune caution n'est bloquée (0 €). Sinon caution standard 300 € restituée au retour.",
+        },
+    ],
+    en: [
+        {
+            title: "Airport or Hotel?",
+            text: "Hello! Could you please confirm where you would like the car delivered? 1) Airport (please share your flight number) or 2) Directly at your hotel/riad (please share the name or Google Maps link).",
+        },
+        {
+            title: "Cash Balance Reminder",
+            text: "Quick reminder: the remaining balance is payable in cash (MAD preferred or EUR) upon delivery. Zero security deposit / no card block with Zero-Excess. Please have your driving license and passport ready.",
+        },
+        {
+            title: "Debit Card & €0 Deposit",
+            text: "We accept European debit cards. With our Zero-Excess option, there is €0 security deposit and no card hold. Online deposit is 20% via Stripe and the balance is paid on arrival.",
+        },
+        {
+            title: "Flight Delay",
+            text: "No worries if your flight is delayed — share your flight number and our local agent will track your landing in real time at no extra cost.",
+        },
+    ],
+};
 
 export function AdminWhatsAppDashboard() {
     const [threads, setThreads] = useState<WhatsAppChatThread[]>([]);
@@ -45,6 +65,9 @@ export function AdminWhatsAppDashboard() {
     const [isSending, setIsSending] = useState(false);
     const [statusMessage, setStatusMessage] = useState<string | null>(null);
     const [storageMode, setStorageMode] = useState<"supabase" | "memory" | null>(null);
+    const [quickLang, setQuickLang] = useState<"en" | "fr">("en");
+    const [showNewPhone, setShowNewPhone] = useState(false);
+    const [newPhoneInput, setNewPhoneInput] = useState("");
 
     const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -199,6 +222,45 @@ export function AdminWhatsAppDashboard() {
 
     const totalUnread = threads.reduce((acc, t) => acc + (t.unreadCount || 0), 0);
 
+    const openNewPhoneThread = (e: React.FormEvent) => {
+        e.preventDefault();
+        const clean = newPhoneInput.replace(/[^0-9]/g, "");
+        if (clean.length < 8) return;
+        setThreads((prev) => {
+            if (prev.some((t) => t.id === clean)) return prev;
+            const now = new Date().toISOString();
+            return [
+                {
+                    id: clean,
+                    phone: `+${clean}`,
+                    customerName: `Client +${clean}`,
+                    lastMessage: "Nouvelle conversation",
+                    lastMessageAt: now,
+                    unreadCount: 0,
+                    messages: [],
+                    createdAt: now,
+                    updatedAt: now,
+                },
+                ...prev,
+            ];
+        });
+        setSelectedPhone(clean);
+        setNewPhoneInput("");
+        setShowNewPhone(false);
+    };
+
+    const window24h = (() => {
+        if (!activeThread) return null;
+        const lastInbound = [...activeThread.messages]
+            .reverse()
+            .find((m) => m.sender === "customer");
+        if (!lastInbound) return { active: false, hoursLeft: 0 };
+        const ageHours = (Date.now() - new Date(lastInbound.timestamp).getTime()) / 3_600_000;
+        return ageHours < 24
+            ? { active: true, hoursLeft: Math.max(1, Math.floor(24 - ageHours)) }
+            : { active: false, hoursLeft: 0 };
+    })();
+
     return (
         <div className="flex h-[calc(100vh-3.5rem)] bg-slate-100 font-sans overflow-hidden">
             {/* Colonne de Gauche : Liste des Conversations */}
@@ -226,6 +288,14 @@ export function AdminWhatsAppDashboard() {
                                 </span>
                             )}
                             <button
+                                type="button"
+                                onClick={() => setShowNewPhone((v) => !v)}
+                                title="Nouvelle conversation"
+                                className="h-8 px-2.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-bold flex items-center justify-center cursor-pointer transition shadow-2xs"
+                            >
+                                + N°
+                            </button>
+                            <button
                                 onClick={fetchThreads}
                                 title="Actualiser"
                                 className="h-8 w-8 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 flex items-center justify-center cursor-pointer transition shadow-2xs"
@@ -234,6 +304,24 @@ export function AdminWhatsAppDashboard() {
                             </button>
                         </div>
                     </div>
+
+                    {showNewPhone && (
+                        <form onSubmit={openNewPhoneThread} className="mb-2.5 flex gap-1.5">
+                            <input
+                                type="text"
+                                placeholder="Ex: +212689518479 ou +45..."
+                                value={newPhoneInput}
+                                onChange={(e) => setNewPhoneInput(e.target.value)}
+                                className="flex-1 h-8 px-2.5 rounded-lg bg-white border border-slate-300 text-xs text-slate-800 focus:outline-none focus:border-[#25D366]"
+                            />
+                            <button
+                                type="submit"
+                                className="h-8 px-3 rounded-lg bg-[#25D366] text-white text-[11px] font-bold cursor-pointer"
+                            >
+                                Ouvrir
+                            </button>
+                        </form>
+                    )}
 
                     {/* Barre de Recherche */}
                     <div className="relative">
@@ -323,9 +411,21 @@ export function AdminWhatsAppDashboard() {
                                 <div className="flex items-center gap-2 text-xs text-slate-500 font-mono">
                                     <span>{activeThread.phone}</span>
                                     <span>•</span>
-                                    <span className="text-emerald-600 font-semibold flex items-center gap-1">
-                                        <ShieldCheck size={12} /> Meta Graph v21.0
-                                    </span>
+                                    {window24h?.active ? (
+                                        <span className="text-emerald-700 font-semibold flex items-center gap-1">
+                                            <ShieldCheck size={12} /> Fenêtre 24h ({window24h.hoursLeft}h rest.)
+                                        </span>
+                                    ) : (
+                                        <a
+                                            href={`https://wa.me/${activeThread.id}`}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="text-amber-700 font-semibold underline"
+                                            title="Hors fenêtre 24h Meta : un texte libre API sera bloqué, utilisez wa.me ou un template"
+                                        >
+                                            Hors 24h · Ouvrir wa.me ↗
+                                        </a>
+                                    )}
                                 </div>
                             </div>
                         </div>
@@ -416,10 +516,21 @@ export function AdminWhatsAppDashboard() {
 
                     {/* Barre de Réponses Rapides */}
                     <div className="px-6 py-2 bg-white border-t border-slate-200 flex items-center gap-2 overflow-x-auto">
-                        <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider shrink-0 flex items-center gap-1">
-                            <Sparkles size={12} className="text-[#C9572C]" /> Réponses Rapides :
-                        </span>
-                        {QUICK_REPLIES.map((qr, idx) => (
+                        <div className="inline-flex rounded-lg border border-slate-200 overflow-hidden shrink-0">
+                            {(["en", "fr"] as const).map((lang) => (
+                                <button
+                                    key={lang}
+                                    type="button"
+                                    onClick={() => setQuickLang(lang)}
+                                    className={`px-2 py-1 text-[10px] font-black uppercase cursor-pointer ${
+                                        quickLang === lang ? "bg-slate-900 text-white" : "bg-white text-slate-500"
+                                    }`}
+                                >
+                                    {lang}
+                                </button>
+                            ))}
+                        </div>
+                        {QUICK_REPLIES[quickLang].map((qr, idx) => (
                             <button
                                 key={idx}
                                 type="button"
