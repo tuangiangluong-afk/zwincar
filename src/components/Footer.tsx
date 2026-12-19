@@ -176,6 +176,16 @@ export default function Footer({ config, locale: propLocale }: FooterProps = {})
                             >
                                 <Youtube size={15} />
                             </a>
+                            <a
+                                href={SOCIAL_LINKS.trustpilot}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label="ZwinCar on Trustpilot"
+                                className="h-8 px-2.5 rounded-full bg-slate-800 hover:bg-[#00B67A] hover:text-white text-[11px] font-bold flex items-center gap-1 transition-colors"
+                            >
+                                <span aria-hidden="true" className="text-[#00B67A] group-hover:text-white">★</span>
+                                Trustpilot
+                            </a>
                         </div>
                     </div>
 

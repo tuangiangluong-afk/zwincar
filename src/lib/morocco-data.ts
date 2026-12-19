@@ -14,6 +14,7 @@ export const SOCIAL_LINKS = {
     facebook: "https://www.facebook.com/zwincar/",
     instagram: "https://www.instagram.com/zwincar/",
     youtube: "https://www.youtube.com/@ZwinCarcom",
+    trustpilot: "https://www.trustpilot.com/review/zwincar.com",
 } as const;
 
 // Compte TikTok @zwincar inexistant (vérifié le 22/11/2026) : à rajouter une fois créé.
