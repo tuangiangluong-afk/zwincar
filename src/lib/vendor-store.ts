@@ -181,6 +181,64 @@ if (!globalVendors.__zwincarAgencies) {
     };
     globalVendors.__zwincarAgencies.set(agaLuxuryAgency.id, agaLuxuryAgency);
 
+    // Fournisseurs potentiels 4x4 / piste (contactés déc. 2026 — pas de dispo Dakar janv. 2027)
+    const potentialPartners: VendorAgencyRecord[] = [
+        {
+            id: "vnd-adv-morocco",
+            agencyName: "ADV Morocco (Prospect 4x4)",
+            cityHub: "agadir",
+            iceNumber: "",
+            rcNumber: "",
+            address: "Agadir",
+            managerName: "ADV Morocco",
+            managerPhone: "+212663077070",
+            dispatchPhone247: "+212528231133",
+            managerEmail: "contact@advmorocco.com",
+            passwordHash: "disabled_partner_login_only",
+            salt: "partner_adv_2026",
+            fleetSizeEstimate: "4x4 / piste (prospect)",
+            status: "onboarding",
+            createdAt: "2026-12-21T10:40:00Z",
+        },
+        {
+            id: "vnd-rayhane-cars",
+            agencyName: "Rayhane Cars (Prospect 4x4)",
+            cityHub: "agadir",
+            iceNumber: "",
+            rcNumber: "",
+            address: "Agadir / Aéroport Al Massira",
+            managerName: "Rayhane Cars",
+            managerPhone: "+212661389103",
+            dispatchPhone247: "+212661389103",
+            managerEmail: "contact@rayhane-cars.net",
+            passwordHash: "disabled_partner_login_only",
+            salt: "partner_rayhane_2026",
+            fleetSizeEstimate: "4x4 / SUV (prospect)",
+            status: "onboarding",
+            createdAt: "2026-12-21T10:40:00Z",
+        },
+        {
+            id: "vnd-medloc-maroc",
+            agencyName: "Medloc Maroc (Prospect 4x4)",
+            cityHub: "marrakech",
+            iceNumber: "",
+            rcNumber: "",
+            address: "75, rue Ibn Aicha, Apt 3, Guéliz, Marrakech",
+            managerName: "Fatima Zahra (Medloc)",
+            managerPhone: "+212661343030",
+            dispatchPhone247: "+212662076024",
+            managerEmail: "reservation@medloc-maroc.com",
+            passwordHash: "disabled_partner_login_only",
+            salt: "partner_medloc_2026",
+            fleetSizeEstimate: "4x4 Prado / Land Cruiser (prospect)",
+            status: "onboarding",
+            createdAt: "2026-12-21T10:40:00Z",
+        },
+    ];
+    for (const p of potentialPartners) {
+        globalVendors.__zwincarAgencies.set(p.id, p);
+    }
+
     const demoFleet: VendorVehicleRecord[] = [
         {
             id: "v-1",
