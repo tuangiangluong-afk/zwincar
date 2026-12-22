@@ -51,6 +51,10 @@ function asEmail(subject: string, text: string): EmailContent {
     return { subject, html, text: plain };
 }
 
+function isRealEmail(email: string | undefined): email is string {
+    return Boolean(email && email.includes("@") && !email.toLowerCase().endsWith(".local"));
+}
+
 /** Envoie un message opérationnel au loueur réel du hub (sinon à l'équipe ZwinCar) et copie l'admin par email. */
 export async function notifyHubOps(
     hubSlug: string,
@@ -62,7 +66,12 @@ export async function notifyHubOps(
     const phone = vendors[0]?.managerPhone || process.env.WHATSAPP_VENDOR_ALERT_PHONE || ZWINCAR_OPS_PHONE;
     const wa = await sendWhatsAppDirectText({ toPhone: phone, message: text });
 
-    const recipients = [...new Set([...vendors.map((v) => v.managerEmail).filter(Boolean), ...(copyAdmin ? [adminAlertEmail()] : [])])];
+    const recipients = [
+        ...new Set([
+            ...vendors.map((v) => v.managerEmail).filter(isRealEmail),
+            ...(copyAdmin ? [adminAlertEmail()] : []),
+        ]),
+    ];
     let emails = 0;
     for (const to of recipients) {
         const res = await sendEmail(to, asEmail(subject, text));
@@ -73,5 +82,23 @@ export async function notifyHubOps(
 
 export async function notifyVendorBookingUpdate(record: BookingRecord, kind: BookingUpdateKind) {
     const subject = `[ZwinCar] ${TITLE[kind].replace(/^[^A-Z]+/, "")} • ${record.ref} (${record.rental.hubName})`;
-    return notifyHubOps(record.rental.pickupHub, subject, bookingUpdateText(record, kind));
+    const text = bookingUpdateText(record, kind);
+    if (record.assignedVendor) {
+        const wa = record.assignedVendor.phone
+            ? await sendWhatsAppDirectText({ toPhone: record.assignedVendor.phone, message: text })
+            : { success: false };
+        const recipients = [
+            ...new Set([
+                ...(isRealEmail(record.assignedVendor.email) ? [record.assignedVendor.email] : []),
+                adminAlertEmail(),
+            ]),
+        ];
+        let emails = 0;
+        for (const to of recipients) {
+            const res = await sendEmail(to, asEmail(subject, text));
+            if (res.success) emails += 1;
+        }
+        return { whatsapp: wa.success, emails };
+    }
+    return notifyHubOps(record.rental.pickupHub, subject, text);
 }

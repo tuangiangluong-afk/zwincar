@@ -26,6 +26,7 @@ export interface UpcomingItem {
     balanceMad: number;
     balanceEur: number;
     zeroDeposit: boolean;
+    assignedVendor?: BookingRecord["assignedVendor"] | null;
     checks: ReadinessChecks;
     missing: string[];
 }
@@ -47,7 +48,7 @@ export function readiness(record: BookingRecord): { checks: ReadinessChecks; mis
     const types = new Set(record.events.map((e) => e.type));
     const checks: ReadinessChecks = {
         paid: record.status !== "awaiting_payment" && record.status !== "cancelled",
-        vendorNotified: types.has("vendor_notified") || types.has("vendor_alerted"),
+        vendorNotified: Boolean(record.assignedVendor) || types.has("vendor_notified") || types.has("vendor_alerted"),
         flightNumber: Boolean(record.client.flightNumber),
         licence: Boolean(record.kyc?.uploadedAt),
     };
@@ -59,6 +60,8 @@ export function readiness(record: BookingRecord): { checks: ReadinessChecks; mis
 export function upcomingItems(records: BookingRecord[], from: string, to: string): UpcomingItem[] {
     const items: UpcomingItem[] = [];
     for (const r of records) {
+        const balanceMad = r.assignedVendor?.balanceMad ?? r.quote.balanceMad;
+        const balanceEur = r.assignedVendor?.balanceMad !== undefined ? Math.round(balanceMad / 11) : r.quote.balanceEur;
         const base = {
             ref: r.ref,
             hub: r.rental.pickupHub,
@@ -67,9 +70,10 @@ export function upcomingItems(records: BookingRecord[], from: string, to: string
             clientPhone: r.client.phone,
             vehicleName: r.rental.vehicleName,
             flightNumber: r.client.flightNumber || null,
-            balanceMad: r.quote.balanceMad,
-            balanceEur: r.quote.balanceEur,
+            balanceMad,
+            balanceEur,
             zeroDeposit: r.quote.hasZeroDeposit,
+            assignedVendor: r.assignedVendor || null,
             ...readiness(r),
         };
         if (r.status === "confirmed" && r.rental.pickupDate >= from && r.rental.pickupDate <= to) {
@@ -87,8 +91,56 @@ function line(i: UpcomingItem): string {
     const what = i.kind === "pickup" ? "🔑 Remise" : "↩️ Retour";
     const money = i.kind === "pickup" ? ` · solde ${i.balanceMad} MAD · caution ${i.zeroDeposit ? "0 €" : "300 €"}` : "";
     const flight = i.kind === "pickup" ? ` · vol ${i.flightNumber ?? "?"}` : "";
+    const partner = i.assignedVendor ? ` · Loueur: ${i.assignedVendor.name}` : " · ⚠️ Non attribué";
     const warn = i.missing.length ? `\n   ⚠️ ${i.missing.join(", ")}` : "";
-    return `${what} ${i.time} · ${i.ref} · ${i.clientName} (${i.clientPhone}) · ${i.vehicleName}${flight}${money}${warn}`;
+    return `${what} ${i.time} · ${i.ref} · ${i.clientName} (${i.clientPhone}) · ${i.vehicleName}${flight}${money}${partner}${warn}`;
+}
+
+function lineAr(i: UpcomingItem): string {
+    const what = i.kind === "pickup" ? "🔑 تسليم" : "↩️ استرجاع";
+    const money = i.kind === "pickup" ? ` · كاش ${i.balanceMad} درهم · كوسيون ${i.zeroDeposit ? "0 درهم" : "300 أورو"}` : "";
+    const flight = i.kind === "pickup" ? ` · رحلة ${i.flightNumber ?? "غير محدد"}` : "";
+    return `${what} ${i.time} (${i.hubName}) · ${i.ref} · ${i.clientName} (${i.clientPhone}) · ${i.vehicleName}${flight}${money}`;
+}
+
+export function partnerReminderText(
+    items: UpcomingItem[],
+    today: string,
+    tomorrow: string,
+    partnerName: string,
+    lang: "fr" | "ar"
+): string {
+    const first = partnerName.split(" ")[0] || partnerName;
+    const todayItems = items.filter((i) => i.date <= today);
+    const tomorrowItems = items.filter((i) => i.date === tomorrow);
+
+    if (lang === "ar") {
+        const block = (title: string, list: UpcomingItem[]) =>
+            list.length ? [`*${title}* (${list.length})`, ...list.map(lineAr)].join("\n") : null;
+        return [
+            `سلام ${first}، تذكير ببرنامج ZwinCar (${today.split("-").reverse().join("/")}) :`,
+            "",
+            block("اليوم", todayItems),
+            block("غداً", tomorrowItems),
+            "",
+            "مهم: الالتزام بالوقت واحترام الشروط المتفق عليها (بدون باسبور كضمان). الله يعاونك!",
+        ]
+            .filter((x): x is string => x !== null)
+            .join("\n");
+    }
+
+    const blockFr = (title: string, list: UpcomingItem[]) =>
+        list.length ? [`*${title}* (${list.length})`, ...list.map((i) => `${i.hubName} — ${line(i)}`)].join("\n") : null;
+    return [
+        `Salam ${first}, rappel planning ZwinCar (${today.split("-").reverse().join("/")}) :`,
+        "",
+        blockFr("Aujourd'hui", todayItems),
+        blockFr("Demain", tomorrowItems),
+        "",
+        "Merci d'être à l'heure et de respecter les conditions convenues. Bonne journée !",
+    ]
+        .filter((x): x is string => x !== null)
+        .join("\n");
 }
 
 /** Récap texte pour un hub (loueur) ou pour tous les hubs (admin). */

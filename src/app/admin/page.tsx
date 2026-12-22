@@ -4,6 +4,8 @@ import React, { useState, useEffect } from "react";
 import { Search, ExternalLink, RefreshCw, Send } from "lucide-react";
 import Performance, { type Segment } from "./Performance";
 import AssignPartnerModal, { type AssignableBooking } from "./AssignPartnerModal";
+import { buildPartnerWhatsAppUrl } from "@/lib/vendor-dispatch";
+import { partnerReminderText } from "@/lib/ops-digest";
 import type { Report } from "@/lib/admin-report";
 import type { UpcomingItem } from "@/lib/ops-digest";
 import type { listAllVendorAgencies } from "@/lib/vendor-store";
@@ -156,7 +158,6 @@ export default function AdminDashboardPage() {
     setHubFilter("");
   }
   const [actionMsg, setActionMsg] = useState<string | null>(null);
-  const [notifyingRef, setNotifyingRef] = useState<string | null>(null);
   const [assigningBooking, setAssigningBooking] = useState<AssignableBooking | null>(null);
 
   const toggleAgencyStatus = async (
@@ -177,35 +178,6 @@ export default function AdminDashboardPage() {
       } else setActionMsg("Impossible de modifier le statut.");
     } catch {
       setActionMsg("Erreur réseau lors du changement de statut.");
-    }
-  };
-
-  const notifyVendor = async (ref: string) => {
-    setNotifyingRef(ref);
-    try {
-      const res = await fetch(
-        `/api/admin/bookings/${encodeURIComponent(ref)}/notify-vendor`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({}),
-        },
-      );
-      const json = await res.json();
-      if (res.ok) {
-        setActionMsg(
-          `Dossier ${ref} envoyé au loueur (${(json.sentTo || []).join(", ")})`,
-        );
-        setTimeout(() => setActionMsg(null), 5000);
-      } else {
-        setActionMsg(`Erreur envoi loueur (${ref}) : ${json.error || "Échec"}`);
-        setTimeout(() => setActionMsg(null), 5000);
-      }
-    } catch {
-      setActionMsg(`Erreur réseau lors de l'envoi au loueur (${ref})`);
-      setTimeout(() => setActionMsg(null), 5000);
-    } finally {
-      setNotifyingRef(null);
     }
   };
 
@@ -377,60 +349,100 @@ export default function AdminDashboardPage() {
                           <th className="py-2 pr-3">Ville / véhicule</th>
                           <th className="py-2 pr-3">Vol</th>
                           <th className="py-2 pr-3">Solde</th>
+                          <th className="py-2 pr-3">Partenaire</th>
                           <th className="py-2">À régler</th>
                         </tr>
                       </thead>
                       <tbody>
-                        {(data?.upcoming || []).map((u) => (
-                          <tr
-                            key={`${u.ref}-${u.kind}`}
-                            className="border-t border-slate-100 align-top"
-                          >
-                            <td className="py-2 pr-3 font-bold whitespace-nowrap">
-                              {u.date === data?.today
-                                ? "Aujourd'hui"
-                                : u.date < data?.today
-                                  ? `En retard (${u.date})`
-                                  : u.date}{" "}
-                              · {u.time}
-                            </td>
-                            <td className="py-2 pr-3">
-                              {u.kind === "pickup" ? "🔑 Remise" : "↩️ Retour"}
-                            </td>
-                            <td className="py-2 pr-3 font-mono">{u.ref}</td>
-                            <td className="py-2 pr-3">
-                              {u.clientName}
-                              <div className="text-slate-500">
-                                {u.clientPhone}
-                              </div>
-                            </td>
-                            <td className="py-2 pr-3">
-                              {u.hubName}
-                              <div className="text-slate-500">
-                                {u.vehicleName}
-                              </div>
-                            </td>
-                            <td className="py-2 pr-3 font-mono">
-                              {u.kind === "pickup"
-                                ? (u.flightNumber ?? "—")
-                                : ""}
-                            </td>
-                            <td className="py-2 pr-3 whitespace-nowrap">
-                              {u.kind === "pickup" ? `${u.balanceMad} MAD` : ""}
-                            </td>
-                            <td className="py-2">
-                              {u.missing.length === 0 ? (
-                                <span className="text-emerald-700 font-bold">
-                                  ✓ prêt
-                                </span>
-                              ) : (
-                                <span className="text-red-700 font-bold">
-                                  {u.missing.join(" · ")}
-                                </span>
-                              )}
-                            </td>
-                          </tr>
-                        ))}
+                        {(data?.upcoming || []).map((u) => {
+                          const partner = u.assignedVendor;
+                          const reminderUrl = partner?.phone
+                            ? buildPartnerWhatsAppUrl(
+                                partner.phone,
+                                partnerReminderText(
+                                  [u],
+                                  data.today,
+                                  u.date,
+                                  partner.name,
+                                  partner.lang,
+                                ),
+                              )
+                            : null;
+                          return (
+                            <tr
+                              key={`${u.ref}-${u.kind}`}
+                              className="border-t border-slate-100 align-top"
+                            >
+                              <td className="py-2 pr-3 font-bold whitespace-nowrap">
+                                {u.date === data?.today
+                                  ? "Aujourd'hui"
+                                  : u.date < data?.today
+                                    ? `En retard (${u.date})`
+                                    : u.date}{" "}
+                                · {u.time}
+                              </td>
+                              <td className="py-2 pr-3">
+                                {u.kind === "pickup" ? "🔑 Remise" : "↩️ Retour"}
+                              </td>
+                              <td className="py-2 pr-3 font-mono">{u.ref}</td>
+                              <td className="py-2 pr-3">
+                                {u.clientName}
+                                <div className="text-slate-500">
+                                  {u.clientPhone}
+                                </div>
+                              </td>
+                              <td className="py-2 pr-3">
+                                {u.hubName}
+                                <div className="text-slate-500">
+                                  {u.vehicleName}
+                                </div>
+                              </td>
+                              <td className="py-2 pr-3 font-mono">
+                                {u.kind === "pickup"
+                                  ? (u.flightNumber ?? "—")
+                                  : ""}
+                              </td>
+                              <td className="py-2 pr-3 whitespace-nowrap">
+                                {u.kind === "pickup" ? `${u.balanceMad} MAD` : ""}
+                              </td>
+                              <td className="py-2 pr-3 whitespace-nowrap">
+                                {partner ? (
+                                  <div className="flex items-center gap-1.5">
+                                    <span className="font-bold text-emerald-700">
+                                      ✓ {partner.name.split(" ")[0]}
+                                    </span>
+                                    {reminderUrl && (
+                                      <a
+                                        href={reminderUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="px-1.5 py-0.5 rounded bg-[#25D366] text-white text-[10px] font-bold hover:opacity-90"
+                                        title={`Envoyer rappel WhatsApp (${partner.lang.toUpperCase()})`}
+                                      >
+                                        WA ↗
+                                      </a>
+                                    )}
+                                  </div>
+                                ) : (
+                                  <span className="text-amber-700 font-bold">
+                                    Non attribué
+                                  </span>
+                                )}
+                              </td>
+                              <td className="py-2">
+                                {u.missing.length === 0 ? (
+                                  <span className="text-emerald-700 font-bold">
+                                    ✓ prêt
+                                  </span>
+                                ) : (
+                                  <span className="text-red-700 font-bold">
+                                    {u.missing.join(" · ")}
+                                  </span>
+                                )}
+                              </td>
+                            </tr>
+                          );
+                        })}
                       </tbody>
                     </table>
                   </div>
