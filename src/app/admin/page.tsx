@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { Search, ExternalLink, RefreshCw, Send } from "lucide-react";
 import Performance, { type Segment } from "./Performance";
+import AssignPartnerModal, { type AssignableBooking } from "./AssignPartnerModal";
 import type { Report } from "@/lib/admin-report";
 import type { UpcomingItem } from "@/lib/ops-digest";
 import type { listAllVendorAgencies } from "@/lib/vendor-store";
@@ -24,15 +25,32 @@ type Radar = {
     source: string;
     clientName: string;
     clientPhone: string;
+    clientEmail?: string;
     flightNumber: string | null;
     vehicleName: string;
     pickupHub: string;
+    hubName?: string;
+    airportCode?: string;
+    meetingPointDetail?: string;
     pickupDate: string;
+    pickupTime?: string;
     returnDate: string;
+    returnTime?: string;
     days: number;
     totalEur: number;
     acompteEur: number;
     balanceEur: number;
+    balanceMad?: number;
+    hasZeroDeposit?: boolean;
+    depositEur?: number;
+    assignedVendor?: {
+      id: string;
+      name: string;
+      phone: string;
+      lang: "fr" | "ar";
+      balanceMad?: number;
+      assignedAt: string;
+    } | null;
     status: string;
   }>;
 };
@@ -139,6 +157,7 @@ export default function AdminDashboardPage() {
   }
   const [actionMsg, setActionMsg] = useState<string | null>(null);
   const [notifyingRef, setNotifyingRef] = useState<string | null>(null);
+  const [assigningBooking, setAssigningBooking] = useState<AssignableBooking | null>(null);
 
   const toggleAgencyStatus = async (
     agencyId: string,
@@ -605,16 +624,42 @@ export default function AdminDashboardPage() {
                             </a>
                             <button
                               type="button"
-                              disabled={notifyingRef === b.ref}
-                              onClick={() => notifyVendor(b.ref)}
-                              className="px-2.5 py-1 rounded-lg bg-[#C9572C] hover:bg-[#b04923] disabled:opacity-50 text-white font-bold text-[11px] transition inline-flex items-center gap-1 cursor-pointer"
-                              title="Envoyer la fiche de réservation par email au loueur partenaire du hub"
+                              onClick={() =>
+                                setAssigningBooking({
+                                  ref: b.ref,
+                                  clientName: b.clientName,
+                                  clientPhone: b.clientPhone,
+                                  clientEmail: b.clientEmail,
+                                  flightNumber: b.flightNumber,
+                                  vehicleName: b.vehicleName,
+                                  pickupHub: b.pickupHub,
+                                  hubName: b.hubName || b.pickupHub,
+                                  airportCode: b.airportCode,
+                                  meetingPointDetail: b.meetingPointDetail,
+                                  pickupDate: b.pickupDate,
+                                  pickupTime: b.pickupTime || "11:00",
+                                  returnDate: b.returnDate,
+                                  returnTime: b.returnTime || "11:00",
+                                  days: b.days,
+                                  balanceMad: b.balanceMad ?? Math.round(b.balanceEur * 11),
+                                  balanceEur: b.balanceEur,
+                                  hasZeroDeposit: Boolean(b.hasZeroDeposit),
+                                  depositEur: b.depositEur ?? 300,
+                                  assignedVendor: b.assignedVendor,
+                                })
+                              }
+                              className={`px-2.5 py-1 rounded-lg font-bold text-[11px] transition inline-flex items-center gap-1 cursor-pointer ${
+                                b.assignedVendor
+                                  ? "bg-emerald-600 hover:bg-emerald-700 text-white"
+                                  : "bg-[#C9572C] hover:bg-[#b04923] text-white"
+                              }`}
+                              title="Attribuer cette réservation à un partenaire filtré sur ce hub"
                             >
                               <Send size={11} />
                               <span>
-                                {notifyingRef === b.ref
-                                  ? "Envoi..."
-                                  : "Envoyer loueur"}
+                                {b.assignedVendor
+                                  ? `✓ ${b.assignedVendor.name.split(" ")[0]}`
+                                  : "Attribuer"}
                               </span>
                             </button>
                           </div>
@@ -734,6 +779,18 @@ export default function AdminDashboardPage() {
             </div>
           </div>
         </>
+      )}
+      {assigningBooking && (
+        <AssignPartnerModal
+          booking={assigningBooking}
+          agencies={agencies}
+          onClose={() => setAssigningBooking(null)}
+          onAssigned={(msg) => {
+            setActionMsg(msg);
+            fetchData();
+            setTimeout(() => setActionMsg(null), 6000);
+          }}
+        />
       )}
     </div>
   );

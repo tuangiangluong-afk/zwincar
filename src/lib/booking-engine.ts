@@ -1030,6 +1030,15 @@ export interface BookingRecord {
         passportFile?: string;
     };
     stripeSessionId?: string;
+    assignedVendor?: {
+        id: string;
+        name: string;
+        phone: string;
+        email?: string;
+        lang: "fr" | "ar";
+        balanceMad?: number;
+        assignedAt: string;
+    };
     attribution?: {
         source: string;
         referrer?: string;

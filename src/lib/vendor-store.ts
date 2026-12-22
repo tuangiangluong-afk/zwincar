@@ -44,6 +44,8 @@ export interface VendorAgencyRecord {
     passwordHash: string;
     salt: string;
     fleetSizeEstimate: string;
+    servedHubs?: string[];
+    preferredLang?: "fr" | "ar";
     status: "active" | "suspended" | "onboarding";
     createdAt: string;
 }
@@ -136,12 +138,14 @@ if (!globalVendors.__zwincarAgencies) {
         passwordHash: sandalicarHash,
         salt: sandalicarSalt,
         fleetSizeEstimate: "15 à 30 véhicules",
+        servedHubs: ["marrakech", "casablanca", "rabat"],
+        preferredLang: "fr",
         status: "active",
         createdAt: "2026-12-03T18:00:00Z",
     };
     globalVendors.__zwincarAgencies.set(sandalicarAgency.id, sandalicarAgency);
 
-    // Partenaire terrain Marrakech : Imad (+212 689-518479) — livraisons hôtel/médina
+    // Partenaire terrain Marrakech : Imad (+212 689-518479) — livraisons hôtel/médina & transferts
     const imadAgency: VendorAgencyRecord = {
         id: "vnd-imad-marrakech",
         agencyName: "Imad (Partenaire Marrakech)",
@@ -156,6 +160,8 @@ if (!globalVendors.__zwincarAgencies) {
         passwordHash: "disabled_partner_login_only",
         salt: "partner_imad_2026",
         fleetSizeEstimate: "Partenaire terrain",
+        servedHubs: ["marrakech", "casablanca", "agadir"],
+        preferredLang: "ar",
         status: "active",
         createdAt: "2026-12-19T16:00:00Z",
     };
@@ -176,6 +182,8 @@ if (!globalVendors.__zwincarAgencies) {
         passwordHash: "disabled_partner_login_only",
         salt: "partner_agaluxury_2026",
         fleetSizeEstimate: "SUV & Luxe (Touareg, Range Rover Evoque)",
+        servedHubs: ["agadir"],
+        preferredLang: "fr",
         status: "active",
         createdAt: "2026-12-19T20:30:00Z",
     };

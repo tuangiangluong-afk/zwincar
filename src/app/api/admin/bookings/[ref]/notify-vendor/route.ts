@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 import { getAdminFromToken, extractAdminToken } from "@/lib/admin-auth";
 import { getBookingStore } from "@/lib/booking-store";
-import { getVendorEmailsForHub } from "@/lib/vendor-store";
+import { listAllVendorAgencies, getVendorEmailsForHub } from "@/lib/vendor-store";
+import { buildPartnerDispatchMessage, buildPartnerWhatsAppUrl } from "@/lib/vendor-dispatch";
+import { sendWhatsAppDirectText } from "@/lib/whatsapp";
 import { jsonError, getClientIp, tooManyRequests } from "@/lib/api-helpers";
 import { checkRateLimit } from "@/lib/rate-limit";
 
@@ -25,74 +27,146 @@ export async function POST(
     const { ref } = await context.params;
     const store = getBookingStore();
     const record = await store.get(ref.toUpperCase());
-
     if (!record) return jsonError("Réservation introuvable", 404);
 
-    let customEmail: string | undefined;
+    let body: {
+        agencyId?: string;
+        vendorEmail?: string;
+        lang?: "fr" | "ar";
+        channel?: "email" | "whatsapp" | "both";
+        customBalanceMad?: number;
+    } = {};
     try {
-        const body = await request.json();
-        if (typeof body?.vendorEmail === "string" && body.vendorEmail.includes("@")) {
-            customEmail = body.vendorEmail.trim();
-        }
+        body = (await request.json()) ?? {};
     } catch {
         // body optionnel
     }
 
-    const vendorEmails = customEmail ? [customEmail] : getVendorEmailsForHub(record.rental.pickupHub);
-    if (vendorEmails.length === 0) {
-        return jsonError(`Aucun email de loueur actif configuré pour le hub "${record.rental.pickupHub}"`, 400);
-    }
+    const agencies = listAllVendorAgencies();
+    const agency = body.agencyId ? agencies.find((a) => a.id === body.agencyId) : undefined;
+    const lang: "fr" | "ar" = body.lang === "ar" || body.lang === "fr"
+        ? body.lang
+        : agency?.preferredLang === "ar"
+            ? "ar"
+            : "fr";
+    const channel = body.channel || "both";
+    const balanceMad =
+        typeof body.customBalanceMad === "number" && Number.isFinite(body.customBalanceMad) && body.customBalanceMad >= 0
+            ? Math.round(body.customBalanceMad)
+            : record.quote.balanceMad;
+    const balanceEur = Math.round(balanceMad / 11);
 
-    const resendKey = process.env.RESEND_API_KEY;
-    if (!resendKey) {
-        return jsonError("RESEND_API_KEY non configurée sur le serveur", 500);
-    }
+    const targetPhone = agency?.dispatchPhone247 || agency?.managerPhone || "";
+    const realAgencyEmail =
+        agency?.managerEmail && agency.managerEmail.includes("@") && !agency.managerEmail.endsWith(".local")
+            ? agency.managerEmail
+            : undefined;
+    const vendorEmails =
+        typeof body.vendorEmail === "string" && body.vendorEmail.includes("@")
+            ? [body.vendorEmail.trim()]
+            : realAgencyEmail
+                ? [realAgencyEmail]
+                : agency
+                    ? []
+                    : getVendorEmailsForHub(record.rental.pickupHub);
 
-    const fromEmail = process.env.RESEND_FROM_EMAIL || "ZwinCar <hello@zwincar.com>";
-    const subject = `[ZwinCar] Réservation Confirmée ${record.ref} • ${record.rental.vehicleName}`;
-    const text = [
-        `Bonjour,`,
-        ``,
-        `Merci de bloquer la réservation suivante sur votre planning :`,
-        ``,
-        `• Référence : ${record.ref}`,
-        `• Client : ${record.client.fullName} (${record.client.phone || "Tél non renseigné"} / ${record.client.email})`,
-        `• N° de vol : ${record.client.flightNumber || "À confirmer"}`,
-        `• Véhicule : ${record.rental.vehicleName}`,
-        `• Dates : Du ${record.rental.pickupDate} (${record.rental.pickupTime}) au ${record.rental.returnDate} (${record.rental.returnTime}) — ${record.rental.days} jours`,
-        `• Lieu : ${record.rental.hubName} (${record.rental.airportCode}) — ${record.rental.meetingPointDetail}`,
-        `• À encaisser sur place : ${record.quote.balanceMad} MAD (~${record.quote.balanceEur} €)`,
-        `• Caution : ${record.quote.hasZeroDeposit ? "0 € (Franchise Zéro — aucune empreinte bancaire)" : "300 € (formule standard)"}`,
-        ``,
-        `Merci de nous confirmer le blocage par retour d'e-mail.`,
-        ``,
-        `L'équipe ZwinCar – hello@zwincar.com`,
-    ].join("\n");
-
-    const res = await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${resendKey}`,
+    const message = buildPartnerDispatchMessage(
+        {
+            ref: record.ref,
+            clientName: record.client.fullName,
+            clientPhone: record.client.phone || "",
+            clientEmail: record.client.email,
+            flightNumber: record.client.flightNumber || null,
+            vehicleName: record.rental.vehicleName,
+            hubName: record.rental.hubName,
+            airportCode: record.rental.airportCode,
+            meetingPointDetail: record.rental.meetingPointDetail,
+            pickupDate: record.rental.pickupDate,
+            pickupTime: record.rental.pickupTime,
+            returnDate: record.rental.returnDate,
+            returnTime: record.rental.returnTime,
+            days: record.rental.days,
+            balanceMad,
+            balanceEur,
+            hasZeroDeposit: record.quote.hasZeroDeposit,
+            depositEur: record.quote.depositEur,
         },
-        body: JSON.stringify({
-            from: fromEmail,
-            reply_to: "hello@zwincar.com",
-            to: vendorEmails,
-            bcc: ["hello@zwincar.com"],
-            subject,
-            text,
-        }),
-    });
+        lang,
+        agency?.managerName || agency?.agencyName
+    );
 
-    const data = await res.json();
-    if (!res.ok) {
-        return jsonError(data?.message || "Erreur lors de l'envoi Resend", 502);
+    const whatsappUrl = targetPhone ? buildPartnerWhatsAppUrl(targetPhone, message) : null;
+
+    let emailSent = false;
+    let resendId: string | undefined;
+    let emailError: string | undefined;
+
+    if ((channel === "email" || channel === "both") && vendorEmails.length > 0) {
+        const resendKey = process.env.RESEND_API_KEY;
+        if (resendKey) {
+            const fromEmail = process.env.RESEND_FROM_EMAIL || "ZwinCar <hello@zwincar.com>";
+            const subject =
+                lang === "ar"
+                    ? `[ZwinCar] حجز مؤكد ${record.ref} • ${record.rental.vehicleName}`
+                    : `[ZwinCar] Réservation Confirmée ${record.ref} • ${record.rental.vehicleName}`;
+            const res = await fetch("https://api.resend.com/emails", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${resendKey}`,
+                },
+                body: JSON.stringify({
+                    from: fromEmail,
+                    reply_to: "hello@zwincar.com",
+                    to: vendorEmails,
+                    bcc: ["hello@zwincar.com"],
+                    subject,
+                    text: message,
+                }),
+            });
+            const data = (await res.json().catch(() => ({}))) as { id?: string; message?: string };
+            if (res.ok) {
+                emailSent = true;
+                resendId = data?.id;
+            } else {
+                emailError = data?.message || "Erreur Resend";
+            }
+        } else {
+            emailError = "RESEND_API_KEY non configurée";
+        }
+    }
+
+    let whatsappSent = false;
+    let whatsappError: string | undefined;
+    if ((channel === "whatsapp" || channel === "both") && targetPhone) {
+        const wa = await sendWhatsAppDirectText({ toPhone: targetPhone, message });
+        whatsappSent = Boolean(wa.success && !wa.simulated);
+        if (!wa.success) whatsappError = wa.error;
     }
 
     const now = new Date().toISOString();
+    const assignedVendor = agency
+        ? {
+              id: agency.id,
+              name: agency.agencyName,
+              phone: targetPhone,
+              email: realAgencyEmail,
+              lang,
+              balanceMad,
+              assignedAt: now,
+          }
+        : record.assignedVendor;
+
+    const noteParts = [
+        agency ? agency.agencyName : vendorEmails.join(", "),
+        lang.toUpperCase(),
+        emailSent ? "Email OK" : null,
+        whatsappSent ? "WA OK" : null,
+    ].filter(Boolean);
+
     const updated = {
         ...record,
+        assignedVendor,
         updatedAt: now,
         events: [
             ...record.events,
@@ -100,7 +174,7 @@ export async function POST(
                 at: now,
                 type: "vendor_notified",
                 actor: "system" as const,
-                note: `[Admin] Envoyé à ${vendorEmails.join(", ")}`,
+                note: `[Admin] ${noteParts.join(" · ")}`,
             },
         ],
     };
@@ -113,7 +187,14 @@ export async function POST(
 
     return NextResponse.json({
         success: true,
+        assignedVendor,
         sentTo: vendorEmails,
-        resendId: data?.id,
+        emailSent,
+        emailError,
+        resendId,
+        whatsappSent,
+        whatsappError,
+        message,
+        whatsappUrl,
     });
 }
