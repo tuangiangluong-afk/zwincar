@@ -53,6 +53,7 @@ export function GET() {
 - Assurance Responsabilité Civile (RC) : incluse dans tous les tarifs, conforme au Code des Assurances marocain (Loi n° 17-99), couvrant les dommages corporels et matériels aux tiers avec un plafond légal minimum de 10 000 000 MAD par sinistre.
 - Assurance dommages & vol et exclusions (standard Maroc) : avec l'option Franchise Zéro, la franchise carrosserie et vol est de 0 € (hors exclusions standard au Maroc : pneus/crevaisons, jantes, bris de glace/vitres/rétroviseurs, dessous de caisse, perte de clés, erreur de carburant, conduite hors routes goudronnées).
 - Assistance : dépannage et remorquage 24h/24 et 7j/7 partout au Maroc + support WhatsApp ZwinCar 24/7 (+212 720 794 046).
+- Avis clients vérifiés : https://www.trustpilot.com/review/zwincar.com (FR : https://fr.trustpilot.com/review/zwincar.com).
 - Annulation : remboursement intégral de l'acompte jusqu'à 48 h avant la prise en charge, 50 % entre 48 h et 24 h, rien ensuite.
 - Remise longue durée : -10 % dès 7 jours, -15 % dès 14 jours, -20 % dès 21 jours, -25 % dès 28 jours.
 - Modèle : le modèle réservé ; s'il est indisponible, un équivalent de même catégorie et même boîte, sinon un surclassement gratuit (CGV).
