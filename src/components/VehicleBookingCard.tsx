@@ -164,11 +164,30 @@ export default function VehicleBookingCard({
     const franchiseZeroPriceEur = days * 10;
     const franchiseZeroPriceMad = days * 110;
 
+    const selectedOptionLabels = selectedUpsells.map((id) => {
+        const opt = UPSELL_OPTIONS.find((u) => u.id === id);
+        if (!opt) return id;
+        return activeLocale === "fr" ? opt.name : opt.nameEn || opt.name;
+    });
+    const optionsSuffix =
+        selectedOptionLabels.length > 0
+            ? activeLocale === "en"
+                ? ` with options: ${selectedOptionLabels.join(", ")}`
+                : activeLocale === "es"
+                  ? ` con opciones: ${selectedOptionLabels.join(", ")}`
+                  : activeLocale === "nl"
+                    ? ` met opties: ${selectedOptionLabels.join(", ")}`
+                    : ` avec options : ${selectedOptionLabels.join(", ")}`
+            : "";
     const whatsappHref = `https://wa.me/212720794046?text=${encodeURIComponent(
-                        activeLocale === "en"
-                            ? `Hello ZwinCar, I would like to book the ${vehicle.name} from ${pickupDate} to ${returnDate} in ${currentHub.name} with options: ${selectedUpsells.join(", ")}.`
-                            : `Bonjour ZwinCar, je souhaite bloquer la ${vehicle.name} du ${pickupDate} au ${returnDate} à ${currentHub.name} avec options : ${selectedUpsells.join(", ")}.`
-                    )}`;
+        activeLocale === "en"
+            ? `Hello ZwinCar, I would like to book the ${vehicle.name} from ${pickupDate} to ${returnDate} in ${currentHub.name}${optionsSuffix}.`
+            : activeLocale === "es"
+              ? `Hola ZwinCar, me gustaría reservar el ${vehicle.name} del ${pickupDate} al ${returnDate} en ${currentHub.name}${optionsSuffix}.`
+              : activeLocale === "nl"
+                ? `Hallo ZwinCar, ik wil graag de ${vehicle.name} huren van ${pickupDate} tot ${returnDate} in ${currentHub.name}${optionsSuffix}.`
+                : `Bonjour ZwinCar, je souhaite bloquer la ${vehicle.name} du ${pickupDate} au ${returnDate} à ${currentHub.name}${optionsSuffix}.`
+    )}`;
     const onWhatsAppClick = (source: string) => {
         trackWhatsAppClick(source, pickupHub);
         trackLead({ leadType: "whatsapp_booking", city: pickupHub, value: grandTotalEur, currency: "EUR" });
