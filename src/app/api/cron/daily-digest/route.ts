@@ -36,6 +36,14 @@ export async function GET(request: Request) {
     const records = await getBookingStore().list({ status: ["confirmed", "checked_in"] });
     const items = upcomingItems(records, "0000-01-01", tomorrow).filter((i) => i.kind === "return" || i.date >= today);
 
+    // Rien aujourd'hui ni demain : on n'envoie aucun email de spam.
+    if (items.length === 0) {
+        return NextResponse.json(
+            { ok: true, today, items: 0, skipped: "no_upcoming_items" },
+            { headers: { "Cache-Control": "no-store" } }
+        );
+    }
+
     // Groupement par partenaire attribué (zéro fuite entre partenaires d'un même hub)
     const byPartner = new Map<
         string,
