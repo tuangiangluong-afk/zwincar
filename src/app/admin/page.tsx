@@ -119,8 +119,32 @@ function useOverview<T>(query: string | null, revision: number) {
   return result?.key === key ? result : undefined;
 }
 
+const TAB_SLUGS: Record<string, string> = {
+  "Vue générale": "overview",
+  Acquisition: "acquisition",
+  Offre: "offre",
+  Opérations: "operations",
+};
+const SLUG_TO_TAB: Record<string, string> = Object.fromEntries(
+  Object.entries(TAB_SLUGS).map(([label, slug]) => [slug, label])
+);
+
 export default function AdminDashboardPage() {
   const [tab, setTab] = useState("Vue générale");
+  useEffect(() => {
+    const param = new URLSearchParams(window.location.search).get("tab");
+    if (param && SLUG_TO_TAB[param]) {
+      setTab(SLUG_TO_TAB[param]);
+    }
+  }, []);
+  useEffect(() => {
+    const slug = TAB_SLUGS[tab] || "overview";
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("tab") !== slug) {
+      url.searchParams.set("tab", slug);
+      window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+    }
+  }, [tab]);
   const [revision, refresh] = useState(0);
   const fetchData = () => refresh((n) => n + 1);
   const [range, setRange] = useState("30");
