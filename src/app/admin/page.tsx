@@ -1,9 +1,10 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Search, ExternalLink, RefreshCw, Send } from "lucide-react";
+import { Search, ExternalLink, RefreshCw, Send, Plus } from "lucide-react";
 import Performance, { type Segment } from "./Performance";
 import AssignPartnerModal, { type AssignableBooking } from "./AssignPartnerModal";
+import ManualBookingModal from "./ManualBookingModal";
 import { buildPartnerWhatsAppUrl } from "@/lib/vendor-dispatch";
 import { partnerReminderText } from "@/lib/ops-digest";
 import type { Report } from "@/lib/admin-report";
@@ -159,6 +160,7 @@ export default function AdminDashboardPage() {
   }
   const [actionMsg, setActionMsg] = useState<string | null>(null);
   const [assigningBooking, setAssigningBooking] = useState<AssignableBooking | null>(null);
+  const [showManualModal, setShowManualModal] = useState(false);
 
   const toggleAgencyStatus = async (
     agencyId: string,
@@ -190,7 +192,14 @@ export default function AdminDashboardPage() {
         <h1 className="text-2xl font-black tracking-tight text-slate-900">
           Activité ZwinCar
         </h1>
-        <div className="flex gap-3 text-xs font-bold items-center">
+        <div className="flex gap-2.5 text-xs font-bold items-center">
+          <button
+            onClick={() => setShowManualModal(true)}
+            className="flex gap-1.5 items-center bg-[#C9572C] hover:bg-[#B24922] text-white rounded-xl px-3 py-2.5 transition cursor-pointer"
+          >
+            <Plus size={14} />
+            Résa manuelle
+          </button>
           <button onClick={fetchData} className="flex gap-2 items-center p-2">
             <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
             Actualiser
@@ -798,6 +807,17 @@ export default function AdminDashboardPage() {
           agencies={agencies}
           onClose={() => setAssigningBooking(null)}
           onAssigned={(msg) => {
+            setActionMsg(msg);
+            fetchData();
+            setTimeout(() => setActionMsg(null), 6000);
+          }}
+        />
+      )}
+      {showManualModal && (
+        <ManualBookingModal
+          agencies={agencies}
+          onClose={() => setShowManualModal(false)}
+          onCreated={(msg) => {
             setActionMsg(msg);
             fetchData();
             setTimeout(() => setActionMsg(null), 6000);
