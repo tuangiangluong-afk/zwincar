@@ -471,6 +471,8 @@ export interface CancellationPolicy {
     hoursBeforePickup: number;
     refundRate: number;
     paidEur: number;
+    /** Part encaissée en ligne mais due au partenaire (ex: loyer 100 % Stripe). Déduite des acomptes/marge dans /admin. */
+    partnerOwedEur?: number;
     refundEur: number;
     refundMad: number;
     retainedEur: number;
@@ -1005,6 +1007,8 @@ export interface BookingRecord {
     rental: BookingRental;
     quote: Quote;
     paidEur: number;
+    /** Part encaissée en ligne mais due au partenaire (ex: loyer 100 % Stripe). Déduite des acomptes/marge dans /admin. */
+    partnerOwedEur?: number;
     events: BookingEvent[];
     lifecycleSent: string[];
     checkin?: {
@@ -1064,6 +1068,8 @@ export interface PublicBooking {
     rental: BookingRental;
     quote: Quote;
     paidEur: number;
+    /** Part encaissée en ligne mais due au partenaire (ex: loyer 100 % Stripe). Déduite des acomptes/marge dans /admin. */
+    partnerOwedEur?: number;
     lifecycle: LifecycleEmail[];
 }
 

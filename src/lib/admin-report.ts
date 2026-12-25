@@ -50,7 +50,7 @@ const ratio = (a: number, b: number) =>
 function measure(rows: BookingRecord[]) {
   const paid = rows.filter((b) => live.has(b.status) && b.paidEur > 0);
   const gmv = paid.reduce((n, b) => n + b.quote.totalEur, 0);
-  const deposits = paid.reduce((n, b) => n + b.paidEur, 0);
+  const deposits = paid.reduce((n, b) => n + Math.max(0, b.paidEur - (b.partnerOwedEur ?? 0)), 0);
   const delays = paid
     .map(
       (b) =>
