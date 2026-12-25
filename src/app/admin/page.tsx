@@ -418,7 +418,7 @@ export default function AdminDashboardPage() {
                                 {partner ? (
                                   <div className="flex items-center gap-1.5">
                                     <span className="font-bold text-emerald-700">
-                                      ✓ {partner.name.split(" ")[0]}
+                                      ✓ {(partner.name || "Partenaire").split(" ")[0]}
                                     </span>
                                     {reminderUrl && (
                                       <a
@@ -679,7 +679,7 @@ export default function AdminDashboardPage() {
                               <Send size={11} />
                               <span>
                                 {b.assignedVendor
-                                  ? `✓ ${b.assignedVendor.name.split(" ")[0]}`
+                                  ? `✓ ${(b.assignedVendor.name || "Partenaire").split(" ")[0]}`
                                   : "Attribuer"}
                               </span>
                             </button>
