@@ -140,7 +140,6 @@ export const SEASONS: SeasonRule[] = [
     { months: [12], multiplier: 1.25, label: "Fêtes de fin d'année" },
     { months: [4], multiplier: 1.15, label: "Vacances de printemps" },
     { months: [5, 10], multiplier: 1.1, label: "Moyenne saison" },
-    { months: [1, 2], multiplier: 0.9, label: "Basse saison" },
 ];
 
 export function seasonFor(pickupDate: string): SeasonRule {
@@ -194,12 +193,12 @@ export function getSeasonLabel(season: SeasonRule, locale: string = "fr"): strin
     return season.label;
 }
 
-/** Remise longue durée : dégressive et cumulable avec la saison. */
+/** Remise longue durée maîtrisée (protège la marge partenaire). */
 export function longStayDiscount(days: number): number {
-    if (days >= 28) return 0.25;
-    if (days >= 21) return 0.2;
-    if (days >= 14) return 0.15;
-    if (days >= 7) return 0.1;
+    if (days >= 28) return 0.12;
+    if (days >= 21) return 0.1;
+    if (days >= 14) return 0.08;
+    if (days >= 7) return 0.05;
     return 0;
 }
 
