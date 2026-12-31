@@ -79,6 +79,12 @@ export async function PATCH(request: Request, context: { params: Promise<{ ref: 
             balanceMad: number;
             depositEur: number;
             hasZeroDeposit: boolean;
+            upsells: string[];
+        }>;
+        kyc?: Partial<{
+            driverAge: number;
+            licenseNumber: string;
+            verified: boolean;
         }>;
         paidEur?: number;
         assignedVendor?: {
@@ -172,15 +178,45 @@ export async function PATCH(request: Request, context: { params: Promise<{ ref: 
                 next.quote.depositMad = 0;
             }
         }
+        if (Array.isArray(body.quote.upsells)) {
+            next.quote.upsells = body.quote.upsells.filter((u) => typeof u === "string");
+        }
+    }
+
+    if (body.kyc) {
+        const prevKyc = next.kyc || {
+            uploadedAt: now,
+            verified: false,
+            driverAge: 25,
+            licenseNumber: "",
+        };
+        next.kyc = {
+            ...prevKyc,
+            driverAge:
+                typeof body.kyc.driverAge === "number" && Number.isFinite(body.kyc.driverAge)
+                    ? Math.max(18, Math.round(body.kyc.driverAge))
+                    : prevKyc.driverAge,
+            licenseNumber:
+                typeof body.kyc.licenseNumber === "string" ? body.kyc.licenseNumber.trim() : prevKyc.licenseNumber,
+            verified: typeof body.kyc.verified === "boolean" ? body.kyc.verified : prevKyc.verified,
+        };
     }
 
     if (typeof body.paidEur === "number" && Number.isFinite(body.paidEur)) {
         next.paidEur = Math.max(0, Math.round(body.paidEur));
     }
 
+    const superAdmin = isSuperAdmin(admin);
     if (body.assignedVendor === null) {
         delete next.assignedVendor;
     } else if (body.assignedVendor) {
+        const sameVendor = current.assignedVendor?.id === body.assignedVendor.id;
+        // CRITICAL: un agent ops ne voit pas netCostMad et ne doit JAMAIS l'écraser en sauvegardant
+        const preservedNetCostMad = superAdmin
+            ? body.assignedVendor.netCostMad
+            : sameVendor
+              ? current.assignedVendor?.netCostMad
+              : undefined;
         next.assignedVendor = {
             id: body.assignedVendor.id,
             name: body.assignedVendor.name,
@@ -188,9 +224,9 @@ export async function PATCH(request: Request, context: { params: Promise<{ ref: 
             email: body.assignedVendor.email,
             lang: body.assignedVendor.lang === "ar" ? "ar" : "fr",
             balanceMad: body.assignedVendor.balanceMad,
-            netCostMad: body.assignedVendor.netCostMad,
+            netCostMad: preservedNetCostMad,
             pisteAllowed: body.assignedVendor.pisteAllowed,
-            assignedAt: current.assignedVendor?.id === body.assignedVendor.id ? current.assignedVendor.assignedAt : now,
+            assignedAt: sameVendor && current.assignedVendor ? current.assignedVendor.assignedAt : now,
         };
     }
 
@@ -219,7 +255,16 @@ export async function PATCH(request: Request, context: { params: Promise<{ ref: 
 
     try {
         const saved = await store.save(next, current.version);
-        return NextResponse.json({ booking: saved });
+        const sanitized = superAdmin
+            ? saved
+            : {
+                  ...saved,
+                  partnerOwedEur: undefined,
+                  assignedVendor: saved.assignedVendor
+                      ? { ...saved.assignedVendor, netCostMad: undefined }
+                      : undefined,
+              };
+        return NextResponse.json({ booking: sanitized, isSuperAdmin: superAdmin });
     } catch (err) {
         return jsonError(err instanceof Error ? err.message : "Erreur sauvegarde dossier", 500);
     }

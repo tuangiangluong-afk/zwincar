@@ -23,12 +23,17 @@ import {
     RefreshCw,
     Copy,
     Check,
+    Mail,
+    Calculator,
+    AlertTriangle,
+    ShieldCheck,
 } from "lucide-react";
 import type {
     BookingAttachment,
     BookingPartnerQuote,
     BookingRecord,
     BookingStatus,
+    Transmission,
 } from "@/lib/booking-engine";
 import { getDeliveryFeeForCity, type PartnerProfile } from "@/lib/partner-store";
 
@@ -41,6 +46,28 @@ const STATUS_OPTIONS: Array<{ value: BookingStatus; label: string }> = [
     { value: "cancelled", label: "Annulé" },
     { value: "no_show", label: "Absent (No-show)" },
     { value: "expired", label: "Expiré" },
+];
+
+const MOROCCO_HUBS = [
+    { slug: "marrakech", label: "Marrakech (RAK)", airport: "RAK" },
+    { slug: "agadir", label: "Agadir (AGA)", airport: "AGA" },
+    { slug: "casablanca", label: "Casablanca (CMN)", airport: "CMN" },
+    { slug: "rabat", label: "Rabat (RBA)", airport: "RBA" },
+    { slug: "tanger", label: "Tanger (TNG)", airport: "TNG" },
+    { slug: "fes", label: "Fès (FEZ)", airport: "FEZ" },
+    { slug: "nador", label: "Nador (NDR)", airport: "NDR" },
+    { slug: "ouarzazate", label: "Ouarzazate (OZZ)", airport: "OZZ" },
+    { slug: "essaouira", label: "Essaouira (ESU)", airport: "ESU" },
+    { slug: "oujda", label: "Oujda (OUD)", airport: "OUD" },
+    { slug: "tetouan", label: "Tétouan (TTU)", airport: "TTU" },
+];
+
+const UPSELL_OPTIONS = [
+    { id: "conducteur-additionnel", label: "2ème Conducteur" },
+    { id: "siege-bebe", label: "Siège Enfant / Rehausseur" },
+    { id: "esim-maroc", label: "eSIM Maroc 20 Go" },
+    { id: "badge-jawaz", label: "Pass Jawaz" },
+    { id: "restitution-flexible", label: "Restitution Flexible (+3h)" },
 ];
 
 const ATTACHMENT_CATEGORIES: Array<{ value: BookingAttachment["category"]; label: string }> = [
@@ -69,6 +96,7 @@ export default function AdminBookingDetailPage({
     const [copiedTpl, setCopiedTpl] = useState<string | null>(null);
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
+    const [isDirty, setIsDirty] = useState(false);
     const [toast, setToast] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
 
     // Editable fields
@@ -79,24 +107,37 @@ export default function AdminBookingDetailPage({
     const [flightNumber, setFlightNumber] = useState("");
     const [clientNotes, setClientNotes] = useState("");
 
+    // KYC fields
+    const [kycLicenseNumber, setKycLicenseNumber] = useState("");
+    const [kycDriverAge, setKycDriverAge] = useState("");
+    const [kycVerified, setKycVerified] = useState(false);
+
+    // Rental fields
     const [vehicleName, setVehicleName] = useState("");
-    const [pickupHub, setPickupHub] = useState("");
+    const [transmission, setTransmission] = useState<Transmission>("Manuelle");
+    const [pickupHub, setPickupHub] = useState("marrakech");
+    const [returnHub, setReturnHub] = useState("marrakech");
     const [pickupDate, setPickupDate] = useState("");
     const [pickupTime, setPickupTime] = useState("");
     const [returnDate, setReturnDate] = useState("");
     const [returnTime, setReturnTime] = useState("");
     const [meetingPoint, setMeetingPoint] = useState("");
 
+    // Finance & Upsells
     const [totalEur, setTotalEur] = useState(0);
     const [paidEur, setPaidEur] = useState(0);
     const [balanceMad, setBalanceMad] = useState(0);
     const [hasZeroDeposit, setHasZeroDeposit] = useState(true);
     const [depositEur, setDepositEur] = useState(0);
+    const [upsells, setUpsells] = useState<string[]>([]);
 
+    // Partner
     const [selectedPartnerId, setSelectedPartnerId] = useState("");
     const [partnerNetMad, setPartnerNetMad] = useState("");
     const [partnerBalanceMad, setPartnerBalanceMad] = useState("");
     const [pisteAllowed, setPisteAllowed] = useState(false);
+    const [notifyFallback, setNotifyFallback] = useState<{ url: string; message: string } | null>(null);
+    const [notifying, setNotifying] = useState(false);
 
     const [internalNotes, setInternalNotes] = useState("");
     const [checklist, setChecklist] = useState({
@@ -110,7 +151,6 @@ export default function AdminBookingDetailPage({
     const [newQuoteAgency, setNewQuoteAgency] = useState("");
     const [newQuoteNetMad, setNewQuoteNetMad] = useState("");
     const [newQuoteDepositMad, setNewQuoteDepositMad] = useState("");
-    const [newQuoteNotes, setNewQuoteNotes] = useState("");
 
     // Attachments upload
     const [uploadCategory, setUploadCategory] = useState<BookingAttachment["category"]>("license");
@@ -118,12 +158,15 @@ export default function AdminBookingDetailPage({
     const [uploadLabel, setUploadLabel] = useState("");
     const [uploading, setUploading] = useState(false);
 
-    // Stripe link
+    // Stripe link & Client email
     const [stripeAmountEur, setStripeAmountEur] = useState("");
     const [stripeSendEmail, setStripeSendEmail] = useState(true);
     const [stripeSendWa, setStripeSendWa] = useState(true);
     const [stripeGenerating, setStripeGenerating] = useState(false);
     const [lastStripeUrl, setLastStripeUrl] = useState<string | null>(null);
+    const [resendingEmail, setResendingEmail] = useState(false);
+
+    const markDirty = () => setIsDirty(true);
 
     const hydrate = (b: BookingRecord) => {
         setBooking(b);
@@ -134,8 +177,14 @@ export default function AdminBookingDetailPage({
         setFlightNumber(b.client.flightNumber || "");
         setClientNotes(b.client.notes || "");
 
+        setKycLicenseNumber(b.kyc?.licenseNumber || "");
+        setKycDriverAge(b.kyc?.driverAge ? String(b.kyc.driverAge) : "");
+        setKycVerified(Boolean(b.kyc?.verified));
+
         setVehicleName(b.rental.vehicleName || "");
-        setPickupHub(b.rental.pickupHub || "");
+        setTransmission(b.rental.transmission === "Automatique" ? "Automatique" : "Manuelle");
+        setPickupHub((b.rental.pickupHub || "marrakech").toLowerCase());
+        setReturnHub((b.rental.returnHub || b.rental.pickupHub || "marrakech").toLowerCase());
         setPickupDate(b.rental.pickupDate || "");
         setPickupTime(b.rental.pickupTime || "11:00");
         setReturnDate(b.rental.returnDate || "");
@@ -147,14 +196,11 @@ export default function AdminBookingDetailPage({
         setBalanceMad(b.quote.balanceMad || 0);
         setHasZeroDeposit(Boolean(b.quote.hasZeroDeposit));
         setDepositEur(b.quote.depositEur || 0);
+        setUpsells(Array.isArray(b.quote.upsells) ? b.quote.upsells : []);
 
         setSelectedPartnerId(b.assignedVendor?.id || "");
         setPartnerNetMad(
-            b.assignedVendor?.netCostMad != null
-                ? String(b.assignedVendor.netCostMad)
-                : b.assignedVendor?.balanceMad != null
-                  ? String(b.assignedVendor.balanceMad)
-                  : ""
+            b.assignedVendor?.netCostMad != null ? String(b.assignedVendor.netCostMad) : ""
         );
         setPartnerBalanceMad(
             b.assignedVendor?.balanceMad != null ? String(b.assignedVendor.balanceMad) : String(b.quote.balanceMad || "")
@@ -171,6 +217,7 @@ export default function AdminBookingDetailPage({
         });
         setQuotes(b.partnerQuotes || []);
         setStripeAmountEur(String(b.quote.acompteEur || Math.round((b.quote.totalEur || 0) * 0.2)));
+        setIsDirty(false);
     };
 
     const load = async () => {
@@ -194,6 +241,17 @@ export default function AdminBookingDetailPage({
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [ref]);
 
+    // Warn before closing tab with unsaved edits
+    useEffect(() => {
+        const handler = (e: BeforeUnloadEvent) => {
+            if (!isDirty) return;
+            e.preventDefault();
+            e.returnValue = "";
+        };
+        window.addEventListener("beforeunload", handler);
+        return () => window.removeEventListener("beforeunload", handler);
+    }, [isDirty]);
+
     const selectedPartner = useMemo(
         () => partners.find((p) => p.id === selectedPartnerId) || null,
         [partners, selectedPartnerId]
@@ -204,6 +262,8 @@ export default function AdminBookingDetailPage({
         return getDeliveryFeeForCity(selectedPartner, pickupHub);
     }, [selectedPartner, pickupHub]);
 
+    const expectedBalanceMad = Math.max(0, totalEur - paidEur) * 11;
+
     const marginStats = useMemo(() => {
         const netMad = Number(partnerNetMad) || 0;
         const netEur = netMad > 0 ? Math.round(netMad / 11) : 0;
@@ -212,24 +272,30 @@ export default function AdminBookingDetailPage({
         return { netMad, netEur, marginEur, marginPct };
     }, [totalEur, partnerNetMad]);
 
-    const handleSave = async (customAudit?: string) => {
-        if (!booking) return;
+    const handleSave = async (customAudit?: string, overrides?: { forceUnassign?: boolean }) => {
+        if (!booking) return false;
         setSaving(true);
         setToast(null);
         try {
-            const partner = partners.find((p) => p.id === selectedPartnerId);
-            const assignedVendorPayload = selectedPartnerId
+            const partnerIdToSave = overrides?.forceUnassign ? "" : selectedPartnerId;
+            const partner = partners.find((p) => p.id === partnerIdToSave);
+            const assignedVendorPayload = partnerIdToSave
                 ? {
-                      id: partner?.id || booking.assignedVendor?.id || selectedPartnerId,
+                      id: partner?.id || booking.assignedVendor?.id || partnerIdToSave,
                       name: partner?.name || booking.assignedVendor?.name || "Partenaire",
                       phone: partner?.whatsappPhone || booking.assignedVendor?.phone || "",
                       email: partner?.email || booking.assignedVendor?.email,
                       lang: partner?.preferredLang || booking.assignedVendor?.lang || "fr",
                       balanceMad: Number(partnerBalanceMad) || balanceMad,
-                      netCostMad: Number(partnerNetMad) || undefined,
+                      ...(isSuperAdmin ? { netCostMad: Number(partnerNetMad) || undefined } : {}),
                       pisteAllowed,
                   }
                 : null;
+
+            const hubMeta = MOROCCO_HUBS.find((h) => h.slug === pickupHub);
+            const nextUpsells = hasZeroDeposit
+                ? Array.from(new Set(["franchise-zero", ...upsells]))
+                : upsells.filter((u) => u !== "franchise-zero");
 
             const res = await fetch(`/api/admin/bookings/${encodeURIComponent(booking.ref)}`, {
                 method: "PATCH",
@@ -237,9 +303,21 @@ export default function AdminBookingDetailPage({
                 body: JSON.stringify({
                     status,
                     client: { fullName, phone, email, flightNumber, notes: clientNotes },
+                    kyc:
+                        kycLicenseNumber.trim() || kycDriverAge || kycVerified
+                            ? {
+                                  licenseNumber: kycLicenseNumber.trim(),
+                                  driverAge: Number(kycDriverAge) || 25,
+                                  verified: kycVerified,
+                              }
+                            : undefined,
                     rental: {
                         vehicleName,
+                        transmission,
                         pickupHub,
+                        returnHub,
+                        hubName: hubMeta ? hubMeta.label.split(" (")[0] : booking.rental.hubName,
+                        airportCode: hubMeta ? hubMeta.airport : booking.rental.airportCode,
                         pickupDate,
                         pickupTime,
                         returnDate,
@@ -252,6 +330,7 @@ export default function AdminBookingDetailPage({
                         balanceEur: Math.round((Number(balanceMad) || 0) / 11),
                         hasZeroDeposit,
                         depositEur: hasZeroDeposit ? 0 : Number(depositEur) || 300,
+                        upsells: nextUpsells,
                     },
                     paidEur: Number(paidEur) || 0,
                     assignedVendor: assignedVendorPayload,
@@ -265,11 +344,21 @@ export default function AdminBookingDetailPage({
             if (!res.ok) throw new Error(data.error || "Erreur sauvegarde");
             hydrate(data.booking);
             setToast({ kind: "ok", text: "Dossier enregistré et synchronisé !" });
+            return true;
         } catch (e) {
             setToast({ kind: "err", text: e instanceof Error ? e.message : "Erreur sauvegarde" });
+            return false;
         } finally {
             setSaving(false);
         }
+    };
+
+    const handleUnassign = async () => {
+        if (!confirm("Libérer / désattribuer ce loueur immédiatement et sauvegarder ?")) return;
+        setSelectedPartnerId("");
+        setPartnerNetMad("");
+        setNotifyFallback(null);
+        await handleSave("Loueur désattribué / créneau libéré", { forceUnassign: true });
     };
 
     const handleNotifyVendor = async () => {
@@ -277,7 +366,13 @@ export default function AdminBookingDetailPage({
             setToast({ kind: "err", text: "Sélectionne d'abord un loueur partenaire." });
             return;
         }
-        await handleSave("Attribution partenaire avant notification");
+        setNotifying(true);
+        setNotifyFallback(null);
+        const savedOk = await handleSave("Attribution partenaire avant notification");
+        if (!savedOk) {
+            setNotifying(false);
+            return;
+        }
         try {
             const res = await fetch(`/api/admin/bookings/${encodeURIComponent(booking.ref)}/notify-vendor`, {
                 method: "POST",
@@ -290,42 +385,96 @@ export default function AdminBookingDetailPage({
             });
             const data = await res.json();
             if (!res.ok) throw new Error(data.error || "Erreur notification");
+            if (!data.whatsappSent && data.whatsappUrl) {
+                setNotifyFallback({ url: data.whatsappUrl, message: data.message || "" });
+            }
             setToast({
                 kind: "ok",
-                text: `Loueur notifié ! (WhatsApp: ${data.whatsappSent ? "OK" : "non"} · Email: ${data.emailSent ? "OK" : "non"})`,
+                text: data.whatsappSent
+                    ? `Loueur notifié ! (WhatsApp API: OK · Email: ${data.emailSent ? "OK" : "non"})`
+                    : `Attribution sauvée ! WhatsApp API bloqué (fenêtre 24h) — utilise le bouton vert "Ouvrir WhatsApp (wa.me)" ci-dessous.`,
             });
             await load();
         } catch (e) {
             setToast({ kind: "err", text: e instanceof Error ? e.message : "Erreur notification" });
+        } finally {
+            setNotifying(false);
+        }
+    };
+
+    const handleResendConfirmation = async () => {
+        if (!booking) return;
+        if (!confirm(`Renvoyer l'email officiel de confirmation + voucher à ${email} ?`)) return;
+        setResendingEmail(true);
+        setToast(null);
+        try {
+            const res = await fetch("/api/booking/send-confirmation", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ ref: booking.ref, token: booking.accessToken }),
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || "Échec renvoi email");
+            setToast({ kind: "ok", text: `Email de confirmation renvoyé à ${email} !` });
+        } catch (e) {
+            setToast({ kind: "err", text: e instanceof Error ? e.message : "Erreur envoi email" });
+        } finally {
+            setResendingEmail(false);
         }
     };
 
     const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-        const file = e.target.files?.[0];
-        if (!file || !booking) return;
+        const fileList = Array.from(e.target.files || []);
+        if (fileList.length === 0 || !booking) return;
         setUploading(true);
         setToast(null);
         try {
-            const fd = new FormData();
-            fd.append("file", file);
-            fd.append("category", uploadCategory);
-            fd.append("visibleToVendor", String(uploadVisible));
-            if (uploadLabel.trim()) fd.append("label", uploadLabel.trim());
-
-            const res = await fetch(`/api/admin/bookings/${encodeURIComponent(booking.ref)}/attachments`, {
-                method: "POST",
-                body: fd,
-            });
-            const data = await res.json();
-            if (!res.ok) throw new Error(data.error || "Upload impossible");
-            hydrate(data.booking);
+            let lastBooking: BookingRecord | null = null;
+            for (let i = 0; i < fileList.length; i++) {
+                const file = fileList[i];
+                const fd = new FormData();
+                fd.append("file", file);
+                fd.append("category", uploadCategory);
+                fd.append("visibleToVendor", String(uploadVisible));
+                if (uploadLabel.trim()) {
+                    fd.append("label", fileList.length > 1 ? `${uploadLabel.trim()} (${i + 1})` : uploadLabel.trim());
+                }
+                const res = await fetch(`/api/admin/bookings/${encodeURIComponent(booking.ref)}/attachments`, {
+                    method: "POST",
+                    body: fd,
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || `Upload impossible (${file.name})`);
+                lastBooking = data.booking;
+            }
+            if (lastBooking) hydrate(lastBooking);
             setUploadLabel("");
-            setToast({ kind: "ok", text: `Document "${data.attachment.name}" ajouté !` });
+            setToast({ kind: "ok", text: `${fileList.length} document(s) ajouté(s) !` });
         } catch (err) {
             setToast({ kind: "err", text: err instanceof Error ? err.message : "Erreur upload" });
         } finally {
             setUploading(false);
             e.target.value = "";
+        }
+    };
+
+    const handleToggleAttachmentVisibility = async (att: BookingAttachment) => {
+        if (!booking) return;
+        try {
+            const res = await fetch(`/api/admin/bookings/${encodeURIComponent(booking.ref)}/attachments`, {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ attachmentId: att.id, visibleToVendor: !att.visibleToVendor }),
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || "Modification impossible");
+            hydrate(data.booking);
+            setToast({
+                kind: "ok",
+                text: `"${att.name}" → ${!att.visibleToVendor ? "Visible par le loueur" : "Masqué (interne ZwinCar)"}`,
+            });
+        } catch (err) {
+            setToast({ kind: "err", text: err instanceof Error ? err.message : "Erreur visibilité" });
         }
     };
 
@@ -381,14 +530,13 @@ export default function AdminBookingDetailPage({
             agencyName: newQuoteAgency.trim(),
             totalNetMad: Number(newQuoteNetMad) || 0,
             depositMad: newQuoteDepositMad ? Number(newQuoteDepositMad) : undefined,
-            notes: newQuoteNotes.trim() || undefined,
             quotedAt: new Date().toISOString(),
         };
         setQuotes([...quotes, q]);
         setNewQuoteAgency("");
         setNewQuoteNetMad("");
         setNewQuoteDepositMad("");
-        setNewQuoteNotes("");
+        markDirty();
     };
 
     if (loading) {
@@ -406,6 +554,7 @@ export default function AdminBookingDetailPage({
     }
 
     const cleanClientPhone = phone.replace(/\D/g, "");
+    const cleanPartnerPhone = (selectedPartner?.whatsappPhone || booking.assignedVendor?.phone || "").replace(/\D/g, "");
 
     return (
         <div className="max-w-7xl mx-auto space-y-5 pb-12">
@@ -420,11 +569,14 @@ export default function AdminBookingDetailPage({
                         <ArrowLeft size={16} />
                     </Link>
                     <div>
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-2 flex-wrap">
                             <h1 className="text-lg font-bold text-slate-900 font-mono">{booking.ref}</h1>
                             <select
                                 value={status}
-                                onChange={(e) => setStatus(e.target.value as BookingStatus)}
+                                onChange={(e) => {
+                                    setStatus(e.target.value as BookingStatus);
+                                    markDirty();
+                                }}
                                 className="text-xs font-semibold px-2.5 py-1 rounded-full border border-slate-300 bg-slate-50 text-slate-800"
                             >
                                 {STATUS_OPTIONS.map((o) => (
@@ -433,14 +585,37 @@ export default function AdminBookingDetailPage({
                                     </option>
                                 ))}
                             </select>
+                            {isDirty && (
+                                <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300">
+                                    <AlertTriangle size={11} /> Modifications non enregistrées
+                                </span>
+                            )}
                         </div>
                         <p className="text-xs text-slate-500">
-                            {fullName} · {vehicleName} · {booking.rental.days} j
+                            {fullName} · {vehicleName} ({transmission}) · {booking.rental.days} j
                         </p>
                     </div>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
+                    <a
+                        href={`/booking/${booking.ref}?t=${booking.accessToken}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg bg-slate-100 text-slate-800 hover:bg-slate-200"
+                    >
+                        Voucher client <ExternalLink size={12} />
+                    </a>
+                    {email && (
+                        <button
+                            type="button"
+                            onClick={handleResendConfirmation}
+                            disabled={resendingEmail}
+                            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                        >
+                            <Mail size={13} /> {resendingEmail ? "Envoi..." : "Renvoyer confirmation"}
+                        </button>
+                    )}
                     {cleanClientPhone && (
                         <Link
                             href={`/admin/whatsapp?phone=${cleanClientPhone}`}
@@ -459,9 +634,13 @@ export default function AdminBookingDetailPage({
                     <button
                         onClick={() => handleSave()}
                         disabled={saving}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold rounded-lg bg-[#C9572C] text-white hover:bg-[#b24b24] disabled:opacity-50"
+                        className={`inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold rounded-lg text-white disabled:opacity-50 transition ${
+                            isDirty
+                                ? "bg-[#C9572C] hover:bg-[#b24b24] ring-2 ring-[#C9572C]/40"
+                                : "bg-slate-900 hover:bg-slate-800"
+                        }`}
                     >
-                        <Save size={14} /> {saving ? "Enregistrement..." : "Enregistrer le dossier"}
+                        <Save size={14} /> {saving ? "Enregistrement..." : "Enregistrer"}
                     </button>
                 </div>
             </div>
@@ -481,17 +660,20 @@ export default function AdminBookingDetailPage({
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
                 {/* Colonne principale (2/3) */}
                 <div className="lg:col-span-2 space-y-5">
-                    {/* Client & Vol */}
+                    {/* Client, Vol & KYC */}
                     <section className="bg-white rounded-xl border border-slate-200 p-5 space-y-4">
                         <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                            <User size={16} className="text-[#C9572C]" /> Client & Informations de Vol
+                            <User size={16} className="text-[#C9572C]" /> Client, Vol & Permis (KYC)
                         </h2>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
                             <div>
                                 <label className="block text-xs font-semibold text-slate-500 mb-1">Nom complet</label>
                                 <input
                                     value={fullName}
-                                    onChange={(e) => setFullName(e.target.value)}
+                                    onChange={(e) => {
+                                        setFullName(e.target.value);
+                                        markDirty();
+                                    }}
                                     className="w-full px-3 py-2 border border-slate-200 rounded-lg"
                                 />
                             </div>
@@ -499,7 +681,10 @@ export default function AdminBookingDetailPage({
                                 <label className="block text-xs font-semibold text-slate-500 mb-1">Téléphone / WhatsApp</label>
                                 <input
                                     value={phone}
-                                    onChange={(e) => setPhone(e.target.value)}
+                                    onChange={(e) => {
+                                        setPhone(e.target.value);
+                                        markDirty();
+                                    }}
                                     className="w-full px-3 py-2 border border-slate-200 rounded-lg"
                                 />
                             </div>
@@ -507,7 +692,10 @@ export default function AdminBookingDetailPage({
                                 <label className="block text-xs font-semibold text-slate-500 mb-1">Email</label>
                                 <input
                                     value={email}
-                                    onChange={(e) => setEmail(e.target.value)}
+                                    onChange={(e) => {
+                                        setEmail(e.target.value);
+                                        markDirty();
+                                    }}
                                     className="w-full px-3 py-2 border border-slate-200 rounded-lg"
                                 />
                             </div>
@@ -517,46 +705,138 @@ export default function AdminBookingDetailPage({
                                 </label>
                                 <input
                                     value={flightNumber}
-                                    onChange={(e) => setFlightNumber(e.target.value)}
+                                    onChange={(e) => {
+                                        setFlightNumber(e.target.value);
+                                        markDirty();
+                                    }}
                                     placeholder="Ex: LO164, I21853..."
                                     className="w-full px-3 py-2 border border-slate-200 rounded-lg font-mono"
                                 />
                             </div>
-                            <div className="sm:col-span-2">
-                                <label className="block text-xs font-semibold text-slate-500 mb-1">
-                                    Notes dossier (visible loueur — ex: pistes Agafay OK, pneus exclus)
+                        </div>
+
+                        {/* KYC structuré */}
+                        <div className="bg-slate-50 rounded-lg p-3 border border-slate-200 grid grid-cols-1 sm:grid-cols-3 gap-3 items-end text-xs">
+                            <div>
+                                <label className="block font-semibold text-slate-500 mb-1 flex items-center gap-1">
+                                    <ShieldCheck size={12} /> N° Permis de conduire
                                 </label>
-                                <textarea
-                                    rows={2}
-                                    value={clientNotes}
-                                    onChange={(e) => setClientNotes(e.target.value)}
-                                    className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs"
+                                <input
+                                    value={kycLicenseNumber}
+                                    onChange={(e) => {
+                                        setKycLicenseNumber(e.target.value);
+                                        markDirty();
+                                    }}
+                                    placeholder="Ex: 32701497-M"
+                                    className="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg bg-white font-mono"
                                 />
                             </div>
+                            <div>
+                                <label className="block font-semibold text-slate-500 mb-1">Âge conducteur</label>
+                                <input
+                                    type="number"
+                                    value={kycDriverAge}
+                                    onChange={(e) => {
+                                        setKycDriverAge(e.target.value);
+                                        markDirty();
+                                    }}
+                                    placeholder="Ex: 43"
+                                    className="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg bg-white"
+                                />
+                            </div>
+                            <label className="inline-flex items-center gap-2 py-2 cursor-pointer font-semibold text-slate-700">
+                                <input
+                                    type="checkbox"
+                                    checked={kycVerified}
+                                    onChange={(e) => {
+                                        setKycVerified(e.target.checked);
+                                        markDirty();
+                                    }}
+                                />
+                                Permis vérifié ✅
+                            </label>
+                        </div>
+
+                        <div>
+                            <label className="block text-xs font-semibold text-slate-500 mb-1">
+                                Notes dossier (visible loueur — ex: pistes Agafay OK, pneus exclus)
+                            </label>
+                            <textarea
+                                rows={2}
+                                value={clientNotes}
+                                onChange={(e) => {
+                                    setClientNotes(e.target.value);
+                                    markDirty();
+                                }}
+                                className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs"
+                            />
                         </div>
                     </section>
 
-                    {/* Trajet & Véhicule */}
+                    {/* Trajet, Véhicule & Options */}
                     <section className="bg-white rounded-xl border border-slate-200 p-5 space-y-4">
                         <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                            <Calendar size={16} className="text-[#C9572C]" /> Trajet, Dates & Véhicule
+                            <Calendar size={16} className="text-[#C9572C]" /> Trajet, Dates, Véhicule & Options
                         </h2>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
                             <div>
                                 <label className="block text-xs font-semibold text-slate-500 mb-1">Véhicule</label>
                                 <input
                                     value={vehicleName}
-                                    onChange={(e) => setVehicleName(e.target.value)}
+                                    onChange={(e) => {
+                                        setVehicleName(e.target.value);
+                                        markDirty();
+                                    }}
                                     className="w-full px-3 py-2 border border-slate-200 rounded-lg"
                                 />
                             </div>
                             <div>
-                                <label className="block text-xs font-semibold text-slate-500 mb-1">Ville / Hub</label>
-                                <input
+                                <label className="block text-xs font-semibold text-slate-500 mb-1">Boîte de vitesses</label>
+                                <select
+                                    value={transmission}
+                                    onChange={(e) => {
+                                        setTransmission(e.target.value as Transmission);
+                                        markDirty();
+                                    }}
+                                    className="w-full px-3 py-2 border border-slate-200 rounded-lg bg-white"
+                                >
+                                    <option value="Manuelle">Manuelle</option>
+                                    <option value="Automatique">Automatique</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label className="block text-xs font-semibold text-slate-500 mb-1">Ville de prise en charge</label>
+                                <select
                                     value={pickupHub}
-                                    onChange={(e) => setPickupHub(e.target.value)}
-                                    className="w-full px-3 py-2 border border-slate-200 rounded-lg"
-                                />
+                                    onChange={(e) => {
+                                        setPickupHub(e.target.value);
+                                        markDirty();
+                                    }}
+                                    className="w-full px-3 py-2 border border-slate-200 rounded-lg bg-white"
+                                >
+                                    {MOROCCO_HUBS.map((h) => (
+                                        <option key={h.slug} value={h.slug}>
+                                            {h.label}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+                            <div>
+                                <label className="block text-xs font-semibold text-slate-500 mb-1">Ville de restitution</label>
+                                <select
+                                    value={returnHub}
+                                    onChange={(e) => {
+                                        setReturnHub(e.target.value);
+                                        markDirty();
+                                    }}
+                                    className="w-full px-3 py-2 border border-slate-200 rounded-lg bg-white"
+                                >
+                                    {MOROCCO_HUBS.map((h) => (
+                                        <option key={h.slug} value={h.slug}>
+                                            {h.label}
+                                        </option>
+                                    ))}
+                                </select>
                             </div>
                             <div>
                                 <label className="block text-xs font-semibold text-slate-500 mb-1">Prise en charge (Date / Heure)</label>
@@ -564,13 +844,19 @@ export default function AdminBookingDetailPage({
                                     <input
                                         type="date"
                                         value={pickupDate}
-                                        onChange={(e) => setPickupDate(e.target.value)}
+                                        onChange={(e) => {
+                                            setPickupDate(e.target.value);
+                                            markDirty();
+                                        }}
                                         className="flex-1 px-2.5 py-2 border border-slate-200 rounded-lg"
                                     />
                                     <input
                                         type="time"
                                         value={pickupTime}
-                                        onChange={(e) => setPickupTime(e.target.value)}
+                                        onChange={(e) => {
+                                            setPickupTime(e.target.value);
+                                            markDirty();
+                                        }}
                                         className="w-28 px-2.5 py-2 border border-slate-200 rounded-lg"
                                     />
                                 </div>
@@ -581,26 +867,63 @@ export default function AdminBookingDetailPage({
                                     <input
                                         type="date"
                                         value={returnDate}
-                                        onChange={(e) => setReturnDate(e.target.value)}
+                                        onChange={(e) => {
+                                            setReturnDate(e.target.value);
+                                            markDirty();
+                                        }}
                                         className="flex-1 px-2.5 py-2 border border-slate-200 rounded-lg"
                                     />
                                     <input
                                         type="time"
                                         value={returnTime}
-                                        onChange={(e) => setReturnTime(e.target.value)}
+                                        onChange={(e) => {
+                                            setReturnTime(e.target.value);
+                                            markDirty();
+                                        }}
                                         className="w-28 px-2.5 py-2 border border-slate-200 rounded-lg"
                                     />
                                 </div>
                             </div>
                             <div className="sm:col-span-2">
                                 <label className="block text-xs font-semibold text-slate-500 mb-1">
-                                    Point de rendez-vous exact (Aéroport / Riad)
+                                    Point de rendez-vous exact (Aéroport / Riad / Hôtel)
                                 </label>
                                 <input
                                     value={meetingPoint}
-                                    onChange={(e) => setMeetingPoint(e.target.value)}
+                                    onChange={(e) => {
+                                        setMeetingPoint(e.target.value);
+                                        markDirty();
+                                    }}
                                     className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs"
                                 />
+                            </div>
+                        </div>
+
+                        {/* Options / Upsells */}
+                        <div className="bg-slate-50 rounded-lg p-3 border border-slate-200">
+                            <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">
+                                Options incluses
+                            </div>
+                            <div className="flex flex-wrap gap-3 text-xs">
+                                {UPSELL_OPTIONS.map((opt) => {
+                                    const checked = upsells.includes(opt.id);
+                                    return (
+                                        <label key={opt.id} className="inline-flex items-center gap-1.5 cursor-pointer text-slate-700">
+                                            <input
+                                                type="checkbox"
+                                                checked={checked}
+                                                onChange={(e) => {
+                                                    const next = e.target.checked
+                                                        ? [...upsells, opt.id]
+                                                        : upsells.filter((u) => u !== opt.id);
+                                                    setUpsells(next);
+                                                    markDirty();
+                                                }}
+                                            />
+                                            <span>{opt.label}</span>
+                                        </label>
+                                    );
+                                })}
                             </div>
                         </div>
                     </section>
@@ -631,7 +954,10 @@ export default function AdminBookingDetailPage({
                                 <input
                                     type="number"
                                     value={totalEur}
-                                    onChange={(e) => setTotalEur(Number(e.target.value) || 0)}
+                                    onChange={(e) => {
+                                        setTotalEur(Number(e.target.value) || 0);
+                                        markDirty();
+                                    }}
                                     className="w-full px-3 py-2 border border-slate-200 rounded-lg font-bold"
                                 />
                             </div>
@@ -640,7 +966,10 @@ export default function AdminBookingDetailPage({
                                 <input
                                     type="number"
                                     value={paidEur}
-                                    onChange={(e) => setPaidEur(Number(e.target.value) || 0)}
+                                    onChange={(e) => {
+                                        setPaidEur(Number(e.target.value) || 0);
+                                        markDirty();
+                                    }}
                                     className="w-full px-3 py-2 border border-slate-200 rounded-lg text-emerald-700 font-bold"
                                 />
                             </div>
@@ -649,9 +978,24 @@ export default function AdminBookingDetailPage({
                                 <input
                                     type="number"
                                     value={balanceMad}
-                                    onChange={(e) => setBalanceMad(Number(e.target.value) || 0)}
+                                    onChange={(e) => {
+                                        setBalanceMad(Number(e.target.value) || 0);
+                                        markDirty();
+                                    }}
                                     className="w-full px-3 py-2 border border-slate-200 rounded-lg"
                                 />
+                                {balanceMad !== expectedBalanceMad && (
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setBalanceMad(expectedBalanceMad);
+                                            markDirty();
+                                        }}
+                                        className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-[#C9572C] hover:underline"
+                                    >
+                                        <Calculator size={11} /> Recalculer → {expectedBalanceMad} MAD
+                                    </button>
+                                )}
                             </div>
                             {isSuperAdmin && (
                                 <div>
@@ -659,7 +1003,10 @@ export default function AdminBookingDetailPage({
                                     <input
                                         type="number"
                                         value={partnerNetMad}
-                                        onChange={(e) => setPartnerNetMad(e.target.value)}
+                                        onChange={(e) => {
+                                            setPartnerNetMad(e.target.value);
+                                            markDirty();
+                                        }}
                                         placeholder="Ex: 1600"
                                         className="w-full px-3 py-2 border border-amber-300 bg-amber-50/40 rounded-lg font-bold"
                                     />
@@ -672,7 +1019,10 @@ export default function AdminBookingDetailPage({
                                 <input
                                     type="checkbox"
                                     checked={hasZeroDeposit}
-                                    onChange={(e) => setHasZeroDeposit(e.target.checked)}
+                                    onChange={(e) => {
+                                        setHasZeroDeposit(e.target.checked);
+                                        markDirty();
+                                    }}
                                 />
                                 <span className="font-semibold text-slate-700">Pack Sérénité (0 € caution & Franchise Zéro)</span>
                             </label>
@@ -682,7 +1032,10 @@ export default function AdminBookingDetailPage({
                                     <input
                                         type="number"
                                         value={depositEur}
-                                        onChange={(e) => setDepositEur(Number(e.target.value) || 0)}
+                                        onChange={(e) => {
+                                            setDepositEur(Number(e.target.value) || 0);
+                                            markDirty();
+                                        }}
                                         className="w-20 px-2 py-1 border border-slate-200 rounded"
                                     />
                                 </div>
@@ -691,57 +1044,57 @@ export default function AdminBookingDetailPage({
 
                         {/* Générateur lien Stripe (Super Admin uniquement) */}
                         {isSuperAdmin && (
-                        <div className="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-3">
-                            <div className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                                Générer & envoyer un lien d&apos;acompte Stripe LIVE
-                            </div>
-                            <div className="flex flex-wrap items-center gap-3">
-                                <input
-                                    type="number"
-                                    value={stripeAmountEur}
-                                    onChange={(e) => setStripeAmountEur(e.target.value)}
-                                    className="w-24 px-3 py-1.5 text-sm font-bold border border-slate-300 rounded-lg bg-white"
-                                    placeholder="€"
-                                />
-                                <label className="inline-flex items-center gap-1.5 text-xs">
-                                    <input
-                                        type="checkbox"
-                                        checked={stripeSendEmail}
-                                        onChange={(e) => setStripeSendEmail(e.target.checked)}
-                                    />
-                                    Envoyer Email
-                                </label>
-                                <label className="inline-flex items-center gap-1.5 text-xs">
-                                    <input
-                                        type="checkbox"
-                                        checked={stripeSendWa}
-                                        onChange={(e) => setStripeSendWa(e.target.checked)}
-                                    />
-                                    Envoyer WhatsApp
-                                </label>
-                                <button
-                                    type="button"
-                                    onClick={handleGenerateStripe}
-                                    disabled={stripeGenerating}
-                                    className="ml-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-lg bg-slate-900 text-white hover:bg-slate-800 disabled:opacity-50"
-                                >
-                                    <Send size={13} /> {stripeGenerating ? "Création..." : "Créer & Envoyer Stripe"}
-                                </button>
-                            </div>
-                            {lastStripeUrl && (
-                                <div className="text-xs bg-white p-2 rounded border border-emerald-200 flex items-center justify-between gap-2">
-                                    <span className="truncate font-mono text-emerald-800">{lastStripeUrl}</span>
-                                    <a
-                                        href={lastStripeUrl}
-                                        target="_blank"
-                                        rel="noreferrer"
-                                        className="text-[#C9572C] font-semibold shrink-0 inline-flex items-center gap-1"
-                                    >
-                                        Ouvrir <ExternalLink size={12} />
-                                    </a>
+                            <div className="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-3">
+                                <div className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                                    Générer & envoyer un lien d&apos;acompte Stripe LIVE
                                 </div>
-                            )}
-                        </div>
+                                <div className="flex flex-wrap items-center gap-3">
+                                    <input
+                                        type="number"
+                                        value={stripeAmountEur}
+                                        onChange={(e) => setStripeAmountEur(e.target.value)}
+                                        className="w-24 px-3 py-1.5 text-sm font-bold border border-slate-300 rounded-lg bg-white"
+                                        placeholder="€"
+                                    />
+                                    <label className="inline-flex items-center gap-1.5 text-xs">
+                                        <input
+                                            type="checkbox"
+                                            checked={stripeSendEmail}
+                                            onChange={(e) => setStripeSendEmail(e.target.checked)}
+                                        />
+                                        Envoyer Email
+                                    </label>
+                                    <label className="inline-flex items-center gap-1.5 text-xs">
+                                        <input
+                                            type="checkbox"
+                                            checked={stripeSendWa}
+                                            onChange={(e) => setStripeSendWa(e.target.checked)}
+                                        />
+                                        Envoyer WhatsApp
+                                    </label>
+                                    <button
+                                        type="button"
+                                        onClick={handleGenerateStripe}
+                                        disabled={stripeGenerating}
+                                        className="ml-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-lg bg-slate-900 text-white hover:bg-slate-800 disabled:opacity-50"
+                                    >
+                                        <Send size={13} /> {stripeGenerating ? "Création..." : "Créer & Envoyer Stripe"}
+                                    </button>
+                                </div>
+                                {lastStripeUrl && (
+                                    <div className="text-xs bg-white p-2 rounded border border-emerald-200 flex items-center justify-between gap-2">
+                                        <span className="truncate font-mono text-emerald-800">{lastStripeUrl}</span>
+                                        <a
+                                            href={lastStripeUrl}
+                                            target="_blank"
+                                            rel="noreferrer"
+                                            className="text-[#C9572C] font-semibold shrink-0 inline-flex items-center gap-1"
+                                        >
+                                            Ouvrir <ExternalLink size={12} />
+                                        </a>
+                                    </div>
+                                )}
+                            </div>
                         )}
                     </section>
 
@@ -766,7 +1119,7 @@ export default function AdminBookingDetailPage({
                             <input
                                 value={uploadLabel}
                                 onChange={(e) => setUploadLabel(e.target.value)}
-                                placeholder="Libellé optionnel (ex: Permis recto)"
+                                placeholder="Libellé (ex: Permis recto/verso)"
                                 className="flex-1 min-w-[160px] px-2.5 py-1.5 border border-slate-200 rounded-lg bg-white"
                             />
                             <label className="inline-flex items-center gap-1.5 px-2">
@@ -779,14 +1132,14 @@ export default function AdminBookingDetailPage({
                             </label>
                             <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#C9572C] text-white font-semibold cursor-pointer hover:bg-[#b24b24]">
                                 <Upload size={13} />
-                                {uploading ? "Upload..." : "Ajouter fichier"}
-                                <input type="file" onChange={handleUpload} disabled={uploading} className="hidden" />
+                                {uploading ? "Upload..." : "Ajouter fichier(s)"}
+                                <input type="file" multiple onChange={handleUpload} disabled={uploading} className="hidden" />
                             </label>
                         </div>
 
                         {(booking.attachments || []).length === 0 ? (
                             <p className="text-xs text-slate-400 italic">
-                                Aucune pièce jointe pour le moment (permis, capture vol, contrat...).
+                                Aucune pièce jointe pour le moment (tu peux sélectionner plusieurs fichiers à la fois, ex: permis recto + verso).
                             </p>
                         ) : (
                             <div className="space-y-2">
@@ -797,21 +1150,30 @@ export default function AdminBookingDetailPage({
                                     >
                                         <div className="min-w-0">
                                             <div className="font-semibold text-slate-800 truncate">{att.name}</div>
-                                            <div className="text-slate-500 flex items-center gap-2 mt-0.5">
+                                            <div className="text-slate-500 flex items-center gap-2 mt-0.5 flex-wrap">
                                                 <span className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-medium">
                                                     {CAT_LABEL[att.category] || att.category}
                                                 </span>
-                                                <span className="inline-flex items-center gap-1">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => handleToggleAttachmentVisibility(att)}
+                                                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border transition ${
+                                                        att.visibleToVendor
+                                                            ? "bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100"
+                                                            : "bg-slate-50 border-slate-200 text-slate-500 hover:bg-slate-100"
+                                                    }`}
+                                                    title="Cliquer pour basculer la visibilité côté loueur"
+                                                >
                                                     {att.visibleToVendor ? (
                                                         <>
-                                                            <Eye size={12} className="text-emerald-600" /> Visible loueur
+                                                            <Eye size={11} /> Visible loueur
                                                         </>
                                                     ) : (
                                                         <>
-                                                            <EyeOff size={12} className="text-slate-400" /> Interne ZwinCar
+                                                            <EyeOff size={11} /> Interne ZwinCar
                                                         </>
                                                     )}
-                                                </span>
+                                                </button>
                                             </div>
                                         </div>
                                         <div className="flex items-center gap-2 shrink-0">
@@ -887,16 +1249,24 @@ export default function AdminBookingDetailPage({
                                             )}
                                         </div>
                                         <div className="flex items-center gap-2">
+                                            {isSuperAdmin && (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => {
+                                                        setPartnerNetMad(String(q.totalNetMad));
+                                                        markDirty();
+                                                    }}
+                                                    className="text-emerald-700 font-semibold hover:underline"
+                                                >
+                                                    Retenir
+                                                </button>
+                                            )}
                                             <button
                                                 type="button"
-                                                onClick={() => setPartnerNetMad(String(q.totalNetMad))}
-                                                className="text-emerald-700 font-semibold hover:underline"
-                                            >
-                                                Retenir
-                                            </button>
-                                            <button
-                                                type="button"
-                                                onClick={() => setQuotes(quotes.filter((x) => x.id !== q.id))}
+                                                onClick={() => {
+                                                    setQuotes(quotes.filter((x) => x.id !== q.id));
+                                                    markDirty();
+                                                }}
                                                 className="text-rose-500 hover:underline"
                                             >
                                                 ×
@@ -923,6 +1293,7 @@ export default function AdminBookingDetailPage({
                                 setSelectedPartnerId(id);
                                 const p = partners.find((x) => x.id === id);
                                 if (p) setPisteAllowed(p.pisteAllowed);
+                                markDirty();
                             }}
                             className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white"
                         >
@@ -946,12 +1317,15 @@ export default function AdminBookingDetailPage({
                         <div className="space-y-2 text-xs">
                             <div>
                                 <label className="block font-semibold text-slate-500 mb-1">
-                                    Montant visible sur le portail loueur (MAD)
+                                    Montant à encaisser sur place (portail loueur, MAD)
                                 </label>
                                 <input
                                     type="number"
                                     value={partnerBalanceMad}
-                                    onChange={(e) => setPartnerBalanceMad(e.target.value)}
+                                    onChange={(e) => {
+                                        setPartnerBalanceMad(e.target.value);
+                                        markDirty();
+                                    }}
                                     className="w-full px-3 py-1.5 border border-slate-200 rounded-lg font-mono"
                                 />
                             </div>
@@ -959,7 +1333,10 @@ export default function AdminBookingDetailPage({
                                 <input
                                     type="checkbox"
                                     checked={pisteAllowed}
-                                    onChange={(e) => setPisteAllowed(e.target.checked)}
+                                    onChange={(e) => {
+                                        setPisteAllowed(e.target.checked);
+                                        markDirty();
+                                    }}
                                 />
                                 <span>Autorisation pistes confirmée</span>
                             </label>
@@ -969,21 +1346,59 @@ export default function AdminBookingDetailPage({
                             <button
                                 type="button"
                                 onClick={handleNotifyVendor}
-                                disabled={!selectedPartnerId}
+                                disabled={!selectedPartnerId || notifying}
                                 className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 text-xs font-bold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-40"
                             >
-                                <Send size={13} /> Attribuer & Notifier le loueur (WA + Email)
+                                <Send size={13} /> {notifying ? "Envoi..." : "Attribuer & Notifier le loueur"}
                             </button>
+
+                            {notifyFallback && (
+                                <div className="p-3 rounded-lg bg-amber-50 border border-amber-200 space-y-2 text-xs">
+                                    <div className="font-semibold text-amber-900">
+                                        Fenêtre Meta 24h expirée — envoie en 1 clic via WhatsApp :
+                                    </div>
+                                    <div className="flex gap-2">
+                                        <a
+                                            href={notifyFallback.url}
+                                            target="_blank"
+                                            rel="noreferrer"
+                                            className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold hover:bg-emerald-700"
+                                        >
+                                            <MessageCircle size={13} /> Ouvrir wa.me ↗
+                                        </a>
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                navigator.clipboard?.writeText(notifyFallback.message);
+                                                setCopiedTpl("notify_msg");
+                                                setTimeout(() => setCopiedTpl(null), 2000);
+                                            }}
+                                            className="px-2.5 py-1.5 rounded-lg bg-white border border-amber-300 text-amber-900 font-semibold"
+                                        >
+                                            {copiedTpl === "notify_msg" ? "Copié !" : "Copier"}
+                                        </button>
+                                    </div>
+                                </div>
+                            )}
+
+                            {cleanPartnerPhone && (
+                                <a
+                                    href={`https://wa.me/${cleanPartnerPhone}`}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100"
+                                >
+                                    <MessageCircle size={13} /> Chat WhatsApp direct loueur ↗
+                                </a>
+                            )}
+
                             {selectedPartnerId && (
                                 <button
                                     type="button"
-                                    onClick={() => {
-                                        setSelectedPartnerId("");
-                                        setPartnerNetMad("");
-                                    }}
+                                    onClick={handleUnassign}
                                     className="w-full px-3 py-1.5 text-xs font-semibold rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50"
                                 >
-                                    Libérer / Désattribuer
+                                    Libérer / Désattribuer (sauvegarde auto)
                                 </button>
                             )}
                         </div>
@@ -1005,9 +1420,10 @@ export default function AdminBookingDetailPage({
                                 <input
                                     type="checkbox"
                                     checked={checklist[item.key as keyof typeof checklist]}
-                                    onChange={(e) =>
-                                        setChecklist({ ...checklist, [item.key]: e.target.checked })
-                                    }
+                                    onChange={(e) => {
+                                        setChecklist({ ...checklist, [item.key]: e.target.checked });
+                                        markDirty();
+                                    }}
                                 />
                                 <span>{item.label}</span>
                             </label>
@@ -1021,7 +1437,7 @@ export default function AdminBookingDetailPage({
                             {
                                 id: "partner_dispo",
                                 label: "Demander dispo au loueur (Darija)",
-                                text: `السلام عليكم خويا، عندي طلب (${booking.ref}) :\n- السيارة : ${vehicleName}\n- التواريخ : ${pickupDate} (${pickupTime}) → ${returnDate} (${returnTime})\n- المدينة : ${pickupHub} (${meetingPoint})\nواش متوفرة؟ عافاك عطيني أحسن ثمن صافي (NET) ولاكوصيون. شكراً!`,
+                                text: `السلام عليكم خويا، عندي طلب (${booking.ref}) :\n- السيارة : ${vehicleName} (${transmission})\n- التواريخ : ${pickupDate} (${pickupTime}) → ${returnDate} (${returnTime})\n- المدينة : ${pickupHub} → ${returnHub} (${meetingPoint})\nواش متوفرة؟ عافاك عطيني أحسن ثمن صافي (NET) ولاكوصيون. شكراً!`,
                             },
                             {
                                 id: "partner_release",
@@ -1065,7 +1481,10 @@ export default function AdminBookingDetailPage({
                         <textarea
                             rows={4}
                             value={internalNotes}
-                            onChange={(e) => setInternalNotes(e.target.value)}
+                            onChange={(e) => {
+                                setInternalNotes(e.target.value);
+                                markDirty();
+                            }}
                             placeholder="Jamais visible ni par le client ni par le loueur..."
                             className="w-full px-3 py-2 border border-slate-200 rounded-lg text-xs"
                         />

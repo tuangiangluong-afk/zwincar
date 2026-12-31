@@ -156,6 +156,7 @@ export async function POST(
     }
 
     const now = new Date().toISOString();
+    const sameVendor = Boolean(agency && record.assignedVendor?.id === agency.id);
     const assignedVendor = agency
         ? {
               id: agency.id,
@@ -164,7 +165,9 @@ export async function POST(
               email: realAgencyEmail,
               lang,
               balanceMad,
-              assignedAt: now,
+              netCostMad: sameVendor ? record.assignedVendor?.netCostMad : undefined,
+              pisteAllowed: sameVendor ? record.assignedVendor?.pisteAllowed : undefined,
+              assignedAt: sameVendor && record.assignedVendor?.assignedAt ? record.assignedVendor.assignedAt : now,
           }
         : record.assignedVendor;
 

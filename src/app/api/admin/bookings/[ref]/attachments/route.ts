@@ -131,6 +131,49 @@ export async function POST(request: Request, context: { params: Promise<{ ref: s
     return NextResponse.json({ attachment, booking: saved }, { status: 201 });
 }
 
+export async function PATCH(request: Request, context: { params: Promise<{ ref: string }> }) {
+    const admin = requireAdmin(request);
+    if (!admin) return jsonError("Session administrateur invalide ou expirée", 401);
+
+    const { ref } = await context.params;
+    let body: { attachmentId?: string; visibleToVendor?: boolean } = {};
+    try {
+        body = (await request.json()) ?? {};
+    } catch {
+        return jsonError("Corps JSON invalide", 400);
+    }
+
+    if (!body.attachmentId || typeof body.visibleToVendor !== "boolean") {
+        return jsonError("attachmentId et visibleToVendor (boolean) requis", 400);
+    }
+
+    const store = getBookingStore();
+    const current = await store.get(ref.toUpperCase());
+    if (!current) return jsonError("Réservation introuvable", 404);
+
+    const found = (current.attachments || []).some((a) => a.id === body.attachmentId);
+    if (!found) return jsonError("Pièce jointe introuvable", 404);
+
+    const now = new Date().toISOString();
+    const next = structuredClone(current);
+    next.attachments = (next.attachments || []).map((a) =>
+        a.id === body.attachmentId ? { ...a, visibleToVendor: Boolean(body.visibleToVendor) } : a
+    );
+    next.updatedAt = now;
+    next.events = [
+        ...(next.events || []),
+        {
+            at: now,
+            type: "attachment_visibility_updated",
+            actor: "admin",
+            note: `Visibilité loueur (${body.attachmentId}) → ${body.visibleToVendor ? "Visible" : "Interne"}`,
+        },
+    ];
+
+    const saved = await store.save(next, current.version);
+    return NextResponse.json({ booking: saved });
+}
+
 export async function DELETE(request: Request, context: { params: Promise<{ ref: string }> }) {
     const admin = requireAdmin(request);
     if (!admin) return jsonError("Session administrateur invalide ou expirée", 401);

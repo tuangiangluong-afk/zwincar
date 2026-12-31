@@ -10,7 +10,10 @@ import { getDeliveryFeeForCity, type PartnerProfile } from "../src/lib/partner-s
 import {
     createVendorSessionForAgency,
     getVendorFromToken,
+    getVendorHubBookings,
 } from "../src/lib/vendor-store.ts";
+import { getBookingStore } from "../src/lib/booking-store.ts";
+import type { BookingRecord } from "../src/lib/booking-engine.ts";
 
 test("RBAC: super_admin vs ops collaborator via ADMIN_TEAM_ACCOUNTS", async () => {
     const prev = process.env.ADMIN_TEAM_ACCOUNTS;
@@ -105,4 +108,101 @@ test("Vendor stateless session token works for Supabase-backed agencies", () => 
     assert.ok(decoded, "Stateless vendor token should decode");
     assert.equal(decoded.id, "supabase-agency-uuid-123");
     assert.equal(decoded.agencyName, "Imad Location Marrakech");
+});
+
+test("Vendor portal isolation: assigned booking is visible ONLY to assigned partner (even cross-hub)", async () => {
+    // Force memory store for isolated test
+    const prevUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const prevKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    delete process.env.NEXT_PUBLIC_SUPABASE_URL;
+    delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+    try {
+        const store = getBookingStore();
+        assert.equal(store.kind, "memory");
+        const now = new Date().toISOString();
+        const ref = `ZW-ISO-${Date.now()}`;
+        const record: BookingRecord = {
+            ref,
+            version: 1,
+            status: "confirmed",
+            locale: "en",
+            createdAt: now,
+            updatedAt: now,
+            accessToken: "tok_iso_123",
+            client: { fullName: "Test Client", email: "c@test.com", phone: "+33600000000", flightNumber: "LO164" },
+            rental: {
+                vehicleId: "dacia-duster-4x4",
+                vehicleName: "Dacia Duster 4x4",
+                vehicleCategory: "SUV & 4x4",
+                vehicleImage: "",
+                transmission: "Manuelle",
+                pickupHub: "rabat",
+                returnHub: "rabat",
+                hubName: "Rabat",
+                airportCode: "RBA",
+                meetingPointDetail: "RBA Airport",
+                pickupDate: "2027-02-23",
+                pickupTime: "10:00",
+                returnDate: "2027-03-11",
+                returnTime: "10:00",
+                days: 16,
+            },
+            quote: {
+                days: 16,
+                currency: "EUR",
+                baseEur: 928,
+                baseMad: 10208,
+                extrasEur: 160,
+                extrasMad: 1760,
+                totalEur: 1088,
+                totalMad: 11968,
+                acompteEur: 218,
+                acompteMad: 2398,
+                balanceEur: 870,
+                balanceMad: 9570,
+                depositEur: 0,
+                depositMad: 0,
+                dailyRateEur: 58,
+                dailyRateMad: 640,
+                discountRate: 0,
+                seasonMultiplier: 1,
+                seasonLabel: "Standard",
+                crossHub: false,
+                youngDriver: false,
+                hasZeroDeposit: true,
+                upsells: ["franchise-zero"],
+                lines: [],
+            },
+            paidEur: 218,
+            events: [],
+            lifecycleSent: [],
+            assignedVendor: {
+                id: "imad-uuid",
+                name: "Imad Location Marrakech",
+                phone: "+212689518479",
+                lang: "ar",
+                balanceMad: 9570,
+                netCostMad: 7000,
+                pisteAllowed: true,
+                assignedAt: now,
+            },
+        };
+        await store.create(record);
+
+        // Imad (Marrakech hub) MUST see his Rabat booking because it's assigned to him
+        const imadBookings = await getVendorHubBookings("marrakech", "imad-uuid", { phone: "+212689518479" });
+        assert.ok(imadBookings.some((b) => b.ref === ref), "Assigned partner must see cross-hub booking");
+
+        // Another Rabat partner MUST NOT see Imad's assigned booking
+        const otherRabat = await getVendorHubBookings("rabat", "other-rabat-uuid", { phone: "+212611111111" });
+        assert.equal(otherRabat.some((b) => b.ref === ref), false, "Other partner must NOT see assigned booking");
+
+        // Demo agency MUST NOT see anything
+        const demo = await getVendorHubBookings("rabat", "vnd-atlas-drive");
+        assert.equal(demo.length, 0);
+    } finally {
+        if (prevUrl !== undefined) process.env.NEXT_PUBLIC_SUPABASE_URL = prevUrl;
+        if (prevKey !== undefined) process.env.SUPABASE_SERVICE_ROLE_KEY = prevKey;
+    }
 });
