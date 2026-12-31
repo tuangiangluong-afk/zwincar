@@ -14,7 +14,10 @@ export async function POST(request: Request) {
         const admin = token ? getAdminFromToken(token) : null;
 
         const authHeader = request.headers.get("authorization");
-        const isHeaderAuthed = authHeader && authHeader.replace(/^Bearer\s+/i, "") === (process.env.ADMIN_JWT_SECRET || "zwincar_admin_secret_key_2026");
+        const configuredSecret = process.env.ADMIN_JWT_SECRET;
+        const isHeaderAuthed = Boolean(
+            configuredSecret && authHeader && authHeader.replace(/^Bearer\s+/i, "") === configuredSecret
+        );
 
         if (!admin && !isHeaderAuthed) {
             return NextResponse.json({ error: "Non autorisé" }, { status: 401 });

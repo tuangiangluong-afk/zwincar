@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { Resend } from 'resend';
+import { saveContactMessage } from '@/lib/contact-store';
 
 const resend = new Resend(process.env.RESEND_API_KEY || 're_123'); // Safe fallback to avoid crash if env missing
 
@@ -20,6 +21,17 @@ export async function POST(req: Request) {
         if (!name || !email || !message) {
             return NextResponse.json({ error: 'Champs manquants' }, { status: 400 });
         }
+
+        // Sauvegarde dans Supabase pour la Boîte Demandes Unifiée (/admin/inbox)
+        const phoneMatch = typeof message === "string" ? message.match(/Téléphone\s*:\s*([^\n]+)/i) : null;
+        await saveContactMessage({
+            name: String(name),
+            email: String(email),
+            phone: body.phone ? String(body.phone) : phoneMatch?.[1]?.trim(),
+            city: city ? String(city) : undefined,
+            subject: subject ? String(subject) : undefined,
+            message: String(message),
+        });
 
         // Send Email via Resend
         // If API Key is not set, we just log it (Simulated Mode)

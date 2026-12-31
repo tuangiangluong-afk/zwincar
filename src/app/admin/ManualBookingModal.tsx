@@ -12,27 +12,38 @@ interface AgencyOption {
     status: string;
 }
 
+export interface ManualBookingInitialValues {
+    clientName?: string;
+    clientEmail?: string;
+    clientPhone?: string;
+    pickupHub?: string;
+    notes?: string;
+}
+
 export default function ManualBookingModal({
     agencies,
+    initialValues,
     onClose,
     onCreated,
 }: {
     agencies: AgencyOption[];
+    initialValues?: ManualBookingInitialValues;
     onClose: () => void;
     onCreated: (msg: string) => void;
 }) {
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const initialHub = (initialValues?.pickupHub || "marrakech").toLowerCase();
     const [form, setForm] = useState({
         ref: "",
-        clientName: "",
-        clientEmail: "",
-        clientPhone: "",
+        clientName: initialValues?.clientName || "",
+        clientEmail: initialValues?.clientEmail || "",
+        clientPhone: initialValues?.clientPhone || "",
         flightNumber: "",
         vehicleName: "",
         transmission: "Manuelle",
-        pickupHub: "marrakech",
-        returnHub: "marrakech",
+        pickupHub: initialHub,
+        returnHub: initialHub,
         pickupDate: "",
         pickupTime: "10:00",
         returnDate: "",
@@ -44,7 +55,7 @@ export default function ManualBookingModal({
         locale: "fr",
         assignedVendorId: "",
         stripeSessionId: "",
-        notes: "",
+        notes: initialValues?.notes || "",
     });
 
     const set = (k: keyof typeof form, v: string) =>

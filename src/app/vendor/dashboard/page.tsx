@@ -63,6 +63,9 @@ interface DeliveryItem {
     fuelLevelStart: string;
     status: "pending_checkin" | "ready_on_parking" | "completed";
     accessToken?: string;
+    notes?: string;
+    pisteAllowed?: boolean | null;
+    attachments?: Array<{ id: string; name: string; category: string; url: string }>;
 }
 
 interface ReturnItem {
@@ -204,6 +207,9 @@ export default function VendorDashboardPage() {
                                 hasZeroDepositPack: b.financials.hasZeroDeposit,
                                 fuelLevelStart: "1/4",
                                 status: "pending_checkin",
+                                notes: b.client.notes || "",
+                                pisteAllowed: b.pisteAllowed ?? null,
+                                attachments: Array.isArray(b.attachments) ? b.attachments : [],
                             });
                         } else if (b.status === "checked_in") {
                             newReturns.push({
@@ -673,6 +679,26 @@ export default function VendorDashboardPage() {
                                                         <MapPin size={13} className="text-[#C9572C] shrink-0" />
                                                         <span className="truncate">{item.location}</span>
                                                     </div>
+                                                    {item.notes && (
+                                                        <div className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded px-2 py-1 mt-1.5">
+                                                            {item.notes}
+                                                        </div>
+                                                    )}
+                                                    {item.attachments && item.attachments.length > 0 && (
+                                                        <div className="flex flex-wrap gap-1.5 mt-2">
+                                                            {item.attachments.map((att) => (
+                                                                <a
+                                                                    key={att.id}
+                                                                    href={att.url}
+                                                                    target="_blank"
+                                                                    rel="noopener noreferrer"
+                                                                    className="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200"
+                                                                >
+                                                                    📎 {att.name}
+                                                                </a>
+                                                            ))}
+                                                        </div>
+                                                    )}
                                                 </div>
 
                                                 <div>

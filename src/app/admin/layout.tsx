@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { LayoutDashboard, FileText, Car, MessageCircle, MapPin, Database, Settings, LogOut, Star, Share2, Building2 } from "lucide-react";
+import { LayoutDashboard, FileText, Car, MessageCircle, MapPin, Database, Settings, LogOut, Star, Share2, Building2, Inbox, Users } from "lucide-react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getAdminFromToken } from "@/lib/admin-auth";
@@ -48,6 +48,14 @@ export default async function AdminLayout({
                         <LayoutDashboard size={18} />
                         Dashboard National
                     </Link>
+                    <Link href="/admin/inbox" className="flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg text-amber-300 hover:bg-white/5 transition">
+                        <Inbox size={18} />
+                        Boîte Demandes
+                    </Link>
+                    <Link href="/admin/partners" className="flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg text-sky-300 hover:bg-white/5 transition">
+                        <Users size={18} />
+                        Partenaires & Livraisons
+                    </Link>
                     <Link href="/admin/whatsapp" className="flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg text-emerald-400 hover:bg-white/5 transition">
                         <MessageCircle size={18} />
                         WhatsApp Studio Live
@@ -90,7 +98,9 @@ export default async function AdminLayout({
                             </div>
                             <div>
                                 <div className="text-xs font-bold text-white truncate max-w-[130px]">{email}</div>
-                                <div className="text-[10px] text-neutral-400">Super Admin</div>
+                                <div className="text-[10px] text-neutral-400">
+                                    {adminUser?.role === "ops" ? "Agent Ops" : "Super Admin"}
+                                </div>
                             </div>
                         </div>
                         <LogoutButton />

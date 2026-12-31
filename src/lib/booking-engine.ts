@@ -990,8 +990,43 @@ export interface BookingRental {
 export interface BookingEvent {
     at: string;
     type: string;
-    actor: "client" | "vendor" | "system";
+    actor: "client" | "vendor" | "system" | "admin";
     note?: string;
+}
+
+export interface BookingAttachment {
+    id: string;
+    name: string;
+    category: "license" | "passport" | "flight" | "voucher" | "contract" | "inspection" | "other";
+    url: string;
+    storagePath?: string;
+    mimeType?: string;
+    sizeBytes?: number;
+    visibleToVendor: boolean;
+    uploadedAt: string;
+    uploadedBy: string;
+}
+
+export interface BookingPartnerQuote {
+    id: string;
+    agencyId?: string;
+    agencyName: string;
+    totalNetMad: number;
+    dailyNetMad?: number;
+    deliveryMad?: number;
+    returnMad?: number;
+    depositMad?: number;
+    pisteAllowed?: boolean;
+    notes?: string;
+    quotedAt: string;
+}
+
+export interface BookingOpsChecklist {
+    stripePaid?: boolean;
+    licenseReceived?: boolean;
+    flightConfirmed?: boolean;
+    vendorConfirmed?: boolean;
+    depositTermsValidated?: boolean;
 }
 
 export interface BookingRecord {
@@ -1040,8 +1075,14 @@ export interface BookingRecord {
         email?: string;
         lang: "fr" | "ar";
         balanceMad?: number;
+        netCostMad?: number;
+        pisteAllowed?: boolean;
         assignedAt: string;
     };
+    attachments?: BookingAttachment[];
+    partnerQuotes?: BookingPartnerQuote[];
+    opsChecklist?: BookingOpsChecklist;
+    internalNotes?: string;
     attribution?: {
         source: string;
         referrer?: string;

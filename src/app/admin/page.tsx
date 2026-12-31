@@ -589,14 +589,22 @@ export default function AdminDashboardPage() {
                         className="hover:bg-slate-50/80 transition"
                       >
                         <td className="py-3.5 px-4">
-                          <a
-                            href={`/booking/${b.ref}?t=${b.accessToken}`}
-                            target="_blank"
-                            className="font-mono font-bold text-[#C9572C] hover:underline flex items-center gap-1"
-                          >
-                            <span>{b.ref}</span>
-                            <ExternalLink size={11} />
-                          </a>
+                          <div className="flex items-center gap-2">
+                            <a
+                              href={`/admin/bookings/${encodeURIComponent(b.ref)}`}
+                              className="font-mono font-bold text-[#C9572C] hover:underline"
+                            >
+                              {b.ref}
+                            </a>
+                            <a
+                              href={`/booking/${b.ref}?t=${b.accessToken}`}
+                              target="_blank"
+                              title="Voir voucher client"
+                              className="text-slate-400 hover:text-slate-700"
+                            >
+                              <ExternalLink size={11} />
+                            </a>
+                          </div>
                           <span className="text-[10px] text-slate-400 block mt-0.5">
                             {new Date(b.createdAt).toLocaleDateString("fr-FR")}
                           </span>

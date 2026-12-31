@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { getAdminFromToken, extractAdminToken } from "@/lib/admin-auth";
 import { getBookingStore } from "@/lib/booking-store";
-import { listAllVendorAgencies, getVendorEmailsForHub } from "@/lib/vendor-store";
+import { getVendorEmailsForHub } from "@/lib/vendor-store";
+import { listPartners } from "@/lib/partner-store";
 import { buildPartnerDispatchMessage, buildPartnerWhatsAppUrl } from "@/lib/vendor-dispatch";
 import { sendWhatsAppDirectText } from "@/lib/whatsapp";
 import { jsonError, getClientIp, tooManyRequests } from "@/lib/api-helpers";
@@ -42,7 +43,17 @@ export async function POST(
         // body optionnel
     }
 
-    const agencies = listAllVendorAgencies();
+    const partners = await listPartners({ includeTestSeeds: true });
+    const agencies = partners.map((p) => ({
+        id: p.id,
+        agencyName: p.name,
+        cityHub: p.citySlug,
+        preferredLang: p.preferredLang,
+        managerName: p.managerName,
+        managerPhone: p.whatsappPhone,
+        dispatchPhone247: p.whatsappPhone,
+        managerEmail: p.email || "",
+    }));
     const agency = body.agencyId ? agencies.find((a) => a.id === body.agencyId) : undefined;
     const lang: "fr" | "ar" = body.lang === "ar" || body.lang === "fr"
         ? body.lang

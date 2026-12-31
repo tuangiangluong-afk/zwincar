@@ -611,6 +611,8 @@ export async function registerVendorAgency(input: RegisterAgencyInput): Promise<
     return { agency: safeAgency, token };
 }
 
+import { authenticateSupabasePartner } from "./partner-store.ts";
+
 export async function authenticateVendor(
     identifier: string,
     passwordPlain: string
@@ -618,6 +620,31 @@ export async function authenticateVendor(
     agency: Omit<VendorAgencyRecord, "passwordHash" | "salt">;
     token: string;
 } | null> {
+    // 1. Authentification persistante via Supabase `public.agencies` (survit aux redéploiements Vercel)
+    const sbPartner = await authenticateSupabasePartner(identifier, passwordPlain);
+    if (sbPartner) {
+        const safeAgency: Omit<VendorAgencyRecord, "passwordHash" | "salt"> = {
+            id: sbPartner.id,
+            agencyName: sbPartner.name,
+            cityHub: sbPartner.citySlug,
+            servedHubs: sbPartner.servedHubs,
+            preferredLang: sbPartner.preferredLang,
+            iceNumber: "SUPABASE",
+            rcNumber: "",
+            address: sbPartner.citySlug,
+            fleetSizeEstimate: "5",
+            managerName: sbPartner.managerName,
+            managerPhone: sbPartner.whatsappPhone,
+            dispatchPhone247: sbPartner.whatsappPhone,
+            managerEmail: sbPartner.email || `${sbPartner.id}@partners.zwincar.com`,
+            status: sbPartner.status,
+            createdAt: sbPartner.createdAt,
+        };
+        const token = createVendorSessionForAgency(safeAgency);
+        return { agency: safeAgency, token };
+    }
+
+    // 2. Fallback mémoire (tests unitaires + comptes seed)
     const cleanId = identifier.trim().toLowerCase();
     const cleanPhone = identifier.replace(/[^0-9+]/g, "");
 
@@ -647,6 +674,17 @@ export async function authenticateVendor(
 const SESSION_SIGNING_SECRET =
     process.env.VENDOR_SESSION_SECRET || process.env.SUPABASE_SERVICE_ROLE_KEY || "zwincar_stateless_vnd_hmac_v1";
 
+export function createVendorSessionForAgency(
+    safeAgency: Omit<VendorAgencyRecord, "passwordHash" | "salt">
+): string {
+    const expiresAt = Date.now() + 30 * 86_400_000; // 30 jours
+    const payloadB64 = Buffer.from(JSON.stringify({ agency: safeAgency, expiresAt }), "utf8").toString("base64url");
+    const sig = createHmac("sha256", SESSION_SIGNING_SECRET).update(payloadB64).digest("base64url");
+    const token = `zwin_vnd_${payloadB64}.${sig}`;
+    globalVendors.__zwincarSessions!.set(token, { agencyId: safeAgency.id, expiresAt });
+    return token;
+}
+
 export function createVendorSession(agencyId: string): string {
     const expiresAt = Date.now() + 30 * 86_400_000; // 30 jours
     const agency = globalVendors.__zwincarAgencies!.get(agencyId);
@@ -656,11 +694,7 @@ export function createVendorSession(agencyId: string): string {
         return fallback;
     }
     const { passwordHash: _p, salt: _s, ...safeAgency } = agency;
-    const payloadB64 = Buffer.from(JSON.stringify({ agency: safeAgency, expiresAt }), "utf8").toString("base64url");
-    const sig = createHmac("sha256", SESSION_SIGNING_SECRET).update(payloadB64).digest("base64url");
-    const token = `zwin_vnd_${payloadB64}.${sig}`;
-    globalVendors.__zwincarSessions!.set(token, { agencyId, expiresAt });
-    return token;
+    return createVendorSessionForAgency(safeAgency);
 }
 
 export function getVendorFromToken(token: string): Omit<VendorAgencyRecord, "passwordHash" | "salt"> | null {
@@ -806,15 +840,37 @@ export function setVendorVehicleStatus(
 }
 
 /**
- * Récupère les réservations réelles de ZwinCar associées au hub de l'agence.
+ * Récupère les réservations réelles de ZwinCar associées à l'agence.
+ *
+ * Isolation stricte :
+ *  - Si le dossier est attribué (`assignedVendor`), SEUL le loueur attribué le voit
+ *    (par ID, téléphone ou email normalisé), même si la livraison est dans une autre ville
+ *    (ex. partenaire de Marrakech livrant à Rabat ou Nador).
+ *  - Un dossier attribué à un autre loueur n'est JAMAIS exposé.
+ *  - Les dossiers non attribués ne sont visibles sur le hub que s'ils correspondent au hub
+ *    de l'agence et ne sont pas encore attribués ailleurs (compatibilité existante).
  */
-export async function getVendorHubBookings(cityHub: string, agencyId?: string): Promise<BookingRecord[]> {
+export async function getVendorHubBookings(
+    cityHub: string,
+    agencyId?: string,
+    agencyContact?: { phone?: string; email?: string; name?: string }
+): Promise<BookingRecord[]> {
     if (isDemoAgency(agencyId)) return [];
     const store = getBookingStore();
     const all = await store.list();
     const hubNormalized = cityHub.trim().toLowerCase();
+    const cleanPhone = (agencyContact?.phone || "").replace(/\D/g, "");
+    const cleanEmail = (agencyContact?.email || "").trim().toLowerCase();
 
     return all.filter((b) => {
+        if (b.assignedVendor) {
+            if (agencyId && b.assignedVendor.id === agencyId) return true;
+            const assignedPhone = (b.assignedVendor.phone || "").replace(/\D/g, "");
+            if (cleanPhone && assignedPhone && assignedPhone === cleanPhone) return true;
+            const assignedEmail = (b.assignedVendor.email || "").trim().toLowerCase();
+            if (cleanEmail && assignedEmail && assignedEmail === cleanEmail) return true;
+            return false;
+        }
         const pickup = b.rental.pickupHub.toLowerCase();
         return pickup === hubNormalized || pickup.includes(hubNormalized) || hubNormalized.includes(pickup);
     });

@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { getAdminFromToken, extractAdminToken } from "@/lib/admin-auth";
 import { getBookingStore } from "@/lib/booking-store";
 import { moroccoToday, upcomingItems } from "@/lib/ops-digest";
-import { listAllVendorAgencies } from "@/lib/vendor-store";
+import { listPartners } from "@/lib/partner-store";
 import { jsonError, getClientIp, tooManyRequests } from "@/lib/api-helpers";
 import { checkRateLimit } from "@/lib/rate-limit";
 
@@ -76,7 +76,18 @@ export async function GET(request: Request) {
       hubs: [...new Set(allBookings.map((b) => b.rental.pickupHub))].sort(),
       upcoming: upcomingItems(allBookings, today, moroccoToday(now, 6)),
       today,
-      agencies: listAllVendorAgencies(),
+      agencies: (await listPartners()).map((p) => ({
+        id: p.id,
+        agencyName: p.name,
+        cityHub: p.citySlug,
+        servedHubs: p.servedHubs,
+        preferredLang: p.preferredLang,
+        managerName: p.managerName,
+        managerPhone: p.whatsappPhone,
+        dispatchPhone247: p.whatsappPhone,
+        managerEmail: p.email || "",
+        status: p.status,
+      })),
     },
     { headers },
   );
