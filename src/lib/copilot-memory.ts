@@ -60,6 +60,20 @@ function getSupabaseRestConfig(): { url: string; headers: Record<string, string>
     };
 }
 
+export async function checkCopilotDbHealth(): Promise<boolean> {
+    const cfg = getSupabaseRestConfig();
+    if (!cfg) return false;
+    try {
+        const res = await fetch(`${cfg.url}/rest/v1/copilot_sessions?select=context_key&limit=1`, {
+            headers: cfg.headers,
+            cache: "no-store",
+        });
+        return res.ok;
+    } catch {
+        return false;
+    }
+}
+
 export async function getCopilotSessionHistory(contextKey: string): Promise<CopilotHistoryMessage[]> {
     const cfg = getSupabaseRestConfig();
     if (cfg) {

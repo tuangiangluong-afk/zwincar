@@ -3,6 +3,7 @@ import crypto from "node:crypto";
 import { extractAdminToken, getAdminFromToken, isSuperAdmin } from "@/lib/admin-auth";
 import {
     appendCopilotSessionMessages,
+    checkCopilotDbHealth,
     getCopilotSessionHistory,
     listCopilotMemoryNotes,
 } from "@/lib/copilot-memory";
@@ -63,15 +64,17 @@ export async function GET(request: Request) {
     const url = new URL(request.url);
     const contextKey = (url.searchParams.get("contextKey") || "global").trim();
 
-    const [history, memoryNotes] = await Promise.all([
+    const [history, memoryNotes, dbPersisted] = await Promise.all([
         getCopilotSessionHistory(contextKey),
         listCopilotMemoryNotes(40),
+        checkCopilotDbHealth(),
     ]);
 
     return NextResponse.json({
         contextKey,
         history,
         memoryNotes,
+        dbPersisted,
         isSuperAdmin: isSuperAdmin(admin),
     });
 }
@@ -223,13 +226,17 @@ export async function POST(request: Request) {
         ? (parsed.proposedActions as CopilotProposedAction[])
         : [];
 
-    // Enforce RBAC + enrich wa.me fallback URLs
+    // Enforce RBAC + server-generated UUIDs (never trust LLM "act_1" for idempotency) + wa.me fallback URLs
     const safeActions: CopilotProposedAction[] = rawActions
         .filter((a) => a && typeof a.type === "string" && typeof a.body === "string")
-        .filter((a) => superAdmin || (a.type !== "stripe_link" && !a.requiresSuperAdmin))
-        .map((a, idx) => ({
+        .filter((a) => superAdmin || (a.type !== "stripe_link" && a.type !== "save_memory_note" && !a.requiresSuperAdmin))
+        .map((a) => ({
             ...a,
-            id: a.id || `act_${Date.now()}_${idx}`,
+            id: `act_${crypto.randomUUID()}`,
+            bookingPatch:
+                a.bookingPatch && !superAdmin
+                    ? { ...a.bookingPatch, partnerNetMad: undefined }
+                    : a.bookingPatch,
             waFallbackUrl:
                 (a.type === "whatsapp_partner" || a.type === "whatsapp_client") && a.recipientPhone
                     ? buildPartnerWhatsAppUrl(a.recipientPhone, a.body)
@@ -290,11 +297,14 @@ export async function POST(request: Request) {
         admin.email
     );
 
+    const dbPersisted = await checkCopilotDbHealth();
+
     return NextResponse.json({
         contextKey,
         model: modelName,
         analysis,
         history: updatedHistory,
+        dbPersisted,
         isSuperAdmin: superAdmin,
     });
 }

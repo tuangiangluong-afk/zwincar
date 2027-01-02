@@ -9,6 +9,8 @@ import {
 } from "@/lib/copilot-memory";
 import type { CopilotActionType } from "@/lib/copilot-prompt";
 import { getBookingStore } from "@/lib/booking-store";
+import { rentalDays, type BookingStatus } from "@/lib/booking-engine";
+import { getPartnerById } from "@/lib/partner-store";
 import { sendWhatsAppDirectText } from "@/lib/whatsapp";
 import { recordWhatsAppMessagePersistent } from "@/lib/whatsapp-chat-store";
 import { buildPartnerWhatsAppUrl } from "@/lib/vendor-dispatch";
@@ -17,6 +19,45 @@ import { checkRateLimit } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+
+const VALID_STATUSES = new Set<BookingStatus>([
+    "awaiting_payment",
+    "confirmed",
+    "checked_in",
+    "checked_out",
+    "completed",
+    "cancelled",
+    "no_show",
+    "expired",
+]);
+
+function escapeHtml(text: string): string {
+    return text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+}
+
+function buildBrandedZwinCarHtml(bodyText: string, cta?: { label: string; url: string }): string {
+    const paragraphs = escapeHtml(bodyText).replace(/\n/g, "<br/>");
+    const ctaHtml = cta
+        ? `<p style="margin:24px 0;"><a href="${escapeHtml(cta.url)}" style="background:#C9572C;color:#ffffff;padding:12px 22px;border-radius:10px;text-decoration:none;font-weight:700;display:inline-block;">${escapeHtml(cta.label)} →</a></p>`
+        : "";
+    return `<div style="max-width:600px;margin:0 auto;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#1e293b;background:#ffffff;border:1px solid #e2e8f0;border-radius:14px;overflow:hidden;">
+  <div style="background:#0f172a;padding:16px 24px;color:#ffffff;">
+    <span style="font-size:18px;font-weight:800;letter-spacing:-0.02em;">ZwinCar<span style="color:#C9572C;">.</span></span>
+    <span style="font-size:11px;color:#94a3b8;margin-left:10px;">Location de voitures au Maroc</span>
+  </div>
+  <div style="padding:24px;font-size:14px;line-height:1.65;">
+    <div>${paragraphs}</div>
+    ${ctaHtml}
+  </div>
+  <div style="background:#f8fafc;padding:14px 24px;border-top:1px solid #e2e8f0;font-size:11px;color:#64748b;">
+    ZwinCar.com · WhatsApp Support 24/7 : +212 7 20 79 40 46 · <a href="https://zwincar.com" style="color:#C9572C;text-decoration:none;">zwincar.com</a>
+  </div>
+</div>`;
+}
 
 export async function POST(request: Request) {
     const ip = getClientIp(request);
@@ -37,6 +78,19 @@ export async function POST(request: Request) {
         subject?: string;
         body?: string;
         bookingRef?: string;
+        bookingPatch?: {
+            status?: string;
+            flightNumber?: string;
+            pickupDate?: string;
+            pickupTime?: string;
+            returnDate?: string;
+            returnTime?: string;
+            partnerId?: string;
+            partnerBalanceMad?: number;
+            partnerNetMad?: number;
+            pisteAllowed?: boolean;
+            notes?: string;
+        };
         stripeAmountEur?: number;
         memoryScope?: string;
     } = {};
@@ -49,18 +103,23 @@ export async function POST(request: Request) {
     const actionType = body.type;
     if (!actionType) return jsonError("Type d'action requis", 400);
 
-    // RBAC strict : Stripe réservé Super Admin
-    if (actionType === "stripe_link" && !isSuperAdmin(admin)) {
+    const superAdmin = isSuperAdmin(admin);
+
+    // RBAC strict : Stripe & Mémoire globale réservés Super Admin
+    if (actionType === "stripe_link" && !superAdmin) {
         return jsonError("Génération de lien Stripe réservée au Super Admin", 403);
+    }
+    if (actionType === "save_memory_note" && !superAdmin) {
+        return jsonError("Enregistrement en mémoire Ops réservé au Super Admin", 403);
     }
 
     const contextKey = (body.contextKey || "global").trim();
     const idempotencyKey = (body.idempotencyKey || "").trim();
 
-    // Anti double-envoi
+    // Anti double-envoi (uniquement pour les actions déjà réussies)
     if (idempotencyKey) {
         const existing = await getCopilotExecution(idempotencyKey);
-        if (existing) {
+        if (existing && existing.status === "ok") {
             return NextResponse.json({
                 duplicate: true,
                 alreadyExecutedAt: existing.executedAt,
@@ -72,6 +131,7 @@ export async function POST(request: Request) {
     const now = new Date().toISOString();
     let result: Record<string, unknown> = {};
     let auditSummary = "";
+    let markCompleted = true;
 
     try {
         if (actionType === "whatsapp_client" || actionType === "whatsapp_partner") {
@@ -81,6 +141,8 @@ export async function POST(request: Request) {
 
             const wa = await sendWhatsAppDirectText({ toPhone: phone, message: text });
             const delivered = Boolean(wa.success && !wa.simulated);
+            const waFallbackUrl = buildPartnerWhatsAppUrl(phone, text);
+
             if (delivered) {
                 await recordWhatsAppMessagePersistent({
                     phone,
@@ -89,15 +151,18 @@ export async function POST(request: Request) {
                     messageId: wa.messageId,
                     status: "delivered",
                 });
+                result = { delivered: true, messageId: wa.messageId, waFallbackUrl };
+                auditSummary = `WhatsApp (${actionType}) envoyé à ${body.recipientName || phone} (Meta API OK)`;
+            } else {
+                // NE PAS verrouiller l'idempotency en "ok" si Meta a refusé (fenêtre 24h)
+                markCompleted = false;
+                return NextResponse.json({
+                    success: false,
+                    delivered: false,
+                    error: wa.error || "Fenêtre Meta 24h fermée — utilise le bouton wa.me",
+                    result: { delivered: false, waFallbackUrl, error: wa.error },
+                });
             }
-            const waFallbackUrl = buildPartnerWhatsAppUrl(phone, text);
-            result = {
-                delivered,
-                messageId: wa.messageId,
-                error: wa.error,
-                waFallbackUrl,
-            };
-            auditSummary = `WhatsApp (${actionType}) vers ${body.recipientName || phone} : ${delivered ? "Envoyé API Meta" : "Fallback wa.me requis"}`;
         } else if (actionType === "email_client") {
             const to = (body.recipientEmail || "").replace(/[\r\n]/g, "").trim();
             const subject = (body.subject || "ZwinCar — Réponse à votre demande").replace(/[\r\n]/g, " ").trim();
@@ -109,13 +174,7 @@ export async function POST(request: Request) {
             const apiKey = process.env.RESEND_API_KEY;
             if (!apiKey) return jsonError("RESEND_API_KEY non configurée", 500);
 
-            const html = `<div style="font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;font-size:14px;line-height:1.6;color:#1e293b;">${text
-                .replace(/&/g, "&amp;")
-                .replace(/</g, "&lt;")
-                .replace(/>/g, "&gt;")
-                .replace(/"/g, "&quot;")
-                .replace(/\n/g, "<br/>")}</div>`;
-
+            const html = buildBrandedZwinCarHtml(text);
             const r = await fetch("https://api.resend.com/emails", {
                 method: "POST",
                 headers: {
@@ -136,6 +195,82 @@ export async function POST(request: Request) {
             if (!r.ok) return jsonError(d.message || "Erreur Resend", 502);
             result = { sent: true, resendId: d.id, to, subject };
             auditSummary = `Email envoyé à ${to} (${subject})`;
+        } else if (actionType === "update_booking") {
+            const ref = (body.bookingRef || "").trim().toUpperCase();
+            if (!ref || !/^ZW-[A-Z0-9-]+$/.test(ref)) {
+                return jsonError("Référence dossier valide requise (ex: ZW-VB1620)", 400);
+            }
+            const store = getBookingStore();
+            const current = await store.get(ref);
+            if (!current) return jsonError(`Dossier ${ref} introuvable`, 404);
+
+            const patch = body.bookingPatch || {};
+            const next = structuredClone(current);
+
+            if (patch.status && VALID_STATUSES.has(patch.status as BookingStatus)) {
+                next.status = patch.status as BookingStatus;
+            }
+            if (typeof patch.flightNumber === "string") {
+                next.client.flightNumber = patch.flightNumber.trim();
+            }
+            if (typeof patch.notes === "string") {
+                next.client.notes = patch.notes.trim();
+            }
+            const prevPickup = next.rental.pickupDate;
+            if (patch.pickupDate) next.rental.pickupDate = patch.pickupDate;
+            if (patch.pickupTime) next.rental.pickupTime = patch.pickupTime;
+            if (patch.returnDate) next.rental.returnDate = patch.returnDate;
+            if (patch.returnTime) next.rental.returnTime = patch.returnTime;
+            if (next.rental.pickupDate !== prevPickup) {
+                next.lifecycleSent = (next.lifecycleSent || []).filter((k) => !k.endsWith(":j1_pickup"));
+            }
+            try {
+                const days = rentalDays(
+                    next.rental.pickupDate,
+                    next.rental.pickupTime,
+                    next.rental.returnDate,
+                    next.rental.returnTime
+                );
+                next.rental.days = days;
+                next.quote.days = days;
+            } catch {
+                // ignore partial date edits
+            }
+
+            if (patch.partnerId) {
+                const partner = await getPartnerById(patch.partnerId);
+                if (!partner) return jsonError("Partenaire introuvable", 404);
+                const sameVendor = current.assignedVendor?.id === partner.id;
+                next.assignedVendor = {
+                    id: partner.id,
+                    name: partner.name,
+                    phone: partner.whatsappPhone,
+                    email: partner.email || undefined,
+                    lang: partner.preferredLang,
+                    balanceMad: patch.partnerBalanceMad ?? current.assignedVendor?.balanceMad ?? next.quote.balanceMad,
+                    netCostMad: superAdmin
+                        ? (patch.partnerNetMad ?? (sameVendor ? current.assignedVendor?.netCostMad : undefined))
+                        : sameVendor
+                          ? current.assignedVendor?.netCostMad
+                          : undefined,
+                    pisteAllowed: patch.pisteAllowed ?? partner.pisteAllowed,
+                    assignedAt: sameVendor && current.assignedVendor ? current.assignedVendor.assignedAt : now,
+                };
+            }
+
+            next.updatedAt = now;
+            next.events = [
+                ...(next.events || []),
+                {
+                    at: now,
+                    type: "copilot_booking_updated",
+                    actor: "admin",
+                    note: body.body?.trim() || `Dossier mis à jour via Copilot par ${admin.email}`,
+                },
+            ];
+            const saved = await store.save(next, current.version);
+            result = { updated: true, ref: saved.ref, status: saved.status, assignedVendor: saved.assignedVendor?.name || null };
+            auditSummary = `Dossier ${ref} mis à jour (${saved.status}${saved.assignedVendor ? ` · ${saved.assignedVendor.name}` : ""})`;
         } else if (actionType === "save_memory_note") {
             const content = (body.body || "").trim();
             if (!content) return jsonError("Contenu de note requis", 400);
@@ -149,30 +284,36 @@ export async function POST(request: Request) {
         } else if (actionType === "stripe_link") {
             const stripeKey = process.env.STRIPE_SECRET_KEY;
             if (!stripeKey) return jsonError("STRIPE_SECRET_KEY non configurée", 500);
+
             const rawAmount = Math.round(Number(body.stripeAmountEur) || 0);
             if (rawAmount < 5 || rawAmount > 5000) {
                 return jsonError("Montant Stripe invalide (entre 5 € et 5 000 €)", 400);
             }
-            const amountEur = rawAmount;
-            const rawRef = (body.bookingRef || `ZW-CP${Date.now().toString().slice(-4)}`).trim().toUpperCase();
-            if (!/^ZW-[A-Z0-9-]+$/.test(rawRef)) {
-                return jsonError("Format de référence dossier invalide (attendu ZW-...)", 400);
+            const ref = (body.bookingRef || "").trim().toUpperCase();
+            if (!ref || !/^ZW-[A-Z0-9-]+$/.test(ref)) {
+                return jsonError("Une référence de dossier existante (ZW-...) est obligatoire pour créer un lien Stripe.", 400);
             }
-            const ref = rawRef;
+
+            const store = getBookingStore();
+            const current = await store.get(ref);
+            if (!current) {
+                return jsonError(`Le dossier ${ref} n'existe pas encore dans Supabase — crée d'abord la résa avant de générer le lien Stripe.`, 404);
+            }
 
             const params = new URLSearchParams({
                 mode: "payment",
                 "line_items[0][price_data][currency]": "eur",
-                "line_items[0][price_data][unit_amount]": String(amountEur * 100),
-                "line_items[0][price_data][product_data][name]": `Acompte ZwinCar — ${ref}`,
-                "line_items[0][price_data][product_data][description]": (body.body || "Acompte réservation ZwinCar").slice(0, 200),
+                "line_items[0][price_data][unit_amount]": String(rawAmount * 100),
+                "line_items[0][price_data][product_data][name]": `Acompte ZwinCar — ${ref} · ${current.rental.vehicleName}`,
+                "line_items[0][price_data][product_data][description]": `${current.rental.hubName} (${current.rental.pickupDate} → ${current.rental.returnDate})`,
                 "line_items[0][quantity]": "1",
-                success_url: `https://zwincar.com/booking/${ref}?paid=1`,
-                cancel_url: `https://zwincar.com/booking/${ref}`,
+                success_url: `https://zwincar.com/booking/${ref}?paid=1&token=${current.accessToken}`,
+                cancel_url: `https://zwincar.com/booking/${ref}?token=${current.accessToken}`,
                 "metadata[booking_ref]": ref,
             });
-            if (body.recipientEmail?.includes("@")) {
-                params.set("customer_email", body.recipientEmail.trim());
+            const targetEmail = (body.recipientEmail || current.client.email || "").trim();
+            if (targetEmail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(targetEmail)) {
+                params.set("customer_email", targetEmail);
             }
 
             const sRes = await fetch("https://api.stripe.com/v1/checkout/sessions", {
@@ -187,29 +328,69 @@ export async function POST(request: Request) {
             if (!sRes.ok || !sData.url) {
                 return jsonError(sData.error?.message || "Erreur Stripe", 502);
             }
-            result = { url: sData.url, sessionId: sData.id, amountEur, ref };
-            auditSummary = `Lien Stripe LIVE ${amountEur} € créé (${ref})`;
 
-            // Si un dossier existe, enregistre le stripeSessionId
-            if (body.bookingRef) {
-                const store = getBookingStore();
-                const current = await store.get(ref);
-                if (current) {
-                    const next = structuredClone(current);
-                    next.stripeSessionId = sData.id;
-                    next.updatedAt = now;
-                    next.events = [
-                        ...(next.events || []),
-                        { at: now, type: "copilot_stripe_link", actor: "admin", note: auditSummary },
-                    ];
-                    await store.save(next, current.version).catch(() => {});
+            // Enregistre la session sur le dossier
+            const next = structuredClone(current);
+            next.stripeSessionId = sData.id;
+            next.updatedAt = now;
+            next.events = [
+                ...(next.events || []),
+                { at: now, type: "copilot_stripe_link", actor: "admin", note: `Lien Stripe LIVE ${rawAmount} € créé via Copilot` },
+            ];
+            await store.save(next, current.version).catch(() => {});
+
+            // Envoie l'email brandé ZwinCar + bouton Stripe si email présent
+            let emailSent = false;
+            if (targetEmail && process.env.RESEND_API_KEY) {
+                const emailBody = (body.body || "").trim() || `Votre lien sécurisé Stripe d'acompte (${rawAmount} €) pour le dossier ${ref} (${current.rental.vehicleName}).`;
+                const html = buildBrandedZwinCarHtml(emailBody, {
+                    label: `Régler l'acompte de ${rawAmount} € (Stripe sécurisé)`,
+                    url: sData.url,
+                });
+                const eRes = await fetch("https://api.resend.com/emails", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+                    },
+                    body: JSON.stringify({
+                        from: "ZwinCar <hello@zwincar.com>",
+                        to: [targetEmail],
+                        bcc: ["hello@zwincar.com"],
+                        reply_to: "hello@zwincar.com",
+                        subject: `Votre lien d'acompte ZwinCar (${rawAmount} €) — ${ref}`,
+                        text: `${emailBody}\n\nLien Stripe : ${sData.url}`,
+                        html,
+                    }),
+                });
+                emailSent = eRes.ok;
+            }
+
+            // Envoie aussi sur WhatsApp si téléphone présent
+            let whatsappSent = false;
+            const targetPhone = (body.recipientPhone || current.client.phone || "").trim();
+            if (targetPhone) {
+                const waMsg = `${(body.body || "").trim() || `Lien d'acompte ZwinCar (${rawAmount} €) — ${ref}`}\n\n${sData.url}`;
+                const wa = await sendWhatsAppDirectText({ toPhone: targetPhone, message: waMsg });
+                whatsappSent = Boolean(wa.success && !wa.simulated);
+                if (whatsappSent) {
+                    await recordWhatsAppMessagePersistent({
+                        phone: targetPhone,
+                        sender: "admin",
+                        text: waMsg,
+                        messageId: wa.messageId,
+                        status: "delivered",
+                    });
                 }
             }
+
+            result = { url: sData.url, sessionId: sData.id, amountEur: rawAmount, ref, emailSent, whatsappSent };
+            auditSummary = `Lien Stripe LIVE ${rawAmount} € créé & envoyé (${ref} · email=${emailSent ? "OK" : "non"}, WA=${whatsappSent ? "OK" : "non"})`;
         } else {
             return jsonError(`Action non supportée: ${actionType}`, 400);
         }
 
-        if (idempotencyKey) {
+        if (markCompleted && idempotencyKey) {
             await recordCopilotExecution({
                 idempotencyKey,
                 contextKey,

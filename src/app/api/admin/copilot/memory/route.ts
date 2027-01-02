@@ -26,6 +26,7 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
     const admin = requireAdmin(request);
     if (!admin) return jsonError("Session administrateur invalide ou expirée", 401);
+    if (!isSuperAdmin(admin)) return jsonError("Ajout mémoire Ops réservé au Super Admin", 403);
 
     let body: { scope?: string; content?: string } = {};
     try {

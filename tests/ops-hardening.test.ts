@@ -261,3 +261,72 @@ test("Copilot persistent memory & session history fallback cleanly", async () =>
         if (prevKey !== undefined) process.env.SUPABASE_SERVICE_ROLE_KEY = prevKey;
     }
 });
+
+test("Copilot get_booking_context redacts KYC licenseNumber and rejects short queries", async () => {
+    const prevUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const prevKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    delete process.env.NEXT_PUBLIC_SUPABASE_URL;
+    delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+    try {
+        const shortRes = (await executeCopilotReadTool("get_booking_context", { query: "a" }, { isSuperAdmin: true })) as {
+            count: number;
+            error?: string;
+        };
+        assert.equal(shortRes.count, 0);
+        assert.ok(shortRes.error);
+
+        const store = getBookingStore();
+        const now = new Date().toISOString();
+        const ref = `ZW-KYC-${Date.now()}`;
+        await store.create({
+            ref,
+            version: 1,
+            status: "confirmed",
+            locale: "fr",
+            createdAt: now,
+            updatedAt: now,
+            accessToken: "secret_tok",
+            client: { fullName: "KYC Test", email: "kyc@test.com", phone: "+33612345678" },
+            rental: {
+                vehicleId: "dacia-duster-4x4",
+                vehicleName: "Dacia Duster 4x4",
+                vehicleCategory: "SUV & 4x4",
+                vehicleImage: "",
+                transmission: "Manuelle",
+                pickupHub: "marrakech",
+                returnHub: "marrakech",
+                hubName: "Marrakech",
+                airportCode: "RAK",
+                meetingPointDetail: "RAK",
+                pickupDate: "2027-02-01",
+                pickupTime: "10:00",
+                returnDate: "2027-02-05",
+                returnTime: "10:00",
+                days: 4,
+            },
+            quote: {
+                days: 4, currency: "EUR", baseEur: 232, baseMad: 2560, extrasEur: 0, extrasMad: 0,
+                totalEur: 232, totalMad: 2560, acompteEur: 46, acompteMad: 506, balanceEur: 186, balanceMad: 2054,
+                depositEur: 300, depositMad: 3300, dailyRateEur: 58, dailyRateMad: 640, discountRate: 0,
+                seasonMultiplier: 1, seasonLabel: "Standard", crossHub: false, youngDriver: false,
+                hasZeroDeposit: false, upsells: [], lines: [],
+            },
+            paidEur: 46,
+            kyc: { uploadedAt: now, verified: true, driverAge: 43, licenseNumber: "SENSITIVE-32701497-M", licenseFile: "/api/attachments/x" },
+            events: [],
+            lifecycleSent: [],
+        });
+
+        const res = (await executeCopilotReadTool("get_booking_context", { query: ref }, { isSuperAdmin: true })) as {
+            bookings: Array<{ kyc?: Record<string, unknown> }>;
+        };
+        assert.equal(res.bookings.length, 1);
+        assert.equal(res.bookings[0].kyc?.verified, true);
+        assert.equal(res.bookings[0].kyc?.driverAge, 43);
+        assert.equal(res.bookings[0].kyc?.licenseNumber, undefined, "CRITICAL: licenseNumber must NEVER be sent to Gemini");
+        assert.equal(res.bookings[0].kyc?.licenseFile, undefined, "CRITICAL: licenseFile must NEVER be sent to Gemini");
+    } finally {
+        if (prevUrl !== undefined) process.env.NEXT_PUBLIC_SUPABASE_URL = prevUrl;
+        if (prevKey !== undefined) process.env.SUPABASE_SERVICE_ROLE_KEY = prevKey;
+    }
+});

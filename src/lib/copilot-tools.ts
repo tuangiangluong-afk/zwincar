@@ -156,7 +156,8 @@ export async function executeCopilotReadTool(
                       }
                     : null,
                 attachmentsCount: (b.attachments || []).length,
-                kyc: b.kyc || null,
+                // Confidentialité PII : ne jamais envoyer le n° de permis ni les fichiers KYC à Gemini
+                kyc: b.kyc ? { verified: b.kyc.verified, driverAge: b.kyc.driverAge } : null,
                 recentEvents: (b.events || []).slice(-5),
             }));
         return { count: matches.length, bookings: matches };

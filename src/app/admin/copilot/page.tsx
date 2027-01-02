@@ -42,6 +42,7 @@ function CopilotWorkspace() {
           : "global";
 
     const [isSuperAdmin, setIsSuperAdmin] = useState(true);
+    const [dbPersisted, setDbPersisted] = useState<boolean | null>(null);
     const [analyzing, setAnalyzing] = useState(false);
     const [analysis, setAnalysis] = useState<CopilotAnalysisResult | null>(null);
     const [editableActions, setEditableActions] = useState<CopilotProposedAction[]>([]);
@@ -64,6 +65,7 @@ function CopilotWorkspace() {
             const d = await res.json();
             setHistory(d.history || []);
             setMemoryNotes(d.memoryNotes || []);
+            if (typeof d.dbPersisted === "boolean") setDbPersisted(d.dbPersisted);
             if (typeof d.isSuperAdmin === "boolean") setIsSuperAdmin(d.isSuperAdmin);
         } catch {
             // ignore
@@ -99,6 +101,7 @@ function CopilotWorkspace() {
             setAnalysis(data.analysis);
             setEditableActions(data.analysis?.proposedActions || []);
             setHistory(data.history || []);
+            if (typeof data.dbPersisted === "boolean") setDbPersisted(data.dbPersisted);
             if (typeof data.isSuperAdmin === "boolean") setIsSuperAdmin(data.isSuperAdmin);
         } catch (e) {
             setError(e instanceof Error ? e.message : "Erreur réseau");
@@ -124,12 +127,24 @@ function CopilotWorkspace() {
                     subject: act.subject,
                     body: act.body,
                     bookingRef: act.bookingRef || bookingRef || undefined,
+                    bookingPatch: act.bookingPatch,
                     stripeAmountEur: act.stripeAmountEur,
                     memoryScope: act.memoryScope || contextKey,
                 }),
             });
             const data = await res.json();
             if (!res.ok) throw new Error(data.error || "Échec exécution");
+            if (data.success === false && data.delivered === false) {
+                setExecState((prev) => ({
+                    ...prev,
+                    [act.id]: {
+                        done: false,
+                        error: data.error || "Fenêtre Meta 24h fermée — utilise le bouton wa.me",
+                        result: data.result,
+                    },
+                }));
+                return;
+            }
             setExecState((prev) => ({ ...prev, [act.id]: { done: true, result: data.result } }));
             await loadContext(contextKey);
         } catch (e) {
@@ -181,6 +196,17 @@ function CopilotWorkspace() {
                     </p>
                 </div>
                 <div className="flex items-center gap-2 text-xs">
+                    {dbPersisted !== null && (
+                        <span
+                            className={`px-2.5 py-1 rounded-full font-semibold ${
+                                dbPersisted
+                                    ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                                    : "bg-rose-50 text-rose-700 border border-rose-200"
+                            }`}
+                        >
+                            {dbPersisted ? "Mémoire Supabase OK" : "⚠️ Mémoire DB hors-ligne"}
+                        </span>
+                    )}
                     <span className="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 font-mono">
                         Contexte : {contextKey}
                     </span>
@@ -540,29 +566,35 @@ function CopilotWorkspace() {
                             Tout ce qui est noté ici est injecté automatiquement dans le cerveau du Copilot à chaque analyse.
                         </p>
 
-                        <div className="space-y-2 text-xs">
-                            <input
-                                value={newMemoryScope}
-                                onChange={(e) => setNewMemoryScope(e.target.value)}
-                                placeholder="Scope (ex: global, hub:agadir, partner:imad)"
-                                className="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg font-mono"
-                            />
-                            <textarea
-                                rows={2}
-                                value={newMemoryText}
-                                onChange={(e) => setNewMemoryText(e.target.value)}
-                                placeholder="Ex: Hicham / Rayhane Cars complet en 4x4 du 14 au 21 janv 2027"
-                                className="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg"
-                            />
-                            <button
-                                type="button"
-                                onClick={handleAddMemory}
-                                disabled={!newMemoryText.trim()}
-                                className="w-full py-1.5 rounded-lg bg-slate-900 text-white font-semibold hover:bg-[#C9572C] disabled:opacity-40"
-                            >
-                                + Mémoriser ce fait
-                            </button>
-                        </div>
+                        {isSuperAdmin ? (
+                            <div className="space-y-2 text-xs">
+                                <input
+                                    value={newMemoryScope}
+                                    onChange={(e) => setNewMemoryScope(e.target.value)}
+                                    placeholder="Scope (ex: global, hub:agadir, partner:imad)"
+                                    className="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg font-mono"
+                                />
+                                <textarea
+                                    rows={2}
+                                    value={newMemoryText}
+                                    onChange={(e) => setNewMemoryText(e.target.value)}
+                                    placeholder="Ex: Hicham / Rayhane Cars complet en 4x4 du 14 au 21 janv 2027"
+                                    className="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg"
+                                />
+                                <button
+                                    type="button"
+                                    onClick={handleAddMemory}
+                                    disabled={!newMemoryText.trim()}
+                                    className="w-full py-1.5 rounded-lg bg-slate-900 text-white font-semibold hover:bg-[#C9572C] disabled:opacity-40"
+                                >
+                                    + Mémoriser ce fait
+                                </button>
+                            </div>
+                        ) : (
+                            <p className="text-[11px] text-slate-400 italic">
+                                Lecture seule (l&apos;ajout/suppression de règles mémoire est réservé au Super Admin).
+                            </p>
+                        )}
 
                         <div className="space-y-2 max-h-[520px] overflow-y-auto pt-2 border-t border-slate-100">
                             {memoryNotes.length === 0 ? (
