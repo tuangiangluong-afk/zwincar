@@ -36,8 +36,35 @@ interface AttachedImage {
     mimeType: string;
     dataUrl: string;
     file: File;
+    category: "other" | "license" | "flight" | "passport";
     archivedOnRef?: string;
     archiving?: boolean;
+}
+
+function compressImageForVision(file: File, maxDim = 1280, quality = 0.82): Promise<{ dataUrl: string; mimeType: string }> {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("Lecture image impossible"));
+        reader.onload = () => {
+            const rawUrl = String(reader.result || "");
+            const img = new Image();
+            img.onerror = () => resolve({ dataUrl: rawUrl, mimeType: file.type });
+            img.onload = () => {
+                const scale = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
+                const w = Math.max(1, Math.round(img.width * scale));
+                const h = Math.max(1, Math.round(img.height * scale));
+                const canvas = document.createElement("canvas");
+                canvas.width = w;
+                canvas.height = h;
+                const ctx = canvas.getContext("2d");
+                if (!ctx) return resolve({ dataUrl: rawUrl, mimeType: file.type });
+                ctx.drawImage(img, 0, 0, w, h);
+                resolve({ dataUrl: canvas.toDataURL("image/jpeg", quality), mimeType: "image/jpeg" });
+            };
+            img.src = rawUrl;
+        };
+        reader.readAsDataURL(file);
+    });
 }
 
 function CopilotWorkspace() {
@@ -75,31 +102,32 @@ function CopilotWorkspace() {
     const [copiedId, setCopiedId] = useState<string | null>(null);
     const [attachedImages, setAttachedImages] = useState<AttachedImage[]>([]);
 
-    const addImageFiles = (files: FileList | File[]) => {
+    const addImageFiles = async (files: FileList | File[]) => {
         const list = Array.from(files).filter((f) =>
             ["image/jpeg", "image/png", "image/webp"].includes(f.type)
         );
         if (list.length === 0) return;
         for (const file of list.slice(0, Math.max(0, 4 - attachedImages.length))) {
-            if (file.size > 4 * 1024 * 1024) {
-                setError(`Image "${file.name}" trop lourde (max 4 Mo).`);
+            if (file.size > 10 * 1024 * 1024) {
+                setError(`Image "${file.name}" trop lourde (max 10 Mo).`);
                 continue;
             }
-            const reader = new FileReader();
-            reader.onload = () => {
-                if (typeof reader.result !== "string") return;
+            try {
+                const compressed = await compressImageForVision(file);
                 setAttachedImages((prev) => [
                     ...prev.slice(0, 3),
                     {
                         id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-                        name: file.name || "capture.png",
-                        mimeType: file.type,
-                        dataUrl: reader.result as string,
+                        name: file.name || "capture.jpg",
+                        mimeType: compressed.mimeType,
+                        dataUrl: compressed.dataUrl,
                         file,
+                        category: "other",
                     },
                 ]);
-            };
-            reader.readAsDataURL(file);
+            } catch {
+                setError(`Impossible de charger "${file.name}".`);
+            }
         }
     };
 
@@ -113,7 +141,7 @@ function CopilotWorkspace() {
         try {
             const fd = new FormData();
             fd.append("file", img.file);
-            fd.append("category", "other");
+            fd.append("category", img.category);
             fd.append("visibleToVendor", "true");
             const res = await fetch(`/api/admin/bookings/${encodeURIComponent(ref)}/attachments`, {
                 method: "POST",
@@ -382,15 +410,35 @@ function CopilotWorkspace() {
                                                     ✓ Archivé sur {img.archivedOnRef}
                                                 </span>
                                             ) : bookingRef.trim() ? (
-                                                <button
-                                                    type="button"
-                                                    onClick={() => handleArchiveImageToBooking(img)}
-                                                    disabled={img.archiving}
-                                                    className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#C9572C] hover:underline disabled:opacity-50"
-                                                >
-                                                    <Paperclip size={10} />
-                                                    {img.archiving ? "Archivage..." : `Archiver sur ${bookingRef.trim().toUpperCase()}`}
-                                                </button>
+                                                <div className="flex items-center gap-1 mt-0.5">
+                                                    <select
+                                                        value={img.category}
+                                                        onChange={(e) =>
+                                                            setAttachedImages((prev) =>
+                                                                prev.map((i) =>
+                                                                    i.id === img.id
+                                                                        ? { ...i, category: e.target.value as AttachedImage["category"] }
+                                                                        : i
+                                                                )
+                                                            )
+                                                        }
+                                                        className="text-[10px] border border-slate-200 rounded bg-white px-1 py-0.5"
+                                                    >
+                                                        <option value="other">Autre</option>
+                                                        <option value="license">Permis</option>
+                                                        <option value="flight">Vol</option>
+                                                        <option value="passport">Passeport</option>
+                                                    </select>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => handleArchiveImageToBooking(img)}
+                                                        disabled={img.archiving}
+                                                        className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-[#C9572C] hover:underline disabled:opacity-50 shrink-0"
+                                                    >
+                                                        <Paperclip size={10} />
+                                                        {img.archiving ? "..." : "Archiver"}
+                                                    </button>
+                                                </div>
                                             ) : (
                                                 <span className="text-[10px] text-slate-400">Prêt pour Vision IA</span>
                                             )}

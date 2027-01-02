@@ -13,10 +13,12 @@ export async function GET(
     const token = cookieStore.get("zwincar_admin_token")?.value;
     const admin = token ? getAdminFromToken(token) : null;
     const authHeader = request.headers.get("authorization");
-    const isHeaderAuthed =
+    const adminSecret = process.env.ADMIN_JWT_SECRET;
+    const isHeaderAuthed = Boolean(
+        adminSecret &&
         authHeader &&
-        authHeader.replace(/^Bearer\s+/i, "") ===
-            (process.env.ADMIN_JWT_SECRET || "zwincar_admin_secret_key_2026");
+        authHeader.replace(/^Bearer\s+/i, "") === adminSecret
+    );
 
     if (!admin && !isHeaderAuthed) {
         return NextResponse.json({ error: "Non autorisé" }, { status: 401 });

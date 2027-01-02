@@ -18,7 +18,12 @@ export async function GET(request: Request) {
 
         // Autoriser aussi le bearer token en header pour les tests et integrations
         const authHeader = request.headers.get("authorization");
-        const isHeaderAuthed = authHeader && authHeader.replace(/^Bearer\s+/i, "") === (process.env.ADMIN_JWT_SECRET || "zwincar_admin_secret_key_2026");
+        const adminSecret = process.env.ADMIN_JWT_SECRET;
+        const isHeaderAuthed = Boolean(
+            adminSecret &&
+            authHeader &&
+            authHeader.replace(/^Bearer\s+/i, "") === adminSecret
+        );
 
         if (!admin && !isHeaderAuthed) {
             return NextResponse.json({ error: "Non autorisé" }, { status: 401 });

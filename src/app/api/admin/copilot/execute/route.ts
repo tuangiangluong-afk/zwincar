@@ -359,6 +359,7 @@ export async function POST(request: Request) {
             let stripeUrl: string | undefined;
             let emailSent = false;
             let whatsappSent = false;
+            let waFallbackUrl: string | undefined;
 
             // Optionnel (Super Admin uniquement) : générer & envoyer le lien Stripe 20 % dans la foulée
             if (superAdmin && nb.sendStripeLink && process.env.STRIPE_SECRET_KEY) {
@@ -436,6 +437,8 @@ export async function POST(request: Request) {
                                 messageId: wa.messageId,
                                 status: "delivered",
                             });
+                        } else {
+                            waFallbackUrl = buildPartnerWhatsAppUrl(clientPhone, `${msgBody}\n\n${sData.url}`);
                         }
                     }
                 }
@@ -450,6 +453,7 @@ export async function POST(request: Request) {
                 totalEur,
                 emailSent,
                 whatsappSent,
+                waFallbackUrl,
             };
             auditSummary = `Dossier ${saved.ref} créé (${clientName} · ${vehicleName} · ${totalEur} €${stripeUrl ? ` · Stripe ${acompteEur} € envoyé` : ""})`;
         } else if (actionType === "update_booking") {
