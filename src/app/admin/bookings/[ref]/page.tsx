@@ -27,6 +27,7 @@ import {
     Calculator,
     AlertTriangle,
     ShieldCheck,
+    Sparkles,
 } from "lucide-react";
 import type {
     BookingAttachment,
@@ -598,6 +599,16 @@ export default function AdminBookingDetailPage({
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
+                    <Link
+                        href={`/admin/copilot?${new URLSearchParams({
+                            ref: booking.ref,
+                            ...(phone ? { phone } : {}),
+                            ...(email ? { email } : {}),
+                        }).toString()}`}
+                        className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold rounded-lg bg-[#C9572C]/10 text-[#C9572C] border border-[#C9572C]/30 hover:bg-[#C9572C]/20"
+                    >
+                        <Sparkles size={13} /> Copilot IA
+                    </Link>
                     <a
                         href={`/booking/${booking.ref}?t=${booking.accessToken}`}
                         target="_blank"

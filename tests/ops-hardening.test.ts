@@ -14,6 +14,13 @@ import {
 } from "../src/lib/vendor-store.ts";
 import { getBookingStore } from "../src/lib/booking-store.ts";
 import type { BookingRecord } from "../src/lib/booking-engine.ts";
+import { executeCopilotReadTool } from "../src/lib/copilot-tools.ts";
+import {
+    addCopilotMemoryNote,
+    appendCopilotSessionMessages,
+    getCopilotSessionHistory,
+    listCopilotMemoryNotes,
+} from "../src/lib/copilot-memory.ts";
 
 test("RBAC: super_admin vs ops collaborator via ADMIN_TEAM_ACCOUNTS", async () => {
     const prev = process.env.ADMIN_TEAM_ACCOUNTS;
@@ -201,6 +208,54 @@ test("Vendor portal isolation: assigned booking is visible ONLY to assigned part
         // Demo agency MUST NOT see anything
         const demo = await getVendorHubBookings("rabat", "vnd-atlas-drive");
         assert.equal(demo.length, 0);
+    } finally {
+        if (prevUrl !== undefined) process.env.NEXT_PUBLIC_SUPABASE_URL = prevUrl;
+        if (prevKey !== undefined) process.env.SUPABASE_SERVICE_ROLE_KEY = prevKey;
+    }
+});
+
+test("Copilot read tool calculate_official_quote uses booking-engine accurately", async () => {
+    const res = (await executeCopilotReadTool(
+        "calculate_official_quote",
+        {
+            vehicleQuery: "dacia-duster-4x4",
+            pickupDate: "2027-01-03",
+            pickupTime: "10:00",
+            returnDate: "2027-01-07",
+            returnTime: "20:00",
+            pickupHub: "marrakech",
+        },
+        { isSuperAdmin: true }
+    )) as { days?: number; standard?: { totalEur: number }; serenity?: { totalEur: number } };
+
+    assert.equal(res.days, 5, "10:00 -> 20:00 over 4 days = 5 days billed");
+    assert.ok((res.standard?.totalEur || 0) > 0);
+    assert.ok((res.serenity?.totalEur || 0) > (res.standard?.totalEur || 0));
+});
+
+test("Copilot persistent memory & session history fallback cleanly", async () => {
+    const prevUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const prevKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    delete process.env.NEXT_PUBLIC_SUPABASE_URL;
+    delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+    try {
+        const key = `test:ctx:${Date.now()}`;
+        await appendCopilotSessionMessages(
+            key,
+            [{ id: "m1", role: "user", text: "Test memory", createdAt: new Date().toISOString() }],
+            "admin@test.com"
+        );
+        const hist = await getCopilotSessionHistory(key);
+        assert.equal(hist.length, 1);
+        assert.equal(hist[0].text, "Test memory");
+
+        const note = await addCopilotMemoryNote({
+            scope: "hub:agadir",
+            content: "Hicham complet 14-21 janv 2027",
+            createdBy: "admin@test.com",
+        });
+        const notes = await listCopilotMemoryNotes(10);
+        assert.ok(notes.some((n) => n.id === note.id));
     } finally {
         if (prevUrl !== undefined) process.env.NEXT_PUBLIC_SUPABASE_URL = prevUrl;
         if (prevKey !== undefined) process.env.SUPABASE_SERVICE_ROLE_KEY = prevKey;

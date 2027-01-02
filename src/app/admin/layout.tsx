@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { LayoutDashboard, FileText, Car, MessageCircle, MapPin, Database, Settings, LogOut, Star, Share2, Building2, Inbox, Users } from "lucide-react";
+import { LayoutDashboard, FileText, Car, MessageCircle, MapPin, Database, Settings, LogOut, Star, Share2, Building2, Inbox, Users, Sparkles } from "lucide-react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getAdminFromToken } from "@/lib/admin-auth";
@@ -47,6 +47,10 @@ export default async function AdminLayout({
                     <Link href="/admin" className="flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg bg-white/10 text-white">
                         <LayoutDashboard size={18} />
                         Dashboard National
+                    </Link>
+                    <Link href="/admin/copilot" className="flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg text-[#ff8b60] hover:bg-white/5 transition">
+                        <Sparkles size={18} />
+                        Copilot IA Ops
                     </Link>
                     <Link href="/admin/inbox" className="flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg text-amber-300 hover:bg-white/5 transition">
                         <Inbox size={18} />

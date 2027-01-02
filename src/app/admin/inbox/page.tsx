@@ -13,6 +13,7 @@ import {
     ExternalLink,
     Plus,
     CheckCircle2,
+    Sparkles,
 } from "lucide-react";
 import ManualBookingModal, { type ManualBookingInitialValues } from "../ManualBookingModal";
 import type { UnifiedDemandItem } from "@/app/api/admin/demands/route";
@@ -233,6 +234,18 @@ export default function AdminInboxPage() {
                                 </div>
 
                                 <div className="flex items-center gap-2 shrink-0">
+                                    <Link
+                                        href={`/admin/copilot?${new URLSearchParams({
+                                            ...(d.bookingRef ? { ref: d.bookingRef } : {}),
+                                            ...(d.phone ? { phone: d.phone } : {}),
+                                            ...(d.email ? { email: d.email } : {}),
+                                            prefill: `Client ${d.clientName} (${d.phone || d.email || ""}) : ${d.summary}`,
+                                        }).toString()}`}
+                                        className="px-2.5 py-1.5 text-xs font-bold rounded-lg bg-[#C9572C]/10 text-[#C9572C] border border-[#C9572C]/30 hover:bg-[#C9572C]/20 inline-flex items-center gap-1"
+                                        title="Analyser avec Copilot IA"
+                                    >
+                                        <Sparkles size={12} /> IA
+                                    </Link>
                                     {cleanPhone && (
                                         <Link
                                             href={`/admin/whatsapp?phone=${cleanPhone}`}
