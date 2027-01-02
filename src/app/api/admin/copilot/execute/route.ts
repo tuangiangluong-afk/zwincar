@@ -99,10 +99,12 @@ export async function POST(request: Request) {
             };
             auditSummary = `WhatsApp (${actionType}) vers ${body.recipientName || phone} : ${delivered ? "Envoyé API Meta" : "Fallback wa.me requis"}`;
         } else if (actionType === "email_client") {
-            const to = (body.recipientEmail || "").trim();
-            const subject = (body.subject || "ZwinCar — Réponse à votre demande").trim();
+            const to = (body.recipientEmail || "").replace(/[\r\n]/g, "").trim();
+            const subject = (body.subject || "ZwinCar — Réponse à votre demande").replace(/[\r\n]/g, " ").trim();
             const text = (body.body || "").trim();
-            if (!to || !text) return jsonError("Email et texte requis", 400);
+            if (!to || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to) || !text) {
+                return jsonError("Email destinataire valide et texte requis", 400);
+            }
 
             const apiKey = process.env.RESEND_API_KEY;
             if (!apiKey) return jsonError("RESEND_API_KEY non configurée", 500);
@@ -110,6 +112,8 @@ export async function POST(request: Request) {
             const html = `<div style="font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;font-size:14px;line-height:1.6;color:#1e293b;">${text
                 .replace(/&/g, "&amp;")
                 .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
                 .replace(/\n/g, "<br/>")}</div>`;
 
             const r = await fetch("https://api.resend.com/emails", {
@@ -145,8 +149,16 @@ export async function POST(request: Request) {
         } else if (actionType === "stripe_link") {
             const stripeKey = process.env.STRIPE_SECRET_KEY;
             if (!stripeKey) return jsonError("STRIPE_SECRET_KEY non configurée", 500);
-            const amountEur = Math.max(5, Math.round(Number(body.stripeAmountEur) || 0));
-            const ref = (body.bookingRef || `ZW-CP${Date.now().toString().slice(-4)}`).toUpperCase();
+            const rawAmount = Math.round(Number(body.stripeAmountEur) || 0);
+            if (rawAmount < 5 || rawAmount > 5000) {
+                return jsonError("Montant Stripe invalide (entre 5 € et 5 000 €)", 400);
+            }
+            const amountEur = rawAmount;
+            const rawRef = (body.bookingRef || `ZW-CP${Date.now().toString().slice(-4)}`).trim().toUpperCase();
+            if (!/^ZW-[A-Z0-9-]+$/.test(rawRef)) {
+                return jsonError("Format de référence dossier invalide (attendu ZW-...)", 400);
+            }
+            const ref = rawRef;
 
             const params = new URLSearchParams({
                 mode: "payment",

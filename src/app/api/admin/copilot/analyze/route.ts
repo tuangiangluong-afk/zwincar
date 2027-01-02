@@ -154,7 +154,7 @@ export async function POST(request: Request) {
     });
 
     const modelName = body.model === "pro" ? "gemini-2.5-pro" : "gemini-2.5-flash";
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent`;
 
     const toolsUsed: string[] = [];
     let finalText = "";
@@ -163,7 +163,10 @@ export async function POST(request: Request) {
     for (let step = 0; step < 6; step++) {
         const res = await fetch(endpoint, {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: {
+                "Content-Type": "application/json",
+                "x-goog-api-key": apiKey,
+            },
             body: JSON.stringify({
                 systemInstruction: { parts: [{ text: systemPrompt }] },
                 contents,
@@ -181,7 +184,7 @@ export async function POST(request: Request) {
         };
 
         if (!res.ok) {
-            return jsonError(`Erreur Gemini (${res.status}) : ${data.error?.message || "inconnue"}`, 502);
+            return jsonError(`Erreur Gemini (${res.status}) : service IA temporairement indisponible.`, 502);
         }
 
         const parts = data.candidates?.[0]?.content?.parts || [];

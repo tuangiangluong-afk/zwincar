@@ -119,6 +119,7 @@ export async function executeCopilotReadTool(
 ): Promise<unknown> {
     if (name === "get_booking_context") {
         const q = String(args.query || "").trim().toLowerCase();
+        if (q.length < 3) return { count: 0, bookings: [], error: "Requête trop courte (3 caractères min.)" };
         const qDigits = q.replace(/\D/g, "");
         const all = await getBookingStore().list();
         const matches = all
