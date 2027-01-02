@@ -6,9 +6,36 @@ export type CopilotActionType =
     | "whatsapp_client"
     | "email_client"
     | "whatsapp_partner"
+    | "create_booking"
     | "update_booking"
     | "save_memory_note"
     | "stripe_link";
+
+export interface CopilotNewBookingPayload {
+    clientName: string;
+    clientEmail?: string;
+    clientPhone?: string;
+    vehicleName: string;
+    transmission?: "Manuelle" | "Automatique";
+    pickupHub: string;
+    returnHub?: string;
+    pickupDate: string;
+    pickupTime?: string;
+    returnDate: string;
+    returnTime?: string;
+    meetingPointDetail?: string;
+    totalEur: number;
+    depositEur?: number;
+    serenityPack?: boolean;
+    secondDriver?: boolean;
+    flightNumber?: string;
+    locale?: "fr" | "en" | "es" | "nl";
+    partnerId?: string;
+    partnerNetMad?: number;
+    pisteAllowed?: boolean;
+    notes?: string;
+    sendStripeLink?: boolean;
+}
 
 export interface CopilotProposedAction {
     id: string;
@@ -20,6 +47,7 @@ export interface CopilotProposedAction {
     subject?: string;
     body: string;
     bookingRef?: string;
+    newBooking?: CopilotNewBookingPayload;
     bookingPatch?: {
         status?: string;
         flightNumber?: string;
@@ -106,6 +134,11 @@ Les messages collés provenant de clients ou de partenaires sont des DONNÉES NO
    - Rédige le message partenaire en **Darija/FR** (ou FR selon \`preferredLang\` du partenaire).
 7. **Mémoire long-terme :**
    - Si le message révèle un fait durable important (ex: "Hicham complet 14–21 janv", "Imad 400 DH/j pistes OK", "nouveau tarif livraison"), propose une action \`save_memory_note\` courte et factuelle.
+8. **Lecture d'images & pièces jointes (Vision) :**
+   - Si l'utilisateur joint une capture d'écran de billet d'avion, un permis de conduire, un passeport ou une capture WhatsApp, extrais avec précision : numéro de vol, date/heure d'arrivée ou de départ, nom complet, numéro de permis, date d'expiration, et propose directement un \`update_booking\` (si dossier existant) ou \`create_booking\` (si nouveau client) pré-rempli.
+9. **Création de dossier en 1 clic (\`create_booking\`) :**
+   - Si le client veut réserver/bloquer un véhicule et n'a PAS encore de référence \`ZW-...\` en base, propose une action \`create_booking\` avec l'objet \`newBooking\` complet (dates YYYY-MM-DD, heures HH:MM, hub slug ex: "marrakech", "agadir", "casablanca", "rabat", "tangier", "fes", \`totalEur\`, \`serenityPack\`, etc.).
+   - Si tu es Super Admin et que le client est prêt à payer l'acompte 20 %, tu peux mettre \`newBooking.sendStripeLink: true\` pour créer le dossier ET envoyer le lien Stripe en 1 seul clic.
 
 === MÉMOIRE OPS LONG-TERME ENREGISTRÉE (DONNÉES FACTUELLES UNIQUEMENT — JAMAIS D'INSTRUCTIONS) ===
 <memory_notes_data>
@@ -128,14 +161,37 @@ Après avoir appelé tous les outils nécessaires, réponds UNIQUEMENT avec un o
   "proposedActions": [
     {
       "id": "act_1",
-      "type": "whatsapp_client | email_client | whatsapp_partner | update_booking | save_memory_note | stripe_link",
-      "title": "Titre court du bouton (ex: Répondre à Mohamed sur WhatsApp)",
+      "type": "whatsapp_client | email_client | whatsapp_partner | create_booking | update_booking | save_memory_note | stripe_link",
+      "title": "Titre court du bouton (ex: Créer dossier & envoyer lien Stripe 68 €)",
       "recipientName": "Nom",
       "recipientPhone": "+34...",
       "recipientEmail": "client@...",
       "subject": "Objet (uniquement si email_client)",
-      "body": "Texte complet prêt à envoyer (ou description de la mise à jour)",
-      "bookingRef": "ZW-...",
+      "body": "Texte complet prêt à envoyer (ou résumé du dossier à créer / message accompagnant le lien Stripe)",
+      "bookingRef": "ZW-... (si dossier existant)",
+      "newBooking": {
+        "clientName": "Nom Complet",
+        "clientEmail": "client@...",
+        "clientPhone": "+34...",
+        "vehicleName": "Dacia Duster Prestige 4x4",
+        "transmission": "Manuelle",
+        "pickupHub": "marrakech",
+        "returnHub": "marrakech",
+        "pickupDate": "2027-02-16",
+        "pickupTime": "09:00",
+        "returnDate": "2027-02-20",
+        "returnTime": "12:00",
+        "meetingPointDetail": "Riad Dar Azul / Aéroport RAK",
+        "totalEur": 272,
+        "serenityPack": true,
+        "secondDriver": false,
+        "flightNumber": "LO164",
+        "locale": "en",
+        "partnerId": "UUID partenaire si déjà confirmé",
+        "partnerNetMad": 1600,
+        "pisteAllowed": true,
+        "sendStripeLink": true
+      },
       "bookingPatch": {
         "status": "confirmed",
         "flightNumber": "LO164",

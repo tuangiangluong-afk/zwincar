@@ -28,9 +28,14 @@ function requireAdmin(request: Request) {
 
 interface GeminiPart {
     text?: string;
+    inlineData?: { mimeType: string; data: string };
     functionCall?: { name: string; args?: Record<string, unknown> };
     functionResponse?: { name: string; response: { result: unknown } };
 }
+
+const ALLOWED_IMAGE_MIME = new Set(["image/jpeg", "image/png", "image/webp"]);
+const MAX_IMAGES = 4;
+const MAX_IMAGE_BASE64_LEN = 5_600_000; // ~4 MB decoded per image
 
 interface GeminiContent {
     role: "user" | "model";
@@ -99,6 +104,7 @@ export async function POST(request: Request) {
         clientPhone?: string;
         clientEmail?: string;
         model?: "flash" | "pro";
+        images?: Array<{ name?: string; mimeType?: string; data?: string }>;
     } = {};
     try {
         body = (await request.json()) ?? {};
@@ -106,8 +112,30 @@ export async function POST(request: Request) {
         return jsonError("Corps JSON invalide", 400);
     }
 
-    const userText = (body.message || "").trim();
-    if (!userText) return jsonError("Message requis", 400);
+    const rawImages = Array.isArray(body.images) ? body.images.slice(0, MAX_IMAGES) : [];
+    const validImages: Array<{ name: string; mimeType: string; data: string }> = [];
+    for (const img of rawImages) {
+        const mimeType = String(img?.mimeType || "").trim().toLowerCase();
+        const rawData = String(img?.data || "").replace(/^data:[^;]+;base64,/, "").trim();
+        if (!ALLOWED_IMAGE_MIME.has(mimeType)) {
+            return jsonError(`Format d'image non supporté (${mimeType || "inconnu"}). Formats acceptés : JPG, PNG, WebP.`, 400);
+        }
+        if (!rawData || rawData.length > MAX_IMAGE_BASE64_LEN) {
+            return jsonError("Image trop lourde (max 4 Mo par image).", 400);
+        }
+        validImages.push({
+            name: String(img?.name || "image").slice(0, 80),
+            mimeType,
+            data: rawData,
+        });
+    }
+
+    const userText =
+        (body.message || "").trim() ||
+        (validImages.length > 0
+            ? "Analyse cette image (billet d'avion, permis de conduire ou capture) et extrais toutes les informations utiles pour le dossier ZwinCar."
+            : "");
+    if (!userText) return jsonError("Message ou image requis", 400);
 
     const superAdmin = isSuperAdmin(admin);
     const contextKey =
@@ -151,9 +179,16 @@ export async function POST(request: Request) {
         .filter(Boolean)
         .join(" | ");
 
+    const userParts: GeminiPart[] = [
+        { text: contextHints ? `${contextHints}\n\n${userText}` : userText },
+        ...validImages.map((img) => ({
+            inlineData: { mimeType: img.mimeType, data: img.data },
+        })),
+    ];
+
     contents.push({
         role: "user",
-        parts: [{ text: contextHints ? `${contextHints}\n\n${userText}` : userText }],
+        parts: userParts,
     });
 
     const modelName = body.model === "pro" ? "gemini-2.5-pro" : "gemini-2.5-flash";
@@ -233,6 +268,10 @@ export async function POST(request: Request) {
         .map((a) => ({
             ...a,
             id: `act_${crypto.randomUUID()}`,
+            newBooking:
+                a.newBooking && !superAdmin
+                    ? { ...a.newBooking, partnerNetMad: undefined, sendStripeLink: false }
+                    : a.newBooking,
             bookingPatch:
                 a.bookingPatch && !superAdmin
                     ? { ...a.bookingPatch, partnerNetMad: undefined }
@@ -268,7 +307,11 @@ export async function POST(request: Request) {
         toolsUsed: Array.from(new Set(toolsUsed)),
     };
 
-    // Persist conversation turn in Supabase copilot_sessions
+    // Persist conversation turn in Supabase copilot_sessions (never store raw base64 images in text history)
+    const persistedUserText =
+        validImages.length > 0
+            ? `${userText}\n[Images jointes : ${validImages.map((i) => i.name).join(", ")}]`
+            : userText;
     const now = new Date().toISOString();
     const updatedHistory = await appendCopilotSessionMessages(
         contextKey,
@@ -276,7 +319,7 @@ export async function POST(request: Request) {
             {
                 id: `msg_${crypto.randomBytes(6).toString("hex")}`,
                 role: "user",
-                text: userText,
+                text: persistedUserText,
                 actor: admin.email,
                 createdAt: now,
             },
